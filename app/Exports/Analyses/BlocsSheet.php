@@ -3,11 +3,8 @@
 namespace App\Exports\Analyses;
 
 use Maatwebsite\Excel\Concerns\WithCharts;
-use PhpOffice\PhpSpreadsheet\Chart\Chart;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
-use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
-use PhpOffice\PhpSpreadsheet\Chart\Title;
 
 /** The net by bloc with its area, net per ha and share; the net per ha charted. */
 class BlocsSheet extends FeuilleAnalyses implements WithCharts
@@ -54,10 +51,6 @@ class BlocsSheet extends FeuilleAnalyses implements WithCharts
             [new DataSeriesValues('Number', $this->ref('D', $first, $last), null, $n)]);
         $data->setPlotDirection(DataSeries::DIRECTION_COL);
 
-        $chart = new Chart('blocs', new Title('Net versé par hectare, par bloc (DH / ha)'), null, new PlotArea(null, [$data]));
-        $chart->setTopLeftPosition('G'.self::ENTETE);
-        $chart->setBottomRightPosition('O'.(self::ENTETE + 20));
-
-        return [$chart];
+        return [$this->graphique('blocs', 'Net versé par hectare, par bloc (DH / ha)', $data, 'G'.self::ENTETE, 'O'.(self::ENTETE + 20))];
     }
 }

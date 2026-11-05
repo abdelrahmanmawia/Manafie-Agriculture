@@ -109,6 +109,39 @@ class AnalyticsService
         // 4. Totals
         $chiffres = $this->chiffres($quinzaineIds, $blocId);
 
+        // Day by day: who came, the days still "à préciser", what the days paid (a fixed salary
+        // isn't a day: it's in the totals, not here).
+        $parJour = $records()->where('pointage_records.nature', PointageRecord::NATURE_JOUR)
+            ->selectRaw('DATE(pointage_records.date) as jour')
+            ->selectRaw('COUNT(DISTINCT CASE WHEN pointage_records.present = ? THEN pointage_records.employee_id END) as presents', [true])
+            ->selectRaw('SUM(CASE WHEN pointage_records.present = ? AND pointage_records.operation_id IS NULL THEN 1 ELSE 0 END) as a_preciser', [true])
+            ->selectRaw('SUM(pointage_records.net) as net')
+            ->groupBy(DB::raw('DATE(pointage_records.date)'))
+            ->orderBy('jour')
+            ->get()
+            ->map(fn ($j) => ['date' => \Carbon\Carbon::parse($j->jour)->toDateString(), 'presents' => (int) $j->presents, 'a_preciser' => (int) $j->a_preciser, 'net' => round((float) $j->net, 2)])
+            ->values();
+
+        // Division by division: who, how many days, the net, and what the farm pays for it.
+        $coutQuinzaine = $blocId ? [] : $this->coutFerme->parQuinzaine($quinzaines);
+        $parQ = $records()->groupBy('pointage_records.quinzaine_id')
+            ->selectRaw('pointage_records.quinzaine_id, SUM(pointage_records.net) as net')
+            ->selectRaw('SUM(CASE WHEN pointage_records.nature = ? AND pointage_records.present = ? THEN 1 ELSE 0 END) as jours', [PointageRecord::NATURE_JOUR, true])
+            ->get()->keyBy('quinzaine_id');
+        $ouvriers = $records()->select('pointage_records.quinzaine_id', 'pointage_records.employee_id')->distinct()->get()->groupBy('quinzaine_id');
+        $parDivision = $quinzaines->groupBy('enterprise_id')->map(function ($qs) use ($parQ, $ouvriers, $coutQuinzaine, $blocId) {
+            $ids = $qs->pluck('id');
+
+            return [
+                'division' => $qs->first()->enterprise->name,
+                'fiche' => ['facture' => 'AGRI INTERIM (facturée)', 'declaree' => 'Déclarée', 'non_declaree' => 'À la tâche'][\App\Exports\PointageExport::ficheFor($qs->first()->enterprise)] ?? '',
+                'ouvriers' => $ids->flatMap(fn ($id) => ($ouvriers[$id] ?? collect())->pluck('employee_id'))->unique()->count(),
+                'jours' => (int) $ids->sum(fn ($id) => $parQ[$id]->jours ?? 0),
+                'net' => round((float) $ids->sum(fn ($id) => $parQ[$id]->net ?? 0), 2),
+                'cout' => $blocId ? null : round($ids->sum(fn ($id) => $coutQuinzaine[$id]['cout'] ?? 0), 2),
+            ];
+        })->sortByDesc('net')->values();
+
         // What's in the total but on no operation/bloc, so the charts visibly add up to it.
         $horsBlocs = $blocId ? null : [
             'jf' => (float) $records()->where('nature', PointageRecord::NATURE_JOUR)->where('present', false)->sum('net'),
@@ -142,6 +175,8 @@ class AnalyticsService
             'avgCostPerHa' => $avgCostPerHa,
             'precedente' => $precedente,
             'periodeEnCours' => $periodeEnCours,
+            'parJour' => $parJour,
+            'parDivision' => $parDivision,
             'quinzaineOptions' => $availableQuinzaines,
             'totalAreaHa' => $totalAreaHa,
             'coutBaseNet' => $cout === null,

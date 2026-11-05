@@ -289,11 +289,9 @@ class ChargeExterneTest extends TestCase
         $this->assertEqualsWithDelta(3000, $resume->getCell('B'.$ligne('RÉSUMÉ', 'Charges externes'))->getValue(), 0.01);
         $this->assertEqualsWithDelta(3000, $resume->getCell('B'.$ligne('RÉSUMÉ', 'TOTAL — COÛT POUR LA FERME'))->getCalculatedValue(), 0.01);
 
-        // Each period's cost for the farm, and the part that's external.
-        $periodes = $wb->getSheetByName('PÉRIODES');
-        $this->assertSame('Q', $periodes->getCell('A5')->getValue());
-        $this->assertEqualsWithDelta(3000, $periodes->getCell('D5')->getValue(), 0.01);
-        $this->assertEqualsWithDelta(3000, $periodes->getCell('E5')->getValue(), 0.01);
+        // A single period: its days rather than a one-line list of periods.
+        $this->assertContains('JOURS', $wb->getSheetNames());
+        $this->assertNotContains('PÉRIODES', $wb->getSheetNames());
     }
 
     public function test_the_analyses_show_it_apart_from_the_figures_against_production(): void

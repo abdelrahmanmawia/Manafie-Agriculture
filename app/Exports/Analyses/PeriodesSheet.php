@@ -3,12 +3,8 @@
 namespace App\Exports\Analyses;
 
 use Maatwebsite\Excel\Concerns\WithCharts;
-use PhpOffice\PhpSpreadsheet\Chart\Chart;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
-use PhpOffice\PhpSpreadsheet\Chart\Legend;
-use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
-use PhpOffice\PhpSpreadsheet\Chart\Title;
 
 /** Period by period: the net paid, what the farm paid (its external part apart), the cost per ha — and the chart of both. */
 class PeriodesSheet extends FeuilleAnalyses implements WithCharts
@@ -65,10 +61,6 @@ class PeriodesSheet extends FeuilleAnalyses implements WithCharts
         $data = new DataSeries(DataSeries::TYPE_BARCHART, DataSeries::GROUPING_CLUSTERED, range(0, count($valeurs) - 1), $series, $categories, $valeurs);
         $data->setPlotDirection(DataSeries::DIRECTION_COL);
 
-        $chart = new Chart('periodes', new Title('Net versé et coût pour la ferme par période (DH)'), new Legend(Legend::POSITION_BOTTOM, null, false), new PlotArea(null, [$data]));
-        $chart->setTopLeftPosition('A'.($last + 3));
-        $chart->setBottomRightPosition('F'.($last + 22));
-
-        return [$chart];
+        return [$this->graphique('periodes', 'Net versé et coût pour la ferme par période (DH)', $data, 'A'.($last + 3), 'F'.($last + 22), true)];
     }
 }

@@ -21,7 +21,7 @@ class AnalyticsController extends Controller
         $farmId = $this->scopedFarmId($request);
         $enterpriseId = $this->scopedEnterpriseId($request, $farmId);
         $donnees = $analytics->calculer($farmId, $enterpriseId, $request->only(self::FILTRES));
-        unset($donnees['operations']); // The export's full list; the page charts the top 10.
+        unset($donnees['operations'], $donnees['parJour'], $donnees['parDivision']); // The export's; the page charts the top 10 operations.
 
         return Inertia::render('Admin/Analytics', $donnees + [
             'selectedQuinzaineId' => $request->query('quinzaine_id'),

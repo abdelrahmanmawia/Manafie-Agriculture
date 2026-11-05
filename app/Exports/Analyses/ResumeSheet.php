@@ -18,7 +18,7 @@ class ResumeSheet extends FeuilleAnalyses
 
     protected function construire(): void
     {
-        $this->bandeau('ANALYSES & STATISTIQUES', 6);
+        $this->bandeau(count($this->d['trend']) === 1 ? 'ANALYSES — '.mb_strtoupper(collect($this->d['trend'])->first()->label) : 'ANALYSES & STATISTIQUES', 6);
         $this->largeurs(['A' => 34, 'B' => 18, 'C' => 14, 'D' => 18, 'E' => 18, 'F' => 18]);
 
         $cout = $this->d['cout'];
@@ -28,7 +28,7 @@ class ResumeSheet extends FeuilleAnalyses
             ['Net versé aux ouvriers', (float) $this->d['totalNet'], self::MONEY],
             ['Ouvriers payés', $this->d['employeeCount'], '0'],
             ['Net moyen par jour travaillé', round($this->d['netMoyenParJour'], 2), self::MONEY],
-            ["{$base} moyen / ha par quinzaine", round($this->d['avgCostPerHa'], 2), self::MONEY],
+            [count($this->d['trend']) === 1 ? "{$base} / ha de la période" : "{$base} moyen / ha par quinzaine", round($this->d['avgCostPerHa'], 2), self::MONEY],
             $cout && $cout['externes'] ? ['Charges externes', $cout['externes'], self::MONEY] : null,
         ]));
         // Three tiles a row, two columns each: A:B, C:D, E:F.

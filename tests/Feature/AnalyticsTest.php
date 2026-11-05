@@ -361,7 +361,7 @@ class AnalyticsTest extends TestCase
         $wb = $this->classeur();
         $p = $this->props();
 
-        $this->assertSame(['RÉSUMÉ', 'PÉRIODES', 'OPÉRATIONS', 'BLOCS', 'PRODUCTION'], $wb->getSheetNames());
+        $this->assertSame(['RÉSUMÉ', 'PÉRIODES', 'DIVISIONS', 'OPÉRATIONS', 'BLOCS', 'PRODUCTION'], $wb->getSheetNames());
         $this->assertEqualsWithDelta($p['cout']['total_ferme'], $this->tuile($wb, 'COÛT POUR LA FERME'), 0.01);
         $this->assertEqualsWithDelta($p['totalNet'], $this->tuile($wb, 'NET VERSÉ AUX OUVRIERS'), 0.01);
         $this->assertEquals($p['employeeCount'], $this->tuile($wb, 'OUVRIERS PAYÉS'));
@@ -375,6 +375,35 @@ class AnalyticsTest extends TestCase
         $this->assertEqualsWithDelta(1, $this->valeur($wb, 'OPÉRATIONS', 'TOTAL — NET VERSÉ', 'C'), 0.0001);
         $this->assertEqualsWithDelta(100, $this->valeur($wb, 'PRODUCTION', 'Récolte (Kg)'), 0.01);
         $this->assertEqualsWithDelta($p['costPerKg'], $this->valeur($wb, 'PRODUCTION', "Coût main-d'œuvre / Kg"), 0.01);
+    }
+
+    public function test_one_period_exports_its_days_and_its_divisions(): void
+    {
+        $q = $this->octobre[$this->interim->id];
+        $wb = $this->classeur(['quinzaine_id' => $q->id]);
+        $p = $this->props(['quinzaine_id' => $q->id]);
+
+        // Its days instead of a one-line list of periods; its divisions side by side.
+        $this->assertContains('JOURS', $wb->getSheetNames());
+        $this->assertNotContains('PÉRIODES', $wb->getSheetNames());
+        $this->assertContains('DIVISIONS', $wb->getSheetNames());
+        $this->assertStringContainsString(mb_strtoupper($q->label), $wb->getSheetByName('RÉSUMÉ')->getCell('A1')->getValue());
+        $this->assertNotNull($this->tuile($wb, 'COÛT / HA DE LA PÉRIODE'));
+
+        // The days add up to the net (no fixed salary here), and so do the divisions.
+        $jours = $wb->getSheetByName('JOURS');
+        $this->assertSame('Date', $jours->getCell('A4')->getValue());
+        $this->assertEqualsWithDelta($p['totalNet'], $this->valeur($wb, 'JOURS', 'TOTAL', 'E'), 0.01);
+        $this->assertEqualsWithDelta($p['totalNet'], $this->valeur($wb, 'DIVISIONS', 'TOTAL', 'E'), 0.01);
+        $this->assertEqualsWithDelta($p['cout']['main_oeuvre'] ?? ($p['cout']['ttc'] + $p['cout']['net_direct'] + $p['cout']['marge']), $this->valeur($wb, 'DIVISIONS', 'TOTAL', 'F'), 0.01);
+
+        // Several periods: the list of periods again, and its chart's axis in whole numbers.
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $reader->setIncludeCharts(true);
+        $chemin = $this->actingAs($this->manager)->get(route('analytics.export'))->baseResponse->getFile()->getPathname();
+        $tous = $reader->load($chemin);
+        $this->assertContains('PÉRIODES', $tous->getSheetNames());
+        $this->assertSame('#,##0', $tous->getSheetByName('OPÉRATIONS')->getChartCollection()[0]->getChartAxisY()->getAxisNumberFormat());
     }
 
     public function test_the_export_follows_the_filters_and_the_scope(): void

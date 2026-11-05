@@ -3,11 +3,8 @@
 namespace App\Exports\Analyses;
 
 use Maatwebsite\Excel\Concerns\WithCharts;
-use PhpOffice\PhpSpreadsheet\Chart\Chart;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
-use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
-use PhpOffice\PhpSpreadsheet\Chart\Title;
 
 /**
  * The net by operation, every one of them biggest first with its share, then what's paid on none
@@ -63,10 +60,6 @@ class OperationsSheet extends FeuilleAnalyses implements WithCharts
             [new DataSeriesValues('Number', $this->ref('B', $first, $last), null, $n)]);
         $data->setPlotDirection(DataSeries::DIRECTION_BAR);
 
-        $chart = new Chart('operations', new Title("Les {$n} opérations qui coûtent le plus (net versé, DH)"), null, new PlotArea(null, [$data]));
-        $chart->setTopLeftPosition('F'.self::ENTETE);
-        $chart->setBottomRightPosition('N'.(self::ENTETE + 22));
-
-        return [$chart];
+        return [$this->graphique('operations', "Les {$n} opérations qui coûtent le plus (net versé, DH)", $data, 'F'.self::ENTETE, 'N'.(self::ENTETE + 22), false, true)];
     }
 }

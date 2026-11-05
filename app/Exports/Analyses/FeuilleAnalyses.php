@@ -170,6 +170,27 @@ abstract class FeuilleAnalyses implements WithEvents, WithTitle
         }
     }
 
+    /**
+     * A chart of $data at $from:$to: its values axis in whole numbers, and for a horizontal bar
+     * chart ($haut_en_bas) the categories top-down, in the table's order.
+     */
+    protected function graphique(string $nom, string $titre, \PhpOffice\PhpSpreadsheet\Chart\DataSeries $data, string $from, string $to, bool $legende = false, bool $hautEnBas = false): \PhpOffice\PhpSpreadsheet\Chart\Chart
+    {
+        $valeurs = new \PhpOffice\PhpSpreadsheet\Chart\Axis;
+        $valeurs->setAxisNumberProperties('#,##0', true);
+        $categories = new \PhpOffice\PhpSpreadsheet\Chart\Axis;
+        if ($hautEnBas) {
+            $categories->setAxisOptionsProperties('nextTo', null, 'max', 'maxMin');
+        }
+        $chart = new \PhpOffice\PhpSpreadsheet\Chart\Chart($nom, new \PhpOffice\PhpSpreadsheet\Chart\Title($titre),
+            $legende ? new \PhpOffice\PhpSpreadsheet\Chart\Legend(\PhpOffice\PhpSpreadsheet\Chart\Legend::POSITION_BOTTOM, null, false) : null,
+            new \PhpOffice\PhpSpreadsheet\Chart\PlotArea(null, [$data]), true, \PhpOffice\PhpSpreadsheet\Chart\DataSeries::EMPTY_AS_GAP, null, null, $categories, $valeurs);
+        $chart->setTopLeftPosition($from);
+        $chart->setBottomRightPosition($to);
+
+        return $chart;
+    }
+
     /** "'SHEET'!$A$5:$A$9", for a chart. */
     protected function ref(string $col, int $from, int $to): string
     {
