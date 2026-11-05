@@ -267,8 +267,9 @@ class ChargeExterneTest extends TestCase
     {
         $this->charge('2026-10-16', '2026-10-31', 3000);
 
-        $ws = IOFactory::load($this->actingAs($this->pointeur)->get(route('analytics.export'))->assertOk()->baseResponse->getFile()->getPathname())->getSheetByName('ANALYSES');
-        $ligne = function (string $label) use ($ws) {
+        $wb = IOFactory::load($this->actingAs($this->pointeur)->get(route('analytics.export'))->assertOk()->baseResponse->getFile()->getPathname());
+        $ligne = function (string $sheet, string $label) use ($wb) {
+            $ws = $wb->getSheetByName($sheet);
             foreach ($ws->getRowIterator() as $row) {
                 if (trim((string) $ws->getCell('A'.$row->getRowIndex())->getValue()) === $label) {
                     return $row->getRowIndex();
@@ -278,21 +279,21 @@ class ChargeExterneTest extends TestCase
             return null;
         };
 
-        // The company, its service and period, then their total.
-        $titre = $ligne('CHARGES EXTERNES');
-        $this->assertNotNull($titre);
-        $this->assertSame(['2QZ Octobre 2026', 'GARDE SARL', 'Gardiennage'], [$ws->getCell('A'.($titre + 2))->getValue(), $ws->getCell('B'.($titre + 2))->getValue(), $ws->getCell('C'.($titre + 2))->getValue()]);
-        $this->assertEqualsWithDelta(3000, $ws->getCell('D'.$ligne('TOTAL CHARGES EXTERNES'))->getCalculatedValue(), 0.01);
+        // Its own sheet: the period, the company, its service, the amount, then the total.
+        $ws = $wb->getSheetByName('CHARGES EXTERNES');
+        $this->assertSame(['2QZ Octobre 2026', 'GARDE SARL', 'Gardiennage'], [$ws->getCell('A5')->getValue(), $ws->getCell('B5')->getValue(), $ws->getCell('C5')->getValue()]);
+        $this->assertEqualsWithDelta(3000, $ws->getCell('D'.$ligne('CHARGES EXTERNES', 'TOTAL'))->getCalculatedValue(), 0.01);
 
-        // The farm's cost adds up its parts on the sheet, charges included.
-        $this->assertEqualsWithDelta(3000, $ws->getCell('B'.$ligne('Coût pour la ferme'))->getCalculatedValue(), 0.01);
-        $this->assertEqualsWithDelta(3000, $ws->getCell('B'.$ligne('Charges externes'))->getValue(), 0.01);
+        // In the farm's cost, part by part, adding up on the sheet.
+        $resume = $wb->getSheetByName('RÉSUMÉ');
+        $this->assertEqualsWithDelta(3000, $resume->getCell('B'.$ligne('RÉSUMÉ', 'Charges externes'))->getValue(), 0.01);
+        $this->assertEqualsWithDelta(3000, $resume->getCell('B'.$ligne('RÉSUMÉ', 'TOTAL — COÛT POUR LA FERME'))->getCalculatedValue(), 0.01);
 
         // Each period's cost for the farm, and the part that's external.
-        $periode = $ligne('PAR PÉRIODE') + 2;
-        $this->assertSame('Q', $ws->getCell('A'.$periode)->getValue());
-        $this->assertEqualsWithDelta(3000, $ws->getCell('C'.$periode)->getValue(), 0.01);
-        $this->assertEqualsWithDelta(3000, $ws->getCell('D'.$periode)->getValue(), 0.01);
+        $periodes = $wb->getSheetByName('PÉRIODES');
+        $this->assertSame('Q', $periodes->getCell('A5')->getValue());
+        $this->assertEqualsWithDelta(3000, $periodes->getCell('D5')->getValue(), 0.01);
+        $this->assertEqualsWithDelta(3000, $periodes->getCell('E5')->getValue(), 0.01);
     }
 
     public function test_the_analyses_show_it_apart_from_the_figures_against_production(): void

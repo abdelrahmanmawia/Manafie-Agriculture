@@ -317,53 +317,74 @@ class AnalyticsTest extends TestCase
         $this->assertTrue($p['periodeEnCours']);
     }
 
+    /** The workbook of an export. */
+    private function classeur(array $query = [], ?User $as = null): \PhpOffice\PhpSpreadsheet\Spreadsheet
+    {
+        return \PhpOffice\PhpSpreadsheet\IOFactory::load(
+            $this->actingAs($as ?? $this->manager)->get(route('analytics.export', $query))->assertOk()->assertDownload()->baseResponse->getFile()->getPathname()
+        );
+    }
+
+    /** A key figure's tile on the RÉSUMÉ sheet: its value, under its label. */
+    private function tuile(\PhpOffice\PhpSpreadsheet\Spreadsheet $wb, string $label)
+    {
+        $ws = $wb->getSheetByName('RÉSUMÉ');
+        foreach ([4, 7] as $r) {
+            foreach (['A', 'C', 'E'] as $c) {
+                if ($ws->getCell($c.$r)->getValue() === $label) {
+                    return $ws->getCell($c.($r + 1))->getCalculatedValue();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** The value in $col on a sheet's line labelled $label. */
+    private function valeur(\PhpOffice\PhpSpreadsheet\Spreadsheet $wb, string $sheet, string $label, string $col = 'B')
+    {
+        $ws = $wb->getSheetByName($sheet);
+        foreach ($ws->getRowIterator() as $row) {
+            if (trim((string) $ws->getCell('A'.$row->getRowIndex())->getValue()) === $label) {
+                return $ws->getCell($col.$row->getRowIndex())->getCalculatedValue();
+            }
+        }
+
+        return null;
+    }
+
     public function test_the_export_has_the_same_figures_for_the_same_filters(): void
     {
         $this->jour($this->w1, $this->octobre[$this->interim->id], '2026-10-31', null, 90, null, ['present' => false, 'is_jf' => true]);
         $this->recolte('2026-10-20', 100, 5000);
 
-        $response = $this->actingAs($this->manager)->get(route('analytics.export'))->assertOk()->assertDownload();
-        $ws = \PhpOffice\PhpSpreadsheet\IOFactory::load($response->baseResponse->getFile()->getPathname())->getSheetByName('ANALYSES');
-        $lignes = [];
-        foreach ($ws->getRowIterator() as $row) {
-            $r = $row->getRowIndex();
-            $lignes[trim((string) $ws->getCell('A'.$r)->getValue())] ??= $ws->getCell('B'.$r)->getOldCalculatedValue() ?? $ws->getCell('B'.$r)->getValue();
-        }
+        $wb = $this->classeur();
         $p = $this->props();
 
-        $this->assertEqualsWithDelta($p['cout']['total'], $lignes['Coût pour la ferme'], 0.01);
-        $this->assertEqualsWithDelta($p['cout']['ttc'], $lignes['TTC intérim'], 0.01);
-        $this->assertEqualsWithDelta($p['totalNet'], $lignes['Net versé aux ouvriers'], 0.01);
-        $this->assertEquals($p['employeeCount'], $lignes['Ouvriers payés sur la période']);
-        $this->assertEqualsWithDelta($p['avgCostPerHa'], $lignes['Coût moyen / ha par quinzaine'], 0.01);
-        $this->assertEqualsWithDelta(90, $lignes['J.F non travaillés (sans opération)'], 0.01);
+        $this->assertSame(['RÉSUMÉ', 'PÉRIODES', 'OPÉRATIONS', 'BLOCS', 'PRODUCTION'], $wb->getSheetNames());
+        $this->assertEqualsWithDelta($p['cout']['total_ferme'], $this->tuile($wb, 'COÛT POUR LA FERME'), 0.01);
+        $this->assertEqualsWithDelta($p['totalNet'], $this->tuile($wb, 'NET VERSÉ AUX OUVRIERS'), 0.01);
+        $this->assertEquals($p['employeeCount'], $this->tuile($wb, 'OUVRIERS PAYÉS'));
+        $this->assertEqualsWithDelta($p['avgCostPerHa'], $this->tuile($wb, 'COÛT MOYEN / HA PAR QUINZAINE'), 0.01);
+        // The parts of the farm's cost add up to it on the sheet.
+        $this->assertEqualsWithDelta($p['cout']['ttc'], $this->valeur($wb, 'RÉSUMÉ', 'TTC intérim (facture)'), 0.01);
+        $this->assertEqualsWithDelta($p['cout']['total_ferme'], $this->valeur($wb, 'RÉSUMÉ', 'TOTAL — COÛT POUR LA FERME'), 0.01);
         // The operations and what's on none add up to the net.
-        $this->assertEqualsWithDelta($p['totalNet'], $lignes['TOTAL'], 0.01);
-        $this->assertEqualsWithDelta(100, $lignes['Total récolte (Kg)'], 0.01);
-        $this->assertEqualsWithDelta($p['costPerKg'], $lignes["Coût main d'œuvre / Kg"], 0.01);
+        $this->assertEqualsWithDelta(90, $this->valeur($wb, 'OPÉRATIONS', 'J.F non travaillés (sans opération)'), 0.01);
+        $this->assertEqualsWithDelta($p['totalNet'], $this->valeur($wb, 'OPÉRATIONS', 'TOTAL — NET VERSÉ'), 0.01);
+        $this->assertEqualsWithDelta(1, $this->valeur($wb, 'OPÉRATIONS', 'TOTAL — NET VERSÉ', 'C'), 0.0001);
+        $this->assertEqualsWithDelta(100, $this->valeur($wb, 'PRODUCTION', 'Récolte (Kg)'), 0.01);
+        $this->assertEqualsWithDelta($p['costPerKg'], $this->valeur($wb, 'PRODUCTION', "Coût main-d'œuvre / Kg"), 0.01);
     }
 
     public function test_the_export_follows_the_filters_and_the_scope(): void
     {
-        $fichier = fn ($query, $as = null) => \PhpOffice\PhpSpreadsheet\IOFactory::load(
-            $this->actingAs($as ?? $this->manager)->get(route('analytics.export', $query))->assertOk()->baseResponse->getFile()->getPathname()
-        )->getSheetByName('ANALYSES');
-        $valeur = function ($ws, string $label) {
-            foreach ($ws->getRowIterator() as $row) {
-                if (trim((string) $ws->getCell('A'.$row->getRowIndex())->getValue()) === $label) {
-                    return $ws->getCell('B'.$row->getRowIndex())->getValue();
-                }
-            }
-
-            return null;
-        };
-
-        $this->assertEqualsWithDelta(900, $valeur($fichier(['bloc_id' => $this->b2->id]), 'Net versé aux ouvriers'), 0.01);
-        $this->assertNull($valeur($fichier(['bloc_id' => $this->b2->id]), 'Coût pour la ferme'));
+        $this->assertEqualsWithDelta(900, $this->tuile($this->classeur(['bloc_id' => $this->b2->id]), 'NET VERSÉ AUX OUVRIERS'), 0.01);
+        $this->assertNull($this->tuile($this->classeur(['bloc_id' => $this->b2->id]), 'COÛT POUR LA FERME'));
 
         // A division-locked user exports their division, whatever the link says; another farm's is refused.
         $locked = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'enterprise_id' => $this->direct->id]);
-        $this->assertEqualsWithDelta(900, $valeur($fichier(['enterprise_id' => $this->interim->id], $locked), 'Net versé aux ouvriers'), 0.01);
+        $this->assertEqualsWithDelta(900, $this->tuile($this->classeur(['enterprise_id' => $this->interim->id], $locked), 'NET VERSÉ AUX OUVRIERS'), 0.01);
         $autre = Farm::create(['name' => 'Autre']);
         $etranger = Enterprise::create(['farm_id' => $autre->id, 'name' => 'E', 'contract_type' => 'avec_contrat', 'default_brut_rate' => 97.44]);
         $this->actingAs($this->manager)->get(route('analytics.export', ['enterprise_id' => $etranger->id]))->assertForbidden();
