@@ -158,6 +158,8 @@ abstract class FeuilleAnalyses implements WithEvents, WithTitle
     {
         for ($r = $first; $r < $totalRow; $r++) {
             $this->formula("{$into}{$r}", "=IF(\${$col}\${$totalRow}=0,\"\",{$col}{$r}/\${$col}\${$totalRow})");
+            // Excel flagged each one (green corner) as unlike its neighbours: it is meant to be.
+            $this->ws->getCell("{$into}{$r}")->getIgnoredErrors()->setFormula(true);
         }
         $this->formula("{$into}{$totalRow}", "=IF({$col}{$totalRow}=0,\"\",1)");
         $this->style("{$into}{$first}:{$into}{$totalRow}", ['numberFormat' => ['formatCode' => self::PART], 'alignment' => ['horizontal' => 'right']]);
@@ -180,7 +182,8 @@ abstract class FeuilleAnalyses implements WithEvents, WithTitle
         $valeurs->setAxisNumberProperties('#,##0', true);
         $categories = new \PhpOffice\PhpSpreadsheet\Chart\Axis;
         if ($hautEnBas) {
-            $categories->setAxisOptionsProperties('nextTo', null, 'max', 'maxMin');
+            // Only the order: crossing at 'max' drew the bars from the far end, the biggest the shortest.
+            $categories->setAxisOptionsProperties('nextTo', null, 'autoZero', 'maxMin');
         }
         $chart = new \PhpOffice\PhpSpreadsheet\Chart\Chart($nom, new \PhpOffice\PhpSpreadsheet\Chart\Title($titre),
             $legende ? new \PhpOffice\PhpSpreadsheet\Chart\Legend(\PhpOffice\PhpSpreadsheet\Chart\Legend::POSITION_BOTTOM, null, false) : null,
