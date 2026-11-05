@@ -85,13 +85,17 @@ class AnalyticsService
             ->map(function ($group, $key) use ($netParQuinzaine, $parPeriode, $enterpriseId, $totalAreaHa) {
                 $first = $group->first();
                 $net = $group->sum(fn ($q) => (float) ($netParQuinzaine[$q->id] ?? 0));
-                $periodeCout = isset($parPeriode[$key]) ? $this->coutTotal([$parPeriode[$key]], $enterpriseId)['total'] : $net;
+                $coutPeriode = isset($parPeriode[$key]) ? $this->coutTotal([$key => $parPeriode[$key]], $enterpriseId) : null;
+                $periodeCout = $coutPeriode['total'] ?? $net;
 
                 return (object) [
                     'start_date' => $first->start_date,
                     'label' => $first->label,
                     'total_net' => $net,
                     'cost_per_ha' => $totalAreaHa > 0 ? round($periodeCout / $totalAreaHa, 2) : 0,
+                    // What the farm paid that period, external charges included (null per bloc).
+                    'cout_ferme' => $coutPeriode['total_ferme'] ?? null,
+                    'externes' => $coutPeriode['externes'] ?? null,
                     'en_cours' => $first->end_date->gte(today()),
                 ];
             })
@@ -201,7 +205,18 @@ class AnalyticsService
             'total' => round(array_sum(array_column($parPeriode, $enterpriseId ? 'main_oeuvre' : 'total_hors_externes')), 2),
             'externes' => $enterpriseId ? null : round(array_sum(array_column($parPeriode, 'externes')), 2),
             'total_ferme' => round(array_sum(array_column($parPeriode, $enterpriseId ? 'main_oeuvre' : 'total')), 2),
+            // Each company's charge with its service and period (keys are the periods' "Y-m-d_Y-m-d").
+            'externes_detail' => $enterpriseId ? [] : collect($parPeriode)
+                ->flatMap(fn ($p, $cle) => collect($p['externes_detail'] ?? [])->map(fn ($d) => $d + ['periode' => $this->labelCle((string) $cle)]))
+                ->values()->all(),
         ];
+    }
+
+    private function labelCle(string $cle): string
+    {
+        [$debut, $fin] = array_pad(explode('_', $cle), 2, null);
+
+        return $fin ? app(ChargeExterneService::class)->labelPeriode(\Carbon\Carbon::parse($debut), \Carbon\Carbon::parse($fin)) : $cle;
     }
 
     private function clePeriode(Quinzaine $q): string

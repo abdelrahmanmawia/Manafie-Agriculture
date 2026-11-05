@@ -236,6 +236,14 @@ export default function Analytics({
                                 {cout.externes > 0 && <div><dt className="text-[11px] font-bold text-primary-200">Charges externes</dt><dd className="font-bold">{formatNumber(cout.externes)}</dd></div>}
                             </dl>
                         )}
+                        {/* Which company, for what service, in which period. */}
+                        {cout?.externes_detail?.length > 0 && (
+                            <ul className="text-xs text-primary-100 space-y-0.5 lg:ml-auto">
+                                {cout.externes_detail.map((d, i) => (
+                                    <li key={i}><span className="font-bold text-white">{d.prestataire}</span> · {d.service} · {d.periode} : <span className="font-bold text-white">{formatNumber(d.montant)} DH</span></li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

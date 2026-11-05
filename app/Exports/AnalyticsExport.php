@@ -12,9 +12,11 @@ use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * The Analyses page as a workbook, for the same filters (AnalyticsService): the key figures, the
- * net by operation (all of them, plus what's on none, adding up to the net) and by bloc, the
- * periods, and the harvest when there is one.
+ * The Analyses page as a workbook, for the same filters (AnalyticsService): the key figures with
+ * what the farm pays part by part, the comparison with the period before when one is picked, the
+ * external charges company by company, each period's net and cost, the net by operation (all of
+ * them, plus what's on none, adding up to the net) and by bloc with their share, and the harvest
+ * when there is one. Totals and shares are the sheet's own formulas.
  */
 class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
 {
@@ -53,7 +55,7 @@ class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $this->style('A1:D1', $this->font(self::FONT, 16, true, '3B7D23'), $this->center());
         $ws->getRowDimension(1)->setRowHeight(30);
         $this->r = 2;
-        foreach ($this->contexte + ['Périodes' => $this->periodes()] as $label => $value) {
+        foreach ($this->contexte + ['Périodes' => $this->periodes(), 'Exporté le' => now()->format('d/m/Y H:i')] as $label => $value) {
             $this->ligne([$label, $value]);
             $ws->mergeCells($this->range(2, $this->r - 1, 4, $this->r - 1));
             $this->style('A'.($this->r - 1), ['font' => ['bold' => true]]);
@@ -61,12 +63,14 @@ class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $this->r++;
 
         $this->chiffresCles();
+        $this->comparaison();
+        $this->chargesExternes();
+        $this->evolution();
         $this->netParOperation();
         $this->netParBloc();
-        $this->evolution();
         $this->production();
 
-        $ws->getColumnDimension('A')->setWidth(36);
+        $ws->getColumnDimension('A')->setWidth(38);
         foreach (['B', 'C', 'D', 'E'] as $col) {
             $ws->getColumnDimension($col)->setWidth(18);
         }
@@ -88,12 +92,14 @@ class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $cout = $this->d['cout'];
         $this->titre('CHIFFRES CLÉS', 2);
         if ($cout) {
-            $this->ligne(['Coût pour la ferme'.($cout['transport'] === null ? ' (hors transport)' : ''), $cout['total_ferme']], true);
-            foreach (['ttc' => 'TTC intérim', 'net_direct' => 'Net direct', 'marge' => 'Marge 4 %', 'transport' => 'Transport (+ 10 %)', 'externes' => 'Charges externes'] as $key => $label) {
+            // The parts first, the total as their sum: it adds up on the sheet.
+            $first = $this->r;
+            foreach (['ttc' => 'TTC intérim', 'net_direct' => 'Net direct', 'marge' => 'Marge 4 % (non déclaré)', 'transport' => 'Transport (+ 10 %)', 'externes' => 'Charges externes'] as $key => $label) {
                 if ($cout[$key] !== null) {
                     $this->ligne(['   '.$label, $cout[$key]]);
                 }
             }
+            $this->total('Coût pour la ferme'.($cout['transport'] === null ? ' (hors transport)' : ''), 'B', $first);
         }
         $this->ligne(['Net versé aux ouvriers', (float) $this->d['totalNet']], true);
         $this->ligne(['Ouvriers payés sur la période', $this->d['employeeCount']], false, '0');
@@ -102,10 +108,57 @@ class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $this->r++;
     }
 
+    /** One finished period picked: against the one before it, as on the page. */
+    private function comparaison(): void
+    {
+        $p = $this->d['precedente'];
+        if (! $p) {
+            return;
+        }
+
+        $this->titre('COMPARAISON AVEC LA PÉRIODE PRÉCÉDENTE', 4);
+        $this->entete(['Indicateur', 'Cette période', 'Période du '.$p['start_date']->format('d/m/Y'), 'Écart']);
+        $lignes = [
+            ['Net versé aux ouvriers', (float) $this->d['totalNet'], (float) $p['net'], self::MONEY],
+            ['Coût pour la ferme (hors charges externes)', $this->d['cout']['total'] ?? null, $p['cout'], self::MONEY],
+            [($this->d['coutBaseNet'] ? 'Net' : 'Coût').' / ha', collect($this->d['trend'])->first()?->cost_per_ha, $p['cost_per_ha'], self::MONEY],
+            ['Net moyen par jour travaillé', round($this->d['netMoyenParJour'], 2), round($p['net_par_jour'], 2), self::MONEY],
+            ['Ouvriers payés', $this->d['employeeCount'], $p['employes'], '0'],
+        ];
+        foreach ($lignes as [$label, $maintenant, $avant, $format]) {
+            if ($maintenant === null || $avant === null) {
+                continue;
+            }
+            $r = $this->r;
+            $this->ligne([$label, $maintenant, $avant], false, $format);
+            $this->formula("D{$r}", "=IF(C{$r}=0,\"\",(B{$r}-C{$r})/C{$r})");
+            $this->style("D{$r}", ['numberFormat' => ['formatCode' => '+0.0%;-0.0%;0.0%']], $this->borders(Border::BORDER_THIN), $this->font(self::FONT, 11));
+        }
+        $this->r++;
+    }
+
+    /** The companies under contract: who, for what, in which period, and how much. */
+    private function chargesExternes(): void
+    {
+        $detail = $this->d['cout']['externes_detail'] ?? [];
+        if ($detail === []) {
+            return;
+        }
+
+        $this->titre('CHARGES EXTERNES', 4);
+        $this->entete(['Période', 'Prestataire', 'Service', 'Montant (DH)']);
+        $first = $this->r;
+        foreach ($detail as $d) {
+            $this->ligne([$d['periode'], $d['prestataire'], $d['service'], (float) $d['montant']]);
+        }
+        $this->total('TOTAL CHARGES EXTERNES', 'D', $first);
+        $this->r++;
+    }
+
     private function netParOperation(): void
     {
-        $this->titre('NET PAR OPÉRATION', 2);
-        $this->entete(['Opération', 'Net (DH)']);
+        $this->titre('NET PAR OPÉRATION', 3);
+        $this->entete(['Opération', 'Net (DH)', '% du net']);
         $first = $this->r;
         foreach ($this->d['operations'] as $op) {
             $this->ligne([$op->name, (float) $op->total_net]);
@@ -116,27 +169,62 @@ class AnalyticsExport implements WithEvents, WithPreCalculateFormulas, WithTitle
             }
         }
         $this->total('TOTAL', 'B', $first);
+        $this->parts('B', 'C', $first, $this->r - 1);
         $this->r++;
     }
 
     private function netParBloc(): void
     {
-        $this->titre('NET PAR BLOC', 4);
-        $this->entete(['Bloc', 'Surface (ha)', 'Net (DH)', 'Net / ha']);
+        $this->titre('NET PAR BLOC', 5);
+        $this->entete(['Bloc', 'Surface (ha)', 'Net (DH)', 'Net / ha', '% des blocs']);
         $first = $this->r;
         foreach ($this->d['blocCosts'] as $b) {
             $this->ligne([$b->name, $b->area_ha !== null ? (float) $b->area_ha : null, (float) $b->total_net, $b->charge_per_ha]);
         }
+        $t = $this->r;
         $this->total('TOTAL DES BLOCS', 'C', $first);
+        $this->formula("B{$t}", "=SUM(B{$first}:B".($t - 1).')');
+        $this->formula("D{$t}", "=IF(B{$t}>0,C{$t}/B{$t},\"\")");
+        $this->style("A{$t}:E{$t}", $this->font(self::FONT, 11, true), $this->fill(self::FILL_TOTAL), $this->borders(Border::BORDER_THIN));
+        $this->style("B{$t}:D{$t}", ['numberFormat' => ['formatCode' => self::MONEY]]);
+        $this->parts('C', 'E', $first, $t);
         $this->r++;
+    }
+
+    /** Each line's share of the total line ($totalRow) in $col, written in $into. */
+    private function parts(string $col, string $into, int $first, int $totalRow): void
+    {
+        for ($r = $first; $r < $totalRow; $r++) {
+            $this->formula("{$into}{$r}", "=IF(\${$col}\${$totalRow}=0,\"\",{$col}{$r}/\${$col}\${$totalRow})");
+        }
+        $this->formula("{$into}{$totalRow}", "=IF({$col}{$totalRow}=0,\"\",1)");
+        $this->style("{$into}{$first}:{$into}{$totalRow}", ['numberFormat' => ['formatCode' => '0.0%']], $this->borders(Border::BORDER_THIN), $this->font(self::FONT, 11));
+        $this->style("{$into}{$totalRow}", $this->font(self::FONT, 11, true), $this->fill(self::FILL_TOTAL));
     }
 
     private function evolution(): void
     {
-        $this->titre('PAR PÉRIODE', 3);
-        $this->entete(['Période', 'Net (DH)', ($this->d['coutBaseNet'] ? 'Net' : 'Coût').' / ha']);
+        $base = $this->d['coutBaseNet'] ? 'Net' : 'Coût';
+        $ferme = ! $this->d['coutBaseNet'];
+        $this->titre('PAR PÉRIODE', $ferme ? 5 : 3);
+        $this->entete($ferme
+            ? ['Période', 'Net versé (DH)', 'Coût pour la ferme (DH)', 'dont charges externes', "{$base} / ha"]
+            : ['Période', 'Net versé (DH)', "{$base} / ha"]);
+        $first = $this->r;
         foreach ($this->d['trend'] as $t) {
-            $this->ligne([$t->label.($t->en_cours ? ' (en cours)' : ''), (float) $t->total_net, $t->cost_per_ha]);
+            $label = $t->label.($t->en_cours ? ' (en cours)' : '');
+            $this->ligne($ferme ? [$label, (float) $t->total_net, $t->cout_ferme, $t->externes, $t->cost_per_ha] : [$label, (float) $t->total_net, $t->cost_per_ha]);
+        }
+        if (count($this->d['trend']) > 1) {
+            $t = $this->r;
+            $this->total('TOTAL', 'B', $first);
+            if ($ferme) {
+                foreach (['C', 'D'] as $col) {
+                    $this->formula("{$col}{$t}", "=SUM({$col}{$first}:{$col}".($t - 1).')');
+                }
+                $this->style("A{$t}:E{$t}", $this->font(self::FONT, 11, true), $this->fill(self::FILL_TOTAL), $this->borders(Border::BORDER_THIN));
+                $this->style("C{$t}:D{$t}", ['numberFormat' => ['formatCode' => self::MONEY]]);
+            }
         }
         $this->r++;
     }

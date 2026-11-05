@@ -263,6 +263,38 @@ class ChargeExterneTest extends TestCase
         $this->assertEqualsWithDelta(4200, $this->suivi()['totaux']['montant'], 0.01);
     }
 
+    public function test_the_analyses_export_names_each_company_and_its_service(): void
+    {
+        $this->charge('2026-10-16', '2026-10-31', 3000);
+
+        $ws = IOFactory::load($this->actingAs($this->pointeur)->get(route('analytics.export'))->assertOk()->baseResponse->getFile()->getPathname())->getSheetByName('ANALYSES');
+        $ligne = function (string $label) use ($ws) {
+            foreach ($ws->getRowIterator() as $row) {
+                if (trim((string) $ws->getCell('A'.$row->getRowIndex())->getValue()) === $label) {
+                    return $row->getRowIndex();
+                }
+            }
+
+            return null;
+        };
+
+        // The company, its service and period, then their total.
+        $titre = $ligne('CHARGES EXTERNES');
+        $this->assertNotNull($titre);
+        $this->assertSame(['2QZ Octobre 2026', 'GARDE SARL', 'Gardiennage'], [$ws->getCell('A'.($titre + 2))->getValue(), $ws->getCell('B'.($titre + 2))->getValue(), $ws->getCell('C'.($titre + 2))->getValue()]);
+        $this->assertEqualsWithDelta(3000, $ws->getCell('D'.$ligne('TOTAL CHARGES EXTERNES'))->getCalculatedValue(), 0.01);
+
+        // The farm's cost adds up its parts on the sheet, charges included.
+        $this->assertEqualsWithDelta(3000, $ws->getCell('B'.$ligne('Coût pour la ferme'))->getCalculatedValue(), 0.01);
+        $this->assertEqualsWithDelta(3000, $ws->getCell('B'.$ligne('Charges externes'))->getValue(), 0.01);
+
+        // Each period's cost for the farm, and the part that's external.
+        $periode = $ligne('PAR PÉRIODE') + 2;
+        $this->assertSame('Q', $ws->getCell('A'.$periode)->getValue());
+        $this->assertEqualsWithDelta(3000, $ws->getCell('C'.$periode)->getValue(), 0.01);
+        $this->assertEqualsWithDelta(3000, $ws->getCell('D'.$periode)->getValue(), 0.01);
+    }
+
     public function test_the_analyses_show_it_apart_from_the_figures_against_production(): void
     {
         $this->charge('2026-10-16', '2026-10-31', 3000);
