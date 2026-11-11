@@ -22,6 +22,7 @@ use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\FuelTransactionController;
 use App\Http\Controllers\ManualStockEntryController;
+use App\Http\Controllers\OrdreTraitementController;
 use App\Http\Controllers\StockReportController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockExitTypeController;
@@ -293,7 +294,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/stock/reports/suivi-engrais/export', [StockReportController::class, 'suiviEngraisExport'])->name('stock.reports.suivi-engrais.export');
     Route::get('/stock/reports/cost-per-vehicle', [StockReportController::class, 'costPerVehicle'])->name('stock.reports.cost-per-vehicle');
     Route::get('/stock/reports/stock-turnover', [StockReportController::class, 'stockTurnover'])->name('stock.reports.stock-turnover');
+    // The magasinier executes a treatment order (its products leave the magasin) or takes it back.
+    Route::post('/technique/traitements/{ordre}/executer', [OrdreTraitementController::class, 'executer'])->name('technique.traitements.executer');
+    Route::post('/technique/traitements/{ordre}/annuler-execution', [OrdreTraitementController::class, 'annulerExecution'])->name('technique.traitements.annuler-execution');
     }); // end access.domain:stock group
+
+    // Treatment orders: read by the technicien and the magasinier, written by the technicien.
+    Route::middleware('access.domain:technique,stock')->group(function () {
+        Route::get('/technique/traitements', [OrdreTraitementController::class, 'index'])->name('technique.traitements.index');
+        Route::get('/technique/traitements/registre', [OrdreTraitementController::class, 'registre'])->name('technique.traitements.registre');
+        Route::get('/technique/traitements/{ordre}/pdf', [OrdreTraitementController::class, 'pdf'])->name('technique.traitements.pdf');
+    });
+    Route::middleware('access.domain:technique')->group(function () {
+        Route::post('/technique/traitements', [OrdreTraitementController::class, 'store'])->name('technique.traitements.store');
+        Route::put('/technique/traitements/{ordre}', [OrdreTraitementController::class, 'update'])->name('technique.traitements.update');
+        Route::post('/technique/traitements/{ordre}/annuler', [OrdreTraitementController::class, 'annuler'])->name('technique.traitements.annuler');
+    });
     }); // end farm.selected group
 });
 

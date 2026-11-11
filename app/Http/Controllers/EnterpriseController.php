@@ -79,11 +79,10 @@ class EnterpriseController extends Controller
         // Someone who works in exactly one domain (the pointeur, the magasinier) has no real use
         // for the Hub — straight into the zone they work in. Everyone else lands on the Hub.
         if ($user->role !== 'super_admin' && $user->farm_id) {
-            if ($user->peutConsulter('pointage') && ! $user->peutConsulter('stock')) {
-                return redirect()->route('pointage.today');
-            }
-            if ($user->peutConsulter('stock') && ! $user->peutConsulter('pointage')) {
-                return redirect()->route('stock.dashboard');
+            $domaines = collect(['pointage' => 'pointage.today', 'stock' => 'stock.dashboard', 'technique' => 'technique.traitements.index'])
+                ->filter(fn ($route, $domaine) => $user->peutConsulter($domaine));
+            if ($domaines->count() === 1) {
+                return redirect()->route($domaines->first());
             }
         }
 
@@ -216,6 +215,13 @@ class EnterpriseController extends Controller
             ],
             'stockStats' => StockController::summaryFor($farm->id)['stats'],
             'pointageDuJour' => $this->pointageDuJour($farm),
+            // The blocs that can't be harvested yet (a treatment's DAR), and the treatment orders
+            // past their date not done.
+            'technique' => [
+                'dar' => \App\Services\OrdreTraitementService::darListe($farm->id),
+                'en_retard' => \App\Models\OrdreTraitement::where('farm_id', $farm->id)->where('statut', 'prevu')
+                    ->whereDate('date_prevue', '<', now()->toDateString())->count(),
+            ],
         ];
     }
 

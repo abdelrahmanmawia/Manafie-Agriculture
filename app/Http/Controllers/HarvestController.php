@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Harvest;
 use App\Models\Bloc;
 use App\Models\Parcelle;
+use App\Services\OrdreTraitementService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -78,7 +80,10 @@ class HarvestController extends Controller
             'grade' => 'nullable|string',
             'unit_price_dh' => 'nullable|numeric|min:0',
             'comments' => 'nullable|string',
+            'confirmer_dar' => 'nullable|boolean',
         ]);
+        $confirmerDar = (bool) ($validated['confirmer_dar'] ?? false);
+        unset($validated['confirmer_dar']);
 
         // The bloc/sector/parcelle IDs are only checked for existence anywhere in the system by
         // the validation above, not that they belong to this actor's own farm — without this,
@@ -95,6 +100,20 @@ class HarvestController extends Controller
         if (!empty($validated['parcelle_id'])) {
             $parcelle = Parcelle::find($validated['parcelle_id']);
             abort_unless($parcelle && $parcelle->bloc_id === $bloc->id, 403);
+        }
+
+        // A treatment's DAR still running on that zone: the harvest is recorded only once confirmed
+        // (it happened; the register has to show it).
+        if (! $confirmerDar) {
+            $dar = OrdreTraitementService::darEnCours($farmId, Carbon::parse($validated['date']), $bloc->id, $validated['sector_id'] ?? null);
+            if ($dar->isNotEmpty()) {
+                $d = $dar->sortByDesc('jusquau')->first();
+                throw ValidationException::withMessages([
+                    'dar' => 'Délai avant récolte en cours : '.OrdreTraitementService::zone($d['ordre']).' traité le '
+                        .$d['ordre']->date_execution->format('d/m/Y').' ('.OrdreTraitementService::numero($d['ordre']).'), récolte autorisée à partir du '
+                        .$d['jusquau']->format('d/m/Y').'.',
+                ]);
+            }
         }
 
         // Calculate estimated_kg based on boxes and farm's box weight

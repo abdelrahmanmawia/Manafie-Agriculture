@@ -19,6 +19,8 @@ class Product extends Model
         'unit_type',
         'min_stock_level',
         'unit_cost',
+        'matiere_active',
+        'dar_jours',
         'is_active',
     ];
 

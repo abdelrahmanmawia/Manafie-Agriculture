@@ -329,7 +329,17 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                             </svg>
                                                         </Link>
-                                                        {canWrite && (
+                                                        {/* A treatment order's sortie changes only through its order. */}
+                                                        {entry.ordre_traitement && (
+                                                            <Link
+                                                                href={route('technique.traitements.index')}
+                                                                className="px-2 py-0.5 rounded-full bg-lime-50 text-lime-700 text-[11px] font-bold hover:bg-lime-100"
+                                                                title="Sortie d'un ordre de traitement : elle se modifie depuis Traitements"
+                                                            >
+                                                                OT-{String(entry.ordre_traitement.numero).padStart(6, '0')}
+                                                            </Link>
+                                                        )}
+                                                        {canWrite && !entry.ordre_traitement && (
                                                             <Link
                                                                 href={route('stock.manual-entries.edit', entry.id)}
                                                                 className="text-gray-400 hover:text-primary-600 transition-colors"
@@ -340,7 +350,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                                                 </svg>
                                                             </Link>
                                                         )}
-                                                        {canWrite && (
+                                                        {canWrite && !entry.ordre_traitement && (
                                                             <button
                                                                 onClick={() => openDeleteModal(entry)}
                                                                 className="text-gray-400 hover:text-red-600 transition-colors"

@@ -86,6 +86,8 @@ class StockController extends Controller
                 'valeur' => round($valeur, 2),
                 'sortiesMois' => round($sortiesMois, 2),
                 'pleinsAVerifier' => $pleinsAVerifier,
+                // Treatment orders written by the technicien, waiting for their products.
+                'traitementsAServir' => \App\Models\OrdreTraitement::when($farmId, fn ($q) => $q->where('farm_id', $farmId))->where('statut', 'prevu')->count(),
             ],
             // What to reorder first: the furthest under their minimum.
             'lowStockList' => $lowStock

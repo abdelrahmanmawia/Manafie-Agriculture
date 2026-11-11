@@ -299,6 +299,7 @@ class FarmController extends Controller
         try {
             \Illuminate\Support\Facades\DB::transaction(function () use ($farm) {
                 $products = \App\Models\Product::where('farm_id', $farm->id)->select('id');
+                \App\Models\OrdreTraitement::where('farm_id', $farm->id)->delete();
                 \App\Models\ManualStockEntry::where('farm_id', $farm->id)->delete();
                 \App\Models\FuelTransaction::where('farm_id', $farm->id)->delete();
                 \App\Models\Harvest::where('farm_id', $farm->id)->delete();

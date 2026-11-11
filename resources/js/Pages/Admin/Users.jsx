@@ -16,10 +16,12 @@ const NIVEAU_COURT = { consultation: 'consultation', saisie: 'saisie' };
 
 // One click for the usual accounts; both levels stay editable afterwards.
 const PROFILS = [
-    { label: 'Pointeur', role: 'data_entry', acces_pointage: 'saisie', acces_stock: 'aucun' },
-    { label: 'Magasinier', role: 'data_entry', acces_pointage: 'aucun', acces_stock: 'saisie' },
-    { label: 'Responsable', role: 'farm_manager', acces_pointage: 'consultation', acces_stock: 'consultation' },
-    { label: 'Consultation', role: 'data_entry', acces_pointage: 'consultation', acces_stock: 'consultation' },
+    { label: 'Pointeur', role: 'data_entry', acces_pointage: 'saisie', acces_stock: 'aucun', acces_technique: 'aucun' },
+    { label: 'Magasinier', role: 'data_entry', acces_pointage: 'aucun', acces_stock: 'saisie', acces_technique: 'aucun' },
+    // Writes the treatment orders; the magasinier executes them.
+    { label: 'Technicien', role: 'data_entry', acces_pointage: 'aucun', acces_stock: 'consultation', acces_technique: 'saisie' },
+    { label: 'Responsable', role: 'farm_manager', acces_pointage: 'consultation', acces_stock: 'consultation', acces_technique: 'consultation' },
+    { label: 'Consultation', role: 'data_entry', acces_pointage: 'consultation', acces_stock: 'consultation', acces_technique: 'consultation' },
 ];
 
 /**
@@ -98,15 +100,15 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                         <button
                             key={p.label}
                             type="button"
-                            onClick={() => setData((prev) => ({ ...prev, role: p.role, acces_pointage: p.acces_pointage, acces_stock: p.acces_stock }))}
+                            onClick={() => setData((prev) => ({ ...prev, role: p.role, acces_pointage: p.acces_pointage, acces_stock: p.acces_stock, acces_technique: p.acces_technique }))}
                             className="px-2 py-0.5 rounded-full border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50"
                         >
                             {p.label}
                         </button>
                     ))}
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {[['acces_pointage', 'Pointage'], ['acces_stock', 'Stock']].map(([field, label]) => (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[['acces_pointage', 'Pointage'], ['acces_stock', 'Stock'], ['acces_technique', 'Technique (traitements)']].map(([field, label]) => (
                         <div key={field}>
                             <label htmlFor={`${idPrefix}_${field}`} className="block text-xs font-bold text-gray-500 uppercase mb-1">{label}</label>
                             <select id={`${idPrefix}_${field}`} className="w-full rounded border-gray-300" value={data[field]} onChange={(e) => setData(field, e.target.value)}>
@@ -116,7 +118,7 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                         </div>
                     ))}
                 </div>
-                {data.acces_pointage === 'aucun' && data.acces_stock === 'aucun' && (
+                {data.acces_pointage === 'aucun' && data.acces_stock === 'aucun' && data.acces_technique === 'aucun' && (
                     <p className="text-[11px] font-bold text-amber-600 mt-2 uppercase tracking-wide">
                         Aucun accès — ce compte ne pourra rien voir.
                     </p>
@@ -133,7 +135,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
 
     const editForm = useForm({
         name: '', email: '', role: 'data_entry', farm_id: '', enterprise_id: '',
-        acces_pointage: 'aucun', acces_stock: 'aucun',
+        acces_pointage: 'aucun', acces_stock: 'aucun', acces_technique: 'aucun',
     });
     const openEdit = (user) => {
         editForm.clearErrors();
@@ -145,6 +147,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
             enterprise_id: user.enterprise_id ?? '',
             acces_pointage: user.acces_pointage || 'aucun',
             acces_stock: user.acces_stock || 'aucun',
+            acces_technique: user.acces_technique || 'aucun',
         });
         setEditingUser(user);
     };
@@ -197,6 +200,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
         // No access until someone deliberately grants it, not everything by default.
         acces_pointage: 'aucun',
         acces_stock: 'aucun',
+        acces_technique: 'aucun',
     });
 
     const submit = (e) => {
@@ -260,15 +264,15 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
                                                  user.role === 'farm_manager' ? 'Responsable' : t('data_entry_personnel')}
                                             </span>
                                             {user.role !== 'super_admin' && (
-                                                <div className="flex gap-1 mt-1">
-                                                    {[['acces_pointage', 'Pointage', 'bg-primary-50 text-primary-700'], ['acces_stock', 'Stock', 'bg-success-50 text-success-700']].map(([field, label, color]) => (
+                                                <div className="flex flex-wrap gap-1 mt-1">
+                                                    {[['acces_pointage', 'Pointage', 'bg-primary-50 text-primary-700'], ['acces_stock', 'Stock', 'bg-success-50 text-success-700'], ['acces_technique', 'Technique', 'bg-lime-50 text-lime-700']].map(([field, label, color]) => (
                                                         NIVEAU_COURT[user[field]] && (
                                                             <span key={field} className={`px-1.5 py-0.5 rounded ${color} text-[9px] font-bold uppercase`}>
                                                                 {label} · {NIVEAU_COURT[user[field]]}
                                                             </span>
                                                         )
                                                     ))}
-                                                    {user.acces_pointage === 'aucun' && user.acces_stock === 'aucun' && (
+                                                    {user.acces_pointage === 'aucun' && user.acces_stock === 'aucun' && (user.acces_technique || 'aucun') === 'aucun' && (
                                                         <span className="px-1.5 py-0.5 rounded bg-danger-50 text-danger-700 text-[9px] font-bold uppercase">Aucun accès</span>
                                                     )}
                                                 </div>

@@ -37,6 +37,8 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
         grade: grades[0] || 'Catégorie 1',
         unit_price_dh: '',
         comments: '',
+        // Recorded anyway while a treatment's DAR still runs on the zone (the server asks first).
+        confirmer_dar: false,
         farm_id: selectedFarmId
     });
 
@@ -69,7 +71,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
         e.preventDefault();
         post(route('harvests.store'), {
             onSuccess: () => {
-                reset('boxes_count', 'unit_price_dh', 'comments');
+                reset('boxes_count', 'unit_price_dh', 'comments', 'confirmer_dar');
             }
         });
     };
@@ -387,6 +389,16 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                 />
                                             </div>
                                         </div>
+
+                                        {errors.dar && (
+                                            <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-800">
+                                                <p className="font-semibold">{errors.dar}</p>
+                                                <label className="flex items-center gap-2 mt-2 text-red-900">
+                                                    <input type="checkbox" className="rounded border-red-300 text-red-600" checked={data.confirmer_dar} onChange={e => setData('confirmer_dar', e.target.checked)} />
+                                                    La récolte a bien eu lieu : l'enregistrer quand même
+                                                </label>
+                                            </div>
+                                        )}
 
                                         <div className="flex justify-end pt-2">
                                             <PrimaryButton disabled={processing}>

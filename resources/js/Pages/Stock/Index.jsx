@@ -10,6 +10,7 @@ import InputError from '@/Components/InputError';
 import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
+import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir } from '@/utils/acces';
 
@@ -29,6 +30,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
         unit_type: unitTypes.length > 0 ? unitTypes[0] : '',
         min_stock_level: 0,
         unit_cost: '',
+        matiere_active: '',
+        dar_jours: '',
         is_active: true,
     });
 
@@ -102,6 +105,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
             unit_type: product.unit_type,
             min_stock_level: product.min_stock_level || 0,
             unit_cost: product.unit_cost || '',
+            matiere_active: product.matiere_active || '',
+            dar_jours: product.dar_jours ?? '',
             is_active: product.is_active,
         });
         setImagePreview(product.image_url || null);
@@ -594,6 +599,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                 </div>
                             </div>
                         </div>
+
+                        <PhytoFields idPrefix="product" category={categories.find((c) => String(c.id) === String(data.category_id))} form={{ data, setData, errors }} />
 
                         {editingProduct && (
                             <div className="flex items-center justify-between bg-gray-50 rounded-xl p-4">

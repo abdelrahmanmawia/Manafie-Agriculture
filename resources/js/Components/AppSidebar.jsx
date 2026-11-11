@@ -16,6 +16,7 @@ import { Link } from '@inertiajs/react';
 const COLORS = {
     green: { text: 'text-primary-600', headerBg: 'bg-primary-100', activeBg: 'bg-primary-600', dot: 'bg-primary-600', hoverBg: 'hover:bg-primary-100/70' },
     teal: { text: 'text-teal-600', headerBg: 'bg-teal-100', activeBg: 'bg-teal-600', dot: 'bg-teal-600', hoverBg: 'hover:bg-teal-100/70' },
+    lime: { text: 'text-lime-700', headerBg: 'bg-lime-100', activeBg: 'bg-lime-700', dot: 'bg-lime-600', hoverBg: 'hover:bg-lime-100/70' },
     gray: { text: 'text-gray-400', headerBg: 'bg-gray-100', activeBg: 'bg-gray-700', dot: 'bg-gray-400', hoverBg: 'hover:bg-gray-200/70' },
 };
 

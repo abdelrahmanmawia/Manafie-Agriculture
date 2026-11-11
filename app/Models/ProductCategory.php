@@ -15,6 +15,7 @@ class ProductCategory extends Model
         'is_vehicle_related',
         'is_carburant',
         'is_engrais',
+        'is_phyto',
         'is_active',
     ];
 
@@ -22,6 +23,7 @@ class ProductCategory extends Model
         'is_vehicle_related' => 'boolean',
         'is_carburant' => 'boolean',
         'is_engrais' => 'boolean',
+        'is_phyto' => 'boolean',
         'is_active' => 'boolean',
     ];
 

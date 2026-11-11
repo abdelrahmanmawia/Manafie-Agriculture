@@ -25,6 +25,7 @@ class ManualStockEntry extends Model
         'bloc_id',
         'sector_id',
         'parcelle_id',
+        'ordre_traitement_id',
         'date',
         'entered_by',
         'notes',
@@ -87,6 +88,11 @@ class ManualStockEntry extends Model
     public function parcelle(): BelongsTo
     {
         return $this->belongsTo(Parcelle::class);
+    }
+
+    public function ordreTraitement(): BelongsTo
+    {
+        return $this->belongsTo(OrdreTraitement::class);
     }
 
     public function enteredBy(): BelongsTo

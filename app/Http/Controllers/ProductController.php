@@ -28,7 +28,7 @@ class ProductController extends Controller
     {
         return ProductCategory::when($farmId, fn ($q) => $q->where('farm_id', $farmId))
             ->orderBy('name')
-            ->get(['id', 'name', 'is_vehicle_related', 'is_carburant', 'is_engrais', 'is_active']);
+            ->get(['id', 'name', 'is_vehicle_related', 'is_carburant', 'is_engrais', 'is_phyto', 'is_active']);
     }
 
     public function index(Request $request)
@@ -123,6 +123,8 @@ class ProductController extends Controller
             'unit_type' => 'required|in:kg,tonnes,liters,meters,units,boxes,bags,rolls',
             'min_stock_level' => 'nullable|numeric|min:0',
             'unit_cost' => 'nullable|numeric|min:0',
+            'matiere_active' => 'nullable|string|max:255',
+            'dar_jours' => 'nullable|integer|min:0|max:365',
             'is_active' => 'boolean',
             'image' => 'nullable|image|max:5120',
         ]);
@@ -135,6 +137,8 @@ class ProductController extends Controller
             'unit_type' => $validated['unit_type'],
             'min_stock_level' => $validated['min_stock_level'] ?? 0,
             'unit_cost' => $validated['unit_cost'] ?? null,
+            'matiere_active' => $validated['matiere_active'] ?? null,
+            'dar_jours' => $validated['dar_jours'] ?? null,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
@@ -192,6 +196,8 @@ class ProductController extends Controller
             'unit_type' => 'sometimes|required|in:kg,tonnes,liters,meters,units,boxes,bags,rolls',
             'min_stock_level' => 'nullable|numeric|min:0',
             'unit_cost' => 'nullable|numeric|min:0',
+            'matiere_active' => 'nullable|string|max:255',
+            'dar_jours' => 'nullable|integer|min:0|max:365',
             // Sent as a real JS boolean on a plain Inertia PUT, but as the literal string
             // "true"/"false" once a photo file forces the request into multipart/FormData —
             // Laravel's `boolean` rule strictly rejects those strings (only accepts
@@ -257,6 +263,7 @@ class ProductController extends Controller
             'is_vehicle_related' => 'boolean',
             'is_carburant' => 'boolean',
             'is_engrais' => 'boolean',
+            'is_phyto' => 'boolean',
         ]);
 
         // Fuel is always for vehicles.
@@ -267,6 +274,8 @@ class ProductController extends Controller
             'is_vehicle_related' => $carburant || ($validated['is_vehicle_related'] ?? false),
             'is_carburant' => $carburant,
             'is_engrais' => ! $carburant && ($validated['is_engrais'] ?? false),
+            // Phyto is exclusive with fuel and engrais.
+            'is_phyto' => ! $carburant && ! ($validated['is_engrais'] ?? false) && ($validated['is_phyto'] ?? false),
         ]);
 
         return redirect()->back()->with('success', 'Catégorie créée avec succès.');
@@ -284,11 +293,16 @@ class ProductController extends Controller
             'is_vehicle_related' => 'boolean',
             'is_carburant' => 'boolean',
             'is_engrais' => 'boolean',
+            'is_phyto' => 'boolean',
             'is_active' => 'boolean',
         ]);
         if (! empty($validated['is_carburant'])) {
             $validated['is_vehicle_related'] = true; // fuel is always for vehicles
             $validated['is_engrais'] = false;
+            $validated['is_phyto'] = false;
+        }
+        if (! empty($validated['is_engrais'])) {
+            $validated['is_phyto'] = false;
         }
 
         $category->update($validated);

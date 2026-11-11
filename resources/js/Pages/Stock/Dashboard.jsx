@@ -37,6 +37,13 @@ export default function Dashboard({ auth, stats, recentMovements, lowStockList =
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                    {stats.traitementsAServir > 0 && (
+                        <Link href={route('technique.traitements.index', { statut: 'prevu' })} className="flex items-center justify-between rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100">
+                            <span><b>{stats.traitementsAServir}</b> ordre(s) de traitement à servir</span>
+                            <span className="font-bold">Voir →</span>
+                        </Link>
+                    )}
+
                     {/* The magasinier's day: what to reorder, what the magasin is worth, what went out
                         this month, the fill-ups that don't add up, the matériel out of service. */}
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">

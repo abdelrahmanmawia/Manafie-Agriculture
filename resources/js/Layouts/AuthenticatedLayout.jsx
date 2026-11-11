@@ -23,15 +23,19 @@ export default function Authenticated({ user, header, children }) {
     // the nav doesn't offer an entry point the middleware would just 403 on).
     const canAccessPointage = peutConsulter(user, 'pointage');
     const canAccessStock = peutConsulter(user, 'stock');
+    // The technicien's treatment orders; the magasinier reaches them from Stock to execute them.
+    const canAccessTechnique = peutConsulter(user, 'technique');
 
     // A data_entry granted exactly one domain has no real use for the Hub — EnterpriseController
     // redirects them straight into that domain, so offering an "Accueil" link that just bounces
     // back out is confusing. A data_entry with both (or neither) flag still sees it normally.
-    const isSingleDomainDataEntry = user.role !== 'super_admin' && (canAccessPointage !== canAccessStock);
+    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique].filter(Boolean).length === 1;
 
     // Only used to decide which sidebar section opens by default on this page load — the
     // sidebar itself is one persistent tree now, not three that swap (see AppSidebar).
-    const isStockZone = route().current('stock.*');
+    const isTraitements = route().current('technique.*');
+    const isTechniqueZone = isTraitements && canAccessTechnique;
+    const isStockZone = route().current('stock.*') || (isTraitements && !canAccessTechnique);
     const isPointageZone = !isStockZone && (
         route().current('pointage.*') ||
         route().current('harvests.*') ||
@@ -49,10 +53,10 @@ export default function Authenticated({ user, header, children }) {
         // renders collapsed on load instead of staying open.
         route().current('transport.*')
     );
-    const isAdminZone = !isStockZone && !isPointageZone && (route().current('farms.settings') || route().current('users.*'));
-    const isHubZone = !isStockZone && !isPointageZone && !isAdminZone;
+    const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && (route().current('farms.settings') || route().current('users.*'));
+    const isHubZone = !isStockZone && !isPointageZone && !isAdminZone && !isTechniqueZone;
     // In a domain this account only consults: say so once, above every page of it.
-    const zoneDomain = isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
+    const zoneDomain = isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
     const enConsultation = zoneDomain && acces(user, zoneDomain) === 'consultation';
     // Whether the "Gestion Transport" sub-group (nested under Pointage) should default-open —
     // separate from isPointageZone above, which only decides the outer Pointage section itself.
@@ -76,6 +80,7 @@ export default function Authenticated({ user, header, children }) {
         pencil: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
         truck: 'M3 13l1.5-5A2 2 0 016.4 6.5h5.2a2 2 0 011.9 1.5l1 4M3 13v4a1 1 0 001 1h1m14-5v4a1 1 0 01-1 1h-1m-12 0a2 2 0 104 0m-4 0a2 2 0 114 0m8 0a2 2 0 104 0m-4 0a2 2 0 114 0M3 13h15',
         cart: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
+        flask: 'M9 3h6m-5 0v6.2L4.6 18.4A1.75 1.75 0 006.1 21h11.8a1.75 1.75 0 001.5-2.6L14 9.2V3M7.5 15h9',
     };
 
     // Farm structure is Pointage's: hidden from an account that has no Pointage access.
@@ -123,6 +128,8 @@ export default function Authenticated({ user, header, children }) {
         { label: 'Location', href: 'stock.vehicle-usage.index', match: 'stock.vehicle-usage.*', icon: ICONS.clock },
         { label: 'Carburant', href: 'stock.fuel-transactions.index', match: 'stock.fuel-transactions.*', icon: ICONS.fuel },
         { label: 'Sorties de Stock', href: 'stock.manual-entries.index', match: 'stock.manual-entries.*', icon: ICONS.pencil },
+        // The orders to execute — in its own section for whoever also has Technique.
+        ...(!canAccessTechnique ? [{ label: 'Traitements à servir', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask }] : []),
         { label: 'Rapports', href: 'stock.reports.index', match: 'stock.reports.*', icon: ICONS.chart },
     ];
 
@@ -141,6 +148,9 @@ export default function Authenticated({ user, header, children }) {
             : null,
         canAccessStock && !needsFarmSelection
             ? { id: 'stock', label: 'Gestion de Stock', color: 'teal', items: stockItems, defaultOpen: isStockZone }
+            : null,
+        canAccessTechnique && !needsFarmSelection
+            ? { id: 'technique', label: 'Technique', color: 'lime', items: [{ label: 'Ordres de traitement', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask }], defaultOpen: isTechniqueZone }
             : null,
         adminItems.length > 0
             ? { id: 'admin', label: 'Administration', color: 'gray', items: adminItems, defaultOpen: isAdminZone }
@@ -317,7 +327,7 @@ export default function Authenticated({ user, header, children }) {
                     {enConsultation && (
                         <div className="bg-gray-100 border-b border-gray-200">
                             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs font-semibold text-gray-600">
-                                Mode consultation : vous pouvez voir et exporter {zoneDomain === 'stock' ? 'le stock' : 'le pointage'}, pas le modifier.
+                                Mode consultation : vous pouvez voir et exporter {{ stock: 'le stock', technique: 'les ordres de traitement' }[zoneDomain] || 'le pointage'}, pas le modifier.
                             </div>
                         </div>
                     )}

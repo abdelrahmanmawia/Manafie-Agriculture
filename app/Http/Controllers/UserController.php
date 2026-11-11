@@ -117,6 +117,8 @@ class UserController extends Controller
             // Pointage, the magasinier on Stock, the responsable usually consultation on both.
             'acces_pointage' => ['required', Rule::in(User::NIVEAUX)],
             'acces_stock' => ['required', Rule::in(User::NIVEAUX)],
+            // The technicien's treatment orders; an older form that doesn't send it leaves none.
+            'acces_technique' => ['nullable', Rule::in(User::NIVEAUX)],
         ];
     }
 
@@ -135,6 +137,7 @@ class UserController extends Controller
             'enterprise_id' => $isManager ? null : ($validated['enterprise_id'] ?? null),
             'acces_pointage' => $validated['acces_pointage'],
             'acces_stock' => $validated['acces_stock'],
+            'acces_technique' => $validated['acces_technique'] ?? 'aucun',
         ];
     }
 

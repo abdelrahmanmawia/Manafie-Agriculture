@@ -18,6 +18,7 @@ export default function FarmDashboard({
     harvestSummary = { total_kg: 0, total_revenue: 0 },
     stockStats = { products: 0, lowStock: 0, vehicles: 0, alerts: 0, valeur: 0, sortiesMois: 0, pleinsAVerifier: 0 },
     pointageDuJour = { presents: 0, a_preciser_jour: 0, jours_periode: 0, net_periode: 0, a_preciser_periode: 0 },
+    technique = { dar: [], en_retard: 0 },
     error = null,
 }) {
     // A farm_manager with no farm_id assigned yet has nothing to render a dashboard for —
@@ -26,6 +27,8 @@ export default function FarmDashboard({
     // would otherwise see live Pointage/Stock numbers and dead-end links that just 403.
     const canAccessPointage = peutConsulter(auth.user, 'pointage');
     const canAccessStock = peutConsulter(auth.user, 'stock');
+    // Treatment orders: the technicien's, read by the magasinier too.
+    const canSeeTraitements = canAccessStock || peutConsulter(auth.user, 'technique');
 
     if (!farm) {
         return (
@@ -155,6 +158,12 @@ export default function FarmDashboard({
                             canAccessPointage && pointageDuJour.a_preciser_periode > 0 && { href: route('pointage.today'), text: `${formatInt(pointageDuJour.a_preciser_periode)} jour(s) « à préciser » dans les périodes ouvertes` },
                             canAccessStock && stockStats.lowStock > 0 && { href: route('stock.inventory.index', { low_stock: 1 }), text: `${stockStats.lowStock} produit(s) en stock faible` },
                             canAccessStock && stockStats.pleinsAVerifier > 0 && { href: route('stock.fuel-transactions.index', { anomalies: 1 }), text: `${stockStats.pleinsAVerifier} plein(s) de carburant à vérifier ce mois` },
+                            // A treated zone can't be harvested yet: whoever records harvests needs it too.
+                            ...technique.dar.map((d) => ({
+                                href: canSeeTraitements ? route('technique.traitements.index', { statut: 'execute' }) : route('harvests.index'),
+                                text: `${d.zone} : récolte interdite jusqu'au ${d.jusquau.split('-').reverse().join('/')} (${d.numero})`,
+                            })),
+                            canSeeTraitements && technique.en_retard > 0 && { href: route('technique.traitements.index', { statut: 'prevu' }), text: `${technique.en_retard} ordre(s) de traitement prévu(s) en retard` },
                         ].filter(Boolean)}
                     />
 

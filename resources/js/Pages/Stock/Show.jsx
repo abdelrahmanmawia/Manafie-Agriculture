@@ -11,6 +11,7 @@ import InputError from '@/Components/InputError';
 import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, ALERT_TYPE_LABELS, MOVEMENT_TYPE_LABELS } from '@/utils/stockLabels';
+import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir } from '@/utils/acces';
 
@@ -29,6 +30,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
         unit_type: product.unit_type,
         min_stock_level: product.min_stock_level || 0,
         unit_cost: product.unit_cost || '',
+        matiere_active: product.matiere_active || '',
+        dar_jours: product.dar_jours ?? '',
         is_active: product.is_active,
     });
 
@@ -59,6 +62,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
             unit_type: product.unit_type,
             min_stock_level: product.min_stock_level || 0,
             unit_cost: product.unit_cost || '',
+            matiere_active: product.matiere_active || '',
+            dar_jours: product.dar_jours ?? '',
             is_active: product.is_active,
         });
         setImagePreview(null);
@@ -545,6 +550,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                 </div>
                             </div>
                         </div>
+
+                        <PhytoFields idPrefix="edit" category={categories.find((c) => String(c.id) === String(editForm.data.category_id))} form={editForm} />
 
                         <div className="flex items-center justify-between bg-gray-50 rounded-xl p-4">
                             <div>

@@ -55,7 +55,7 @@ class ManualStockEntryController extends Controller
                 ->orWhere('employee_name', 'like', "%{$term}%")
                 ->orWhere('notes', 'like', "%{$term}%")));
 
-        $manualStockEntries = $query->with('product', 'employee', 'vehicle', 'maintenanceLog', 'operation', 'bloc', 'sector', 'parcelle', 'enteredBy')
+        $manualStockEntries = $query->with('product', 'employee', 'vehicle', 'maintenanceLog', 'operation', 'bloc', 'sector', 'parcelle', 'enteredBy', 'ordreTraitement:id,numero')
             ->orderBy('date', 'desc')->orderBy('id', 'desc')
             ->paginate(50)
             ->withQueryString();
@@ -335,6 +335,9 @@ class ManualStockEntryController extends Controller
     {
         // data_entry is intentionally allowed to update (see test_data_entry_can_update_manual_stock_entry).
         $this->assertFarmScope($request, $manualStockEntry->farm_id);
+        if ($refus = $this->refusOrdre($manualStockEntry)) {
+            return $refus;
+        }
 
         $exitTypeKeys = $this->exitTypesFor($manualStockEntry->farm_id, $manualStockEntry->entry_type)->pluck('key');
 
@@ -476,6 +479,9 @@ class ManualStockEntryController extends Controller
         }
 
         $this->assertFarmScope($request, $entry->farm_id);
+        if ($refus = $this->refusOrdre($entry)) {
+            return $refus;
+        }
 
         return DB::transaction(function () use ($entry) {
             // Re-read under lock: a double-clicked delete would otherwise have both requests
@@ -502,6 +508,21 @@ class ManualStockEntryController extends Controller
 
             return back()->with('success', 'Entrée supprimée avec succès.');
         });
+    }
+
+    /**
+     * A sortie made by executing a treatment order is that order's: it changes or goes only by
+     * taking the execution back (OrdreTraitementController::annulerExecution()), so the order and
+     * the magasin can't disagree.
+     */
+    private function refusOrdre(ManualStockEntry $entry)
+    {
+        if (! $entry->ordre_traitement_id) {
+            return null;
+        }
+        $numero = \App\Services\OrdreTraitementService::numero((int) \App\Models\OrdreTraitement::whereKey($entry->ordre_traitement_id)->value('numero'));
+
+        return redirect()->back()->with('error', "Cette sortie vient de l'ordre de traitement {$numero} : annulez son exécution depuis Traitements.");
     }
 
     // Every optional foreign key below was previously validated only with exists:TABLE,id —
