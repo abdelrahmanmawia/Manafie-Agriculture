@@ -1159,26 +1159,29 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                     {/* POPUP FORM */}
                     {selectedCell && (
                         <div className="fixed inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-                            <div className="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md border-t-[12px] border-primary-600 transform transition-all scale-105">
-                                <div className="flex justify-between items-start mb-8">
+                            {/* Never taller than the window: the heading and its close button stay put,
+                                the form and the day's history scroll under them. */}
+                            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-full flex flex-col border-t-[12px] border-primary-600">
+                                <div className="flex justify-between items-start px-6 sm:px-8 pt-6 pb-4 shrink-0">
                                     <div>
-                                        <h3 className="text-3xl font-black text-gray-900 leading-none mb-2 tracking-tighter uppercase">Pointage</h3>
+                                        <h3 className="text-2xl font-black text-gray-900 leading-none mb-2 tracking-tighter uppercase">Pointage</h3>
                                         <p className="text-sm font-black text-primary-600 bg-primary-50 px-3 py-1 rounded-lg inline-block uppercase tracking-widest">{employees.find(e => e.id === selectedCell.employeeId).full_name}</p>
                                         <div className="mt-2 text-xs font-black text-gray-400 uppercase tracking-widest">Date: {selectedCell.date}</div>
                                     </div>
-                                    <button onClick={() => setSelectedCell(null)} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-400 transition-all">
+                                    <button type="button" title="Fermer" onClick={() => setSelectedCell(null)} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-400 transition-all shrink-0">
                                         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg>
                                     </button>
                                 </div>
 
+                                <div className="overflow-y-auto px-6 sm:px-8 pb-6 min-h-0">
                                 {errors.date && (
-                                    <div className="mb-6 bg-red-50 border border-red-200 text-red-700 text-sm font-bold rounded-xl p-4">
+                                    <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm font-bold rounded-xl p-4">
                                         {errors.date}
                                     </div>
                                 )}
 
-                                <form onSubmit={submit} className="space-y-6">
-                                    <div className="space-y-6">
+                                <form onSubmit={submit} className="space-y-4">
+                                    <div className="space-y-4">
                                         <div className="relative">
                                             <label htmlFor="cell_operation_id" className="text-[10px] font-black uppercase text-gray-400 tracking-[0.2em] mb-2 block ml-1">Activité / Mission</label>
                                             <OperationPicker
@@ -1187,12 +1190,12 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 value={data.operation_id}
                                                 onChange={(id) => setData('operation_id', id)}
                                                 error={errors.operation_id}
-                                                className="block w-full rounded-2xl border-2 border-gray-100 bg-gray-50 font-black text-gray-800 focus:border-primary-500 focus:ring-0 py-4 px-6 text-sm uppercase transition-all"
+                                                className="block w-full rounded-2xl border-2 border-gray-100 bg-gray-50 font-black text-gray-800 focus:border-primary-500 focus:ring-0 py-3 px-6 text-sm uppercase transition-all"
                                             />
                                         </div>
                                         <div className="relative">
                                             <label htmlFor="cell_bloc_id" className="text-[10px] font-black uppercase text-gray-400 tracking-[0.2em] mb-2 block ml-1">Lieu / Parcelle</label>
-                                            <select id="cell_bloc_id" className="block w-full rounded-2xl border-2 border-gray-100 bg-gray-50 font-black text-gray-800 focus:border-primary-500 focus:ring-0 py-4 px-6 text-sm uppercase transition-all" value={data.bloc_id} onChange={e => setData('bloc_id', e.target.value)}>
+                                            <select id="cell_bloc_id" className="block w-full rounded-2xl border-2 border-gray-100 bg-gray-50 font-black text-gray-800 focus:border-primary-500 focus:ring-0 py-3 px-6 text-sm uppercase transition-all" value={data.bloc_id} onChange={e => setData('bloc_id', e.target.value)}>
                                                 <option value="">-- CHOISIR UN BLOC --</option>
                                                 {blocs.map(b => <option key={b.id} value={b.id}>🏠 {b.name.toUpperCase()}</option>)}
                                             </select>
@@ -1214,7 +1217,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 )}
                                             </div>
                                         ) : (
-                                            <div className="grid grid-cols-2 gap-6">
+                                            <div className="grid grid-cols-2 gap-4">
                                                 <div className="group">
                                                     <label htmlFor="cell_hours" className="text-[10px] font-black uppercase text-primary-500 tracking-[0.2em] mb-2 block ml-1">Heures Sup (H.S)</label>
                                                     <div className="relative">
@@ -1233,13 +1236,13 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                         )}
                                     </div>
 
-                                    <div className="flex flex-col gap-4 pt-6">
+                                    <div className="flex flex-col gap-3 pt-2">
                                         {!isPieceRate && (
                                             <button type="button" onClick={savePresent} disabled={processing} className="w-full bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-amber-700 py-3 rounded-2xl font-black text-xs transition-all disabled:opacity-50 tracking-widest uppercase">
                                                 Présent — opération à préciser
                                             </button>
                                         )}
-                                        <button type="submit" disabled={processing} className="w-full bg-primary-600 hover:bg-primary-700 text-white py-5 rounded-2xl font-black text-sm shadow-xl shadow-primary-100 transition-all transform hover:-translate-y-1 active:scale-95 disabled:opacity-50 tracking-[0.3em] uppercase">
+                                        <button type="submit" disabled={processing} className="w-full bg-primary-600 hover:bg-primary-700 text-white py-4 rounded-2xl font-black text-sm shadow-lg shadow-primary-100 transition-all active:scale-95 disabled:opacity-50 tracking-[0.3em] uppercase">
                                             {processing ? 'Chargement...' : 'Enregistrer'}
                                         </button>
                                         {existingRecords[selectedCell.employeeId]?.[selectedCell.date]?.[0] && (
@@ -1249,14 +1252,14 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                         )}
                                     </div>
                                 </form>
-                                <div className="mt-8 border-t pt-4">
+                                <div className="mt-6 border-t pt-4">
                                     <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Historique de ce jour</div>
                                     {historique === null ? (
                                         <p className="text-xs text-gray-400">Chargement…</p>
                                     ) : historique.length === 0 ? (
                                         <p className="text-xs text-gray-400 italic">Aucune modification enregistrée.</p>
                                     ) : (
-                                        <ul className="space-y-2 max-h-48 overflow-y-auto">
+                                        <ul className="space-y-2">
                                             {historique.map((h, i) => (
                                                 <li key={i} className="text-xs">
                                                     <span className="font-bold text-gray-700">{h.quand}</span>
@@ -1268,6 +1271,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                             ))}
                                         </ul>
                                     )}
+                                </div>
                                 </div>
                             </div>
                         </div>
