@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Exports\FacturesExport;
 use App\Models\Facture;
 use App\Models\Supplier;
+use App\Services\ChargeExterneService;
 use App\Services\FactureService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,14 +18,17 @@ use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * The farm's bills, entered by the responsable d'achat (Achats saisie; the routes sit in
- * access.domain:achats): only recorded — supplier, type, number, dates, amounts, the file —
- * and added up. Farm-wide, so not for a division-locked user. The file is kept private.
+ * access.domain:achats): supplier, type, number, dates, amounts, the file — added up here. A bill
+ * tied to the pointage (FactureService::TYPES_POINTAGE) bills a period: a labour one (main
+ * d'œuvre) keeps the days the company sent and its contract's terms, and adds to that period's
+ * cost; an interim or transport one is checked against the app's figure. Farm-wide, so not for a
+ * division-locked user. The file is kept private.
  */
 class FactureController extends Controller
 {
     private const DISK = 'local';
 
-    public function __construct(private FactureService $factures) {}
+    public function __construct(private FactureService $factures, private ChargeExterneService $externes) {}
 
     private function farmId(Request $request): int
     {
@@ -50,12 +55,7 @@ class FactureController extends Controller
         return Inertia::render('Achats/Factures/Index', [
             'suivi' => $this->factures->suivi($farmId, $filtres),
             'filtres' => $filtres,
-            'fournisseurs' => Supplier::where('farm_id', $farmId)->orderBy('name')->get(['id', 'name', 'is_active']),
-            // Each supplier's last bill type, suggested when it's picked again.
-            'derniersTypes' => Facture::where('farm_id', $farmId)->orderBy('date_facture')->orderBy('id')->pluck('type', 'supplier_id'),
-            'types' => FactureService::TYPES,
-            'statuts' => FactureService::STATUTS,
-        ]);
+        ] + $this->factures->formulaire($farmId));
     }
 
     public function export(Request $request)
@@ -81,12 +81,14 @@ class FactureController extends Controller
             'nouveau_fournisseur' => 'nullable|string|max:255',
             'type' => ['required', Rule::in(array_keys(FactureService::TYPES))],
             'numero' => 'nullable|string|max:100',
-            'date_facture' => 'required|date',
+            'date_facture' => 'nullable|date',
             'periode_debut' => 'nullable|required_with:periode_fin|date',
             'periode_fin' => 'nullable|required_with:periode_debut|date|after_or_equal:periode_debut',
+            'jours_nuit' => 'nullable|integer|min:0|max:100000',
+            'jours_jour' => 'nullable|integer|min:0|max:100000',
             'montant_ht' => 'nullable|numeric|min:0',
             'tva' => 'nullable|numeric|min:0',
-            'montant_ttc' => 'required|numeric|min:0.01',
+            'montant_ttc' => 'nullable|numeric|min:0',
             'statut' => ['required', Rule::in(array_keys(FactureService::STATUTS))],
             'date_paiement' => 'nullable|date',
             'notes' => 'nullable|string|max:500',
@@ -94,10 +96,28 @@ class FactureController extends Controller
             'remove_document' => ['sometimes', Rule::in([true, false, 0, 1, '0', '1', 'true', 'false'])],
         ]);
 
+        $pointage = FactureService::pointage($validated['type']);
+        $erreurs = [];
+        if (! $pointage && empty($validated['date_facture'])) {
+            $erreurs['date_facture'] = 'La date de la facture est obligatoire.';
+        }
+        if ($pointage && empty($validated['periode_debut'])) {
+            $erreurs['periode_debut'] = 'Indiquez la période facturée : la facture est rattachée à une période de pointage.';
+        }
+        if (! $pointage && $validated['statut'] === 'non_recue') {
+            $erreurs['statut'] = '« Non reçue » ne vaut que pour une facture de main-d\'œuvre, d\'intérim ou de transport saisie avant la facture.';
+        }
+        // A labour bill may take its amount from the contract; any other needs it.
+        if ($validated['type'] !== ChargeExterneService::TYPE && (float) ($validated['montant_ttc'] ?? 0) <= 0) {
+            $erreurs['montant_ttc'] = 'Saisissez le montant TTC.';
+        }
         $ht = $validated['montant_ht'] ?? null;
         $tva = $validated['tva'] ?? null;
-        if ($ht !== null && $tva !== null && abs($ht + $tva - $validated['montant_ttc']) > 0.05) {
-            throw ValidationException::withMessages(['montant_ttc' => 'HT + TVA ne fait pas le TTC : vérifiez les montants (ou laissez HT et TVA vides).']);
+        if ($ht !== null && $tva !== null && ($validated['montant_ttc'] ?? null) !== null && abs($ht + $tva - $validated['montant_ttc']) > 0.05) {
+            $erreurs['montant_ttc'] = 'HT + TVA ne fait pas le TTC : vérifiez les montants (ou laissez HT et TVA vides).';
+        }
+        if ($erreurs) {
+            throw ValidationException::withMessages($erreurs);
         }
 
         return $validated;
@@ -123,22 +143,50 @@ class FactureController extends Controller
                 throw ValidationException::withMessages(['numero' => "Cette facture ({$numero}) de ce fournisseur est déjà enregistrée."]);
             }
 
+            $type = $validated['type'];
+            $pointage = FactureService::pointage($type);
+            $main = $type === ChargeExterneService::TYPE;
+            if ($pointage) {
+                $this->verifierPeriode($facture, $supplierId, $type, Carbon::parse($validated['periode_debut']), Carbon::parse($validated['periode_fin']));
+            }
+            // Another supplier or type: the terms kept were the old contract's.
+            if (! $main || ($facture->exists && (int) $facture->supplier_id !== (int) $supplierId)) {
+                $facture->fill(['prix_nuit' => null, 'prix_jour' => null, 'forfait' => null, 'effectif_nuit' => null, 'effectif_jour' => null]);
+            }
+
             $facture->fill([
                 'farm_id' => $farmId,
                 'supplier_id' => $supplierId,
-                'type' => $validated['type'],
+                'type' => $type,
                 'numero' => $numero,
-                'date_facture' => $validated['date_facture'],
+                'date_facture' => $validated['date_facture'] ?? null,
                 'periode_debut' => $validated['periode_debut'] ?? null,
                 'periode_fin' => $validated['periode_fin'] ?? null,
+                'jours_nuit' => $main ? (int) ($validated['jours_nuit'] ?? 0) : 0,
+                'jours_jour' => $main ? (int) ($validated['jours_jour'] ?? 0) : 0,
                 'montant_ht' => $validated['montant_ht'] ?? null,
                 'tva' => $validated['tva'] ?? null,
-                'montant_ttc' => $validated['montant_ttc'],
                 'statut' => $validated['statut'],
                 'date_paiement' => $validated['statut'] === 'payee' ? ($validated['date_paiement'] ?? null) : null,
                 'notes' => $validated['notes'] ?? null,
             ]);
+            // A bill tied to the pointage counts on the end of the period it bills.
+            $facture->date_ref = $pointage ? $facture->periode_fin : $facture->date_facture;
             $facture->saisi_par ??= $request->user()->id;
+
+            $montant = ($validated['montant_ttc'] ?? null) !== null && (float) $validated['montant_ttc'] > 0 ? (float) $validated['montant_ttc'] : null;
+            if ($main) {
+                $this->externes->appliquerContrat($facture, Supplier::find($supplierId));
+                // No days and no amount is no bill at all (a flat contract needs no days).
+                if ($montant === null && $facture->forfait === null && $facture->jours_nuit + $facture->jours_jour === 0) {
+                    throw ValidationException::withMessages(['jours_nuit' => 'Saisissez les jours de la société ou le montant de la facture.']);
+                }
+                $montant ??= $this->externes->montantContrat($facture);
+                if ($montant === null) {
+                    throw ValidationException::withMessages(['montant_ttc' => "Le contrat n'indique pas de prix pour ces jours : saisissez le montant de la facture."]);
+                }
+            }
+            $facture->montant_ttc = $montant;
 
             if ($request->hasFile('document')) {
                 $this->supprimerDocument($facture);
@@ -150,6 +198,23 @@ class FactureController extends Controller
 
             $facture->save();
         });
+    }
+
+    /** A bill tied to the pointage: its length, and no other of the supplier's of that type on its dates. */
+    private function verifierPeriode(Facture $facture, int $supplierId, string $type, Carbon $debut, Carbon $fin): void
+    {
+        $max = $type === ChargeExterneService::TYPE ? FactureService::JOURS_MAX_MAIN_OEUVRE : FactureService::JOURS_MAX_CONTROLEE;
+        if ($debut->diffInDays($fin) >= $max) {
+            throw ValidationException::withMessages(['periode_fin' => $type === ChargeExterneService::TYPE
+                ? 'Une facture de main-d\'œuvre couvre 31 jours au plus : saisissez-en une par mois ou par période.'
+                : 'Une facture d\'intérim ou de transport couvre une quinzaine ou un mois.']);
+        }
+        $chevauche = Facture::where('supplier_id', $supplierId)->where('type', $type)->where('id', '!=', $facture->id ?? 0)
+            ->whereDate('periode_debut', '<=', $fin->toDateString())->whereDate('periode_fin', '>=', $debut->toDateString())->first();
+        if ($chevauche) {
+            throw ValidationException::withMessages(['periode_debut' => 'Ce fournisseur a déjà une facture de ce type sur ces dates : '
+                .FactureService::libellePeriode($chevauche->periode_debut, $chevauche->periode_fin).'.']);
+        }
     }
 
     private function supprimerDocument(Facture $facture): void
@@ -206,10 +271,12 @@ class FactureController extends Controller
         return redirect()->back()->with('success', 'Facture supprimée.');
     }
 
+    /** Read with Achats, or with Pointage for a bill tied to the pointage (route in access.domain:achats,pointage). */
     public function document(Request $request, Facture $facture)
     {
         $this->farmId($request);
         $this->assertFarmScope($request, $facture->farm_id);
+        abort_unless($request->user()->peutConsulter('achats') || FactureService::pointage($facture->type), 403);
         abort_unless($facture->document_path && Storage::disk(self::DISK)->exists($facture->document_path), 404);
 
         return Storage::disk(self::DISK)->download($facture->document_path, $facture->document_name);

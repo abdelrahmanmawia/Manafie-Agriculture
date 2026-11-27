@@ -2,70 +2,59 @@
 
 namespace App\Services;
 
-use App\Models\ChargeExterne;
-use App\Models\Prestataire;
+use App\Models\Facture;
 use App\Models\Quinzaine;
+use App\Models\Supplier;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * What the farm pays companies under contract (the security company...): one charge per period
- * from the totals they send, never their people. It adds to the period's cost for the farm
- * (CoutFermeService), and here it's followed over a year and checked against the contract. That
- * check only compares figures the company itself sent: it can't tell who really came.
+ * The labour bills ("main d'œuvre": the security company...): companies the farm doesn't point,
+ * billing a period from the totals they send, never their people. Each adds, whole, to the cost
+ * of the pay period its dates overlap most (CoutFermeService), and is checked against the
+ * contract its supplier holds (suppliers.mode_facturation and the rest), whose terms it keeps.
+ * That check only compares figures the company itself sent: it can't tell who really came.
  */
 class ChargeExterneService
 {
-    public const STATUTS = ['non_recue' => 'Non reçue', 'recue' => 'Reçue', 'payee' => 'Payée'];
+    public const TYPE = 'main_oeuvre';
 
     /** A contract ending within this many days is flagged. */
     public const ALERTE_FIN_JOURS = 30;
 
-    private const MOIS = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-
-    /** Keeps the contract's terms on the charge, filling only what it doesn't have yet. */
-    public function appliquerContrat(ChargeExterne $charge, Prestataire $prestataire): void
+    /** Keeps the contract's terms on the bill, filling only what it doesn't have yet. */
+    public function appliquerContrat(Facture $facture, Supplier $supplier): void
     {
-        $termes = $prestataire->mode_facturation === 'forfait'
-            ? ['forfait' => $prestataire->forfait]
-            : ['prix_nuit' => $prestataire->prix_nuit, 'prix_jour' => $prestataire->prix_jour];
-        $termes += ['effectif_nuit' => $prestataire->effectif_nuit, 'effectif_jour' => $prestataire->effectif_jour];
+        if (! $supplier->mode_facturation) {
+            return;
+        }
+        $termes = $supplier->mode_facturation === 'forfait'
+            ? ['forfait' => $supplier->forfait]
+            : ['prix_nuit' => $supplier->prix_nuit, 'prix_jour' => $supplier->prix_jour];
+        $termes += ['effectif_nuit' => $supplier->effectif_nuit, 'effectif_jour' => $supplier->effectif_jour];
 
         foreach ($termes as $champ => $valeur) {
-            $charge->{$champ} ??= $valeur;
+            $facture->{$champ} ??= $valeur;
         }
     }
 
-    /** What the contract says the charge should cost; null when it has no price. */
-    public function montantContrat(ChargeExterne $charge): ?float
+    /** What the contract says the bill should cost; null when it has no price. */
+    public function montantContrat(Facture $f): ?float
     {
-        if ($charge->forfait !== null) {
-            return (float) $charge->forfait;
+        if ($f->forfait !== null) {
+            return (float) $f->forfait;
         }
-        if (($charge->jours_nuit > 0 && $charge->prix_nuit === null) || ($charge->jours_jour > 0 && $charge->prix_jour === null)
-            || ($charge->prix_nuit === null && $charge->prix_jour === null)) {
+        if (($f->jours_nuit > 0 && $f->prix_nuit === null) || ($f->jours_jour > 0 && $f->prix_jour === null)
+            || ($f->prix_nuit === null && $f->prix_jour === null)) {
             return null;
         }
 
-        return round($charge->jours_nuit * (float) $charge->prix_nuit + $charge->jours_jour * (float) $charge->prix_jour, 2);
+        return round($f->jours_nuit * (float) $f->prix_nuit + $f->jours_jour * (float) $f->prix_jour, 2);
     }
 
     public function labelPeriode(Carbon $debut, Carbon $fin): string
     {
-        $mois = self::MOIS[$debut->month].' '.$debut->year;
-        if ($debut->month === $fin->month && $debut->year === $fin->year) {
-            if ($debut->day === 1 && $fin->day === 15) {
-                return "1QZ {$mois}";
-            }
-            if ($debut->day === 16 && $fin->isLastOfMonth()) {
-                return "2QZ {$mois}";
-            }
-            if ($debut->day === 1 && $fin->isLastOfMonth()) {
-                return $mois;
-            }
-        }
-
-        return $debut->format('d/m/Y').' – '.$fin->format('d/m/Y');
+        return FactureService::libellePeriode($debut, $fin);
     }
 
     /** The farm's pay periods, newest first: [key, start_date, end_date, label]. */
@@ -87,45 +76,56 @@ class ChargeExterneService
         return $debut->toDateString().'_'.$fin->toDateString();
     }
 
+    private function factures(int $farmId)
+    {
+        return Facture::where('farm_id', $farmId)->where('type', self::TYPE);
+    }
+
+    /** The suppliers holding a labour contract. */
+    private function contrats(int $farmId): Collection
+    {
+        return Supplier::where('farm_id', $farmId)->whereNotNull('mode_facturation')->orderBy('name')->get();
+    }
+
     /**
-     * The charges and the companies missing for these periods, for the farm's cost: [key =>
-     * [total, detail, manquantes]]. A charge counts, whole, in the farm period its dates overlap
-     * most (periodeDe()): "15/10 – 31/10" is the 16–31 period's, a month goes to the half it
-     * covers most.
+     * The labour bills and the contracts missing one, for these periods' cost to the farm: [key =>
+     * [total, detail, manquantes]]. A bill counts, whole, in the farm period its dates overlap most
+     * (periodeDe()): "15/10 – 31/10" is the 16–31 period's, a month goes to the half it covers most.
      *
      * @param  array<string>  $cles  period keys
      */
     public function parPeriode(int $farmId, array $cles): array
     {
-        $charges = ChargeExterne::with('prestataire:id,name,service')->where('farm_id', $farmId)->get();
-        $prestataires = Prestataire::where('farm_id', $farmId)->where('is_active', true)->get();
-        // Against all the farm's periods, so a charge is in one whatever subset is asked for.
+        $factures = $this->factures($farmId)->with('supplier:id,name,service')->get();
+        $contrats = $this->contrats($farmId)->where('is_active', true);
+        // Against all the farm's periods, so a bill is in one whatever subset is asked for.
         $periodes = $this->periodes($farmId);
 
         $resultat = [];
         foreach ($cles as $cle) {
             [$debut, $fin] = array_map(fn ($d) => Carbon::parse($d), explode('_', $cle));
-            $lignes = $charges->filter(fn ($c) => $this->periodeDe($c, $periodes) === $cle);
+            $lignes = $factures->filter(fn ($f) => $this->periodeDe($f, $periodes) === $cle);
             $resultat[$cle] = [
-                'total' => round((float) $lignes->sum('montant'), 2),
-                'detail' => $lignes->map(fn ($c) => ['prestataire' => $c->prestataire->name, 'service' => $c->prestataire->service, 'montant' => (float) $c->montant])->values()->all(),
-                'manquantes' => $this->manquantesPour($debut, $fin, $prestataires, $charges)
-                    ->map(fn ($p) => ['id' => $p->id, 'prestataire' => $p->name, 'service' => $p->service])->values()->all(),
+                'total' => round((float) $lignes->sum('montant_ttc'), 2),
+                'detail' => $lignes->map(fn ($f) => ['prestataire' => $f->supplier->name, 'service' => (string) $f->supplier->service, 'montant' => (float) $f->montant_ttc])->values()->all(),
+                'manquantes' => $this->manquantesPour($debut, $fin, $contrats, $factures)
+                    ->map(fn ($s) => ['id' => $s->id, 'prestataire' => $s->name, 'service' => (string) $s->service])->values()->all(),
             ];
         }
 
         return $resultat;
     }
 
-    /** The key of the farm period a charge's dates overlap most (the later one on a tie), or null when they overlap none. */
-    public function periodeDe(ChargeExterne $charge, Collection $periodes): ?string
+    /** The key of the farm period a bill's dates overlap most (the later one on a tie), or null when they overlap none. */
+    public function periodeDe(Facture $facture, Collection $periodes): ?string
     {
+        if (! $facture->periode_debut || ! $facture->periode_fin) {
+            return null;
+        }
         $meilleure = null;
         $jours = 0;
         foreach ($periodes->sortBy('start_date') as $p) {
-            $debut = max($charge->start_date->toDateString(), $p['start_date']);
-            $fin = min($charge->end_date->toDateString(), $p['end_date']);
-            $commun = $debut <= $fin ? Carbon::parse($debut)->diffInDays(Carbon::parse($fin)) + 1 : 0;
+            $commun = self::joursCommuns($facture->periode_debut, $facture->periode_fin, $p['start_date'], $p['end_date']);
             if ($commun > 0 && $commun >= $jours) {
                 [$meilleure, $jours] = [$p['key'], $commun];
             }
@@ -134,58 +134,61 @@ class ChargeExterneService
         return $meilleure;
     }
 
-    /** The companies under contract with nothing entered for a finished period. */
-    private function manquantesPour(Carbon $debut, Carbon $fin, Collection $prestataires, Collection $charges): Collection
+    public static function joursCommuns(Carbon $debutA, Carbon $finA, string $debutB, string $finB): int
+    {
+        $debut = max($debutA->toDateString(), $debutB);
+        $fin = min($finA->toDateString(), $finB);
+
+        return $debut <= $fin ? Carbon::parse($debut)->diffInDays(Carbon::parse($fin)) + 1 : 0;
+    }
+
+    /** The suppliers under contract with no labour bill for a finished period. */
+    private function manquantesPour(Carbon $debut, Carbon $fin, Collection $contrats, Collection $factures): Collection
     {
         if ($fin->gte(today())) {
             return collect();
         }
 
-        return $prestataires->filter(function ($p) use ($debut, $fin, $charges) {
-            $depuis = $p->contrat_debut ?? $p->created_at->copy()->startOfDay();
-            if ($fin->lt($depuis) || ($p->contrat_fin && $debut->gt($p->contrat_fin))) {
+        return $contrats->filter(function ($s) use ($debut, $fin, $factures) {
+            $depuis = $s->contrat_debut ?? $s->created_at->copy()->startOfDay();
+            if ($fin->lt($depuis) || ($s->contrat_fin && $debut->gt($s->contrat_fin))) {
                 return false;
             }
 
-            return $charges->where('prestataire_id', $p->id)
-                ->filter(fn ($c) => $c->start_date->lte($fin) && $c->end_date->gte($debut))->isEmpty();
+            return $factures->where('supplier_id', $s->id)
+                ->filter(fn ($f) => $f->periode_debut->lte($fin) && $f->periode_fin->gte($debut))->isEmpty();
         });
     }
 
     /**
-     * The follow-up of a year: its charges with their checks, the totals, the year before over the
-     * same dates (a year still running against a whole one would read as a fall), what's missing,
-     * and the contracts ending. A charge belongs to the year it ends in.
+     * The labour bills of a year: each with its checks, the totals, the year before over the same
+     * dates (a year still running against a whole one would read as a fall), what's missing, and
+     * the contracts ending. A bill belongs to the year it ends in.
      */
     public function suivi(int $farmId, array $filtres): array
     {
         $annee = (int) ($filtres['annee'] ?? today()->year);
-        $prestataireId = $filtres['prestataire_id'] ?? null;
-        $service = $filtres['service'] ?? null;
+        $supplierId = $filtres['supplier_id'] ?? null;
 
-        $base = fn () => ChargeExterne::query()->where('farm_id', $farmId)
-            ->when($prestataireId, fn ($q) => $q->where('prestataire_id', $prestataireId))
-            ->when($service, fn ($q) => $q->whereHas('prestataire', fn ($p) => $p->where('service', $service)));
+        $base = fn () => $this->factures($farmId)->when($supplierId, fn ($q) => $q->where('supplier_id', $supplierId));
 
-        $charges = $base()->with('prestataire')->whereYear('end_date', $annee)->orderByDesc('end_date')->get();
+        $factures = $base()->with('supplier')->whereYear('date_ref', $annee)->orderByDesc('date_ref')->orderByDesc('id')->get();
         $periodes = $this->periodes($farmId);
-        $lignes = $charges->map(fn ($c) => $this->ligne($c) + ['periode_cout' => $this->periodeDe($c, $periodes)])->values();
+        $lignes = $factures->map(fn ($f) => $this->ligne($f) + ['periode_cout' => $this->periodeDe($f, $periodes)])->values();
 
         $limite = $annee === today()->year ? today()->subYear() : Carbon::create($annee - 1, 12, 31);
-        $avant = $base()->whereYear('end_date', $annee - 1)->whereDate('end_date', '<=', $limite->toDateString())->get();
-        $montant = round((float) $charges->sum('montant'), 2);
-        $joursNuit = (int) $charges->sum('jours_nuit');
-        $joursJour = (int) $charges->sum('jours_jour');
+        $avant = $base()->whereYear('date_ref', $annee - 1)->whereDate('date_ref', '<=', $limite->toDateString())->get();
+        $montant = round((float) $factures->sum('montant_ttc'), 2);
+        $joursNuit = (int) $factures->sum('jours_nuit');
+        $joursJour = (int) $factures->sum('jours_jour');
 
-        $prestataires = Prestataire::where('farm_id', $farmId)->orderBy('name')->get();
-        $concernes = $prestataires->where('is_active', true)
-            ->when($prestataireId, fn ($c) => $c->where('id', (int) $prestataireId))
-            ->when($service, fn ($c) => $c->where('service', $service));
-        $toutes = ChargeExterne::where('farm_id', $farmId)->get();
-        $manquantes = $this->periodes($farmId)
+        $concernes = $this->contrats($farmId)->where('is_active', true)
+            ->when($supplierId, fn ($c) => $c->where('id', (int) $supplierId));
+        $toutes = $this->factures($farmId)->get();
+        $manquantes = $periodes
             ->filter(fn ($p) => Carbon::parse($p['end_date'])->year === $annee)
             ->flatMap(fn ($p) => $this->manquantesPour(Carbon::parse($p['start_date']), Carbon::parse($p['end_date']), $concernes, $toutes)
-                ->map(fn ($c) => ['prestataire_id' => $c->id, 'prestataire' => $c->name, 'service' => $c->service, 'periode' => $p['key'], 'label' => $p['label']]))
+                ->map(fn ($s) => ['supplier_id' => $s->id, 'prestataire' => $s->name, 'service' => (string) $s->service, 'periode' => $p['key'], 'label' => $p['label']]))
             ->values();
 
         return [
@@ -197,18 +200,18 @@ class ChargeExterneService
                 'jours_nuit' => $joursNuit,
                 'jours_jour' => $joursJour,
                 'cout_jour' => $joursNuit + $joursJour > 0 ? round($montant / ($joursNuit + $joursJour), 2) : null,
-                'periodes' => $charges->count(),
+                'periodes' => $factures->count(),
             ],
             'precedente' => $avant->isEmpty() ? null : [
                 'annee' => $annee - 1,
                 'jusquau' => $limite->toDateString(),
-                'montant' => round((float) $avant->sum('montant'), 2),
+                'montant' => round((float) $avant->sum('montant_ttc'), 2),
                 'jours' => (int) $avant->sum('jours_nuit') + (int) $avant->sum('jours_jour'),
             ],
-            'parPrestataire' => $charges->groupBy('prestataire_id')->map(fn ($g) => [
-                'prestataire' => $g->first()->prestataire->name,
-                'service' => $g->first()->prestataire->service,
-                'montant' => round((float) $g->sum('montant'), 2),
+            'parPrestataire' => $factures->groupBy('supplier_id')->map(fn ($g) => [
+                'prestataire' => $g->first()->supplier->name,
+                'service' => (string) $g->first()->supplier->service,
+                'montant' => round((float) $g->sum('montant_ttc'), 2),
                 'jours' => (int) $g->sum('jours_nuit') + (int) $g->sum('jours_jour'),
             ])->sortByDesc('montant')->values(),
             'manquantes' => $manquantes,
@@ -216,56 +219,43 @@ class ChargeExterneService
         ];
     }
 
-    /** A charge's line with its checks against the contract terms it keeps. */
-    private function ligne(ChargeExterne $c): array
+    /** A labour bill's line (FactureService::ligne()) with its checks against the terms it keeps. */
+    public function ligne(Facture $f): array
     {
-        $jours = $c->start_date->diffInDays($c->end_date) + 1;
-        $attenduNuit = $c->effectif_nuit !== null ? $c->effectif_nuit * $jours : null;
-        $attenduJour = $c->effectif_jour !== null ? $c->effectif_jour * $jours : null;
-        $contrat = $this->montantContrat($c);
-        $total = $c->jours_nuit + $c->jours_jour;
+        $jours = $f->periode_debut && $f->periode_fin ? $f->periode_debut->diffInDays($f->periode_fin) + 1 : 0;
+        $attenduNuit = $f->effectif_nuit !== null ? $f->effectif_nuit * $jours : null;
+        $attenduJour = $f->effectif_jour !== null ? $f->effectif_jour * $jours : null;
+        $contrat = $this->montantContrat($f);
+        $total = $f->jours_nuit + $f->jours_jour;
 
-        return [
-            'id' => $c->id,
-            'prestataire_id' => $c->prestataire_id,
-            'prestataire' => $c->prestataire->name,
-            'service' => $c->prestataire->service,
-            'start_date' => $c->start_date->toDateString(),
-            'end_date' => $c->end_date->toDateString(),
-            'periode' => $this->labelPeriode($c->start_date, $c->end_date),
-            'jours_nuit' => $c->jours_nuit,
-            'jours_jour' => $c->jours_jour,
-            'prix_nuit' => $c->prix_nuit,
-            'prix_jour' => $c->prix_jour,
-            'forfait' => $c->forfait,
+        return app(FactureService::class)->ligne($f) + [
+            'prestataire' => $f->supplier->name,
+            'service' => (string) $f->supplier->service,
+            'prix_nuit' => $f->prix_nuit,
+            'prix_jour' => $f->prix_jour,
+            'forfait' => $f->forfait,
             'attendu_nuit' => $attenduNuit,
             'attendu_jour' => $attenduJour,
-            'ecart_nuit' => $attenduNuit !== null ? $c->jours_nuit - $attenduNuit : null,
-            'ecart_jour' => $attenduJour !== null ? $c->jours_jour - $attenduJour : null,
-            'montant' => (float) $c->montant,
+            'ecart_nuit' => $attenduNuit !== null ? $f->jours_nuit - $attenduNuit : null,
+            'ecart_jour' => $attenduJour !== null ? $f->jours_jour - $attenduJour : null,
             'montant_contrat' => $contrat,
-            'ecart_montant' => $contrat !== null ? round((float) $c->montant - $contrat, 2) : null,
-            'cout_jour' => $total > 0 ? round((float) $c->montant / $total, 2) : null,
-            'statut_facture' => $c->statut_facture,
-            'facture_numero' => $c->facture_numero,
-            'facture_date' => $c->facture_date?->toDateString(),
-            'document_name' => $c->document_name,
-            'notes' => $c->notes,
+            'ecart_montant' => $contrat !== null ? round((float) $f->montant_ttc - $contrat, 2) : null,
+            'cout_jour' => $total > 0 ? round((float) $f->montant_ttc / $total, 2) : null,
         ];
     }
 
     private function annees(int $farmId): array
     {
-        return ChargeExterne::where('farm_id', $farmId)->pluck('end_date')->map(fn ($d) => $d->year)
+        return $this->factures($farmId)->pluck('date_ref')->map(fn ($d) => $d->year)
             ->merge($this->periodes($farmId)->map(fn ($p) => Carbon::parse($p['end_date'])->year))
             ->push(today()->year)
             ->unique()->sortDesc()->values()->all();
     }
 
-    private function contratsAVoir(Collection $prestataires): array
+    private function contratsAVoir(Collection $contrats): array
     {
-        return $prestataires->filter(fn ($p) => $p->contrat_fin && $p->contrat_fin->lte(today()->addDays(self::ALERTE_FIN_JOURS)))
-            ->map(fn ($p) => ['prestataire' => $p->name, 'contrat_fin' => $p->contrat_fin->toDateString(), 'expire' => $p->contrat_fin->lt(today())])
+        return $contrats->filter(fn ($s) => $s->contrat_fin && $s->contrat_fin->lte(today()->addDays(self::ALERTE_FIN_JOURS)))
+            ->map(fn ($s) => ['prestataire' => $s->name, 'contrat_fin' => $s->contrat_fin->toDateString(), 'expire' => $s->contrat_fin->lt(today())])
             ->values()->all();
     }
 }

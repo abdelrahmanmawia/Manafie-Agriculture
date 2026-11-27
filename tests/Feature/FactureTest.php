@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Enterprise;
 use App\Models\Facture;
 use App\Models\Farm;
-use App\Models\Prestataire;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Services\FactureService;
@@ -47,8 +46,10 @@ class FactureTest extends TestCase
 
     private function facture(array $attrs = []): Facture
     {
-        return Facture::create($attrs + ['farm_id' => $this->farm->id, 'supplier_id' => $this->regie->id, 'type' => 'electricite',
-            'date_facture' => '2026-10-05', 'montant_ttc' => 1000, 'statut' => 'a_payer']);
+        $attrs += ['farm_id' => $this->farm->id, 'supplier_id' => $this->regie->id, 'type' => 'electricite',
+            'date_facture' => '2026-10-05', 'montant_ttc' => 1000, 'statut' => 'a_payer'];
+
+        return Facture::create($attrs + ['date_ref' => $attrs['date_facture']]);
     }
 
     public function test_a_bill_is_recorded_with_its_file_and_a_new_supplier(): void
@@ -190,8 +191,8 @@ class FactureTest extends TestCase
     public function test_who_can_do_what_in_achats(): void
     {
         $f = $this->facture();
-        $prest = Prestataire::create(['farm_id' => $this->farm->id, 'name' => 'GARDE', 'service' => 'Gardiennage', 'mode_facturation' => 'forfait', 'forfait' => 9000, 'is_active' => true]);
-        $charge = ['prestataire_id' => $prest->id, 'start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'statut_facture' => 'recue'];
+        $prest = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'GARDE', 'service' => 'Gardiennage', 'mode_facturation' => 'forfait', 'forfait' => 9000, 'is_active' => true]);
+        $charge = ['supplier_id' => $prest->id, 'type' => 'main_oeuvre', 'periode_debut' => '2026-10-16', 'periode_fin' => '2026-10-31', 'statut' => 'non_recue'];
 
         // The responsable consults: reads and exports, changes nothing.
         $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
@@ -209,15 +210,16 @@ class FactureTest extends TestCase
         $this->actingAs($magasinier)->get(route('achats.fournisseurs.show', $this->regie))
             ->assertInertia(fn (Assert $page) => $page->where('factures', null));
         $this->actingAs($magasinier)->post(route('achats.fournisseurs.store'), ['name' => 'NOUVEAU'])->assertForbidden();
-        $this->assertSame(1, Supplier::count());
+        $this->assertSame(2, Supplier::count()); // REGIE ELEC and GARDE, nothing added
         $this->actingAs($magasinier)->get(route('achats.factures.index'))->assertForbidden();
 
-        // The pointeur reads the contracted companies' charges (they're in the period's cost), no longer enters them.
+        // The pointeur reads the labour bills (they're in the period's cost), doesn't enter them.
         $pointeur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'saisie', 'acces_stock' => 'aucun']);
-        $this->actingAs($pointeur)->get(route('achats.charges.index'))->assertOk();
-        $this->actingAs($pointeur)->post(route('achats.charges.store'), $charge)->assertForbidden();
-        $this->actingAs($this->acheteur)->post(route('achats.charges.store'), $charge)->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('charges_externes', 1);
+        $this->actingAs($pointeur)->get(route('achats.main-oeuvre.index'))->assertOk();
+        $this->actingAs($pointeur)->get(route('achats.factures.index'))->assertForbidden();
+        $this->actingAs($pointeur)->post(route('achats.factures.store'), $charge)->assertForbidden();
+        $this->actingAs($this->acheteur)->post(route('achats.factures.store'), $charge)->assertSessionHasNoErrors();
+        $this->assertEqualsWithDelta(9000, Facture::where('type', 'main_oeuvre')->sole()->montant_ttc, 0.01);
 
         // Farm-wide: not for a division-locked account; another farm's: refused.
         $division = Enterprise::create(['farm_id' => $this->farm->id, 'name' => 'D', 'contract_type' => 'avec_contrat', 'default_brut_rate' => 97.44, 'invoiced_to_client' => false]);
@@ -229,7 +231,7 @@ class FactureTest extends TestCase
         $this->actingAs($etranger)->get(route('achats.factures.document', $f))->assertForbidden();
         $this->actingAs($etranger)->post(route('achats.factures.store'), ['supplier_id' => $this->regie->id, 'type' => 'eau', 'date_facture' => '2026-11-01', 'montant_ttc' => 10, 'statut' => 'a_payer'])
             ->assertSessionHasErrors('supplier_id');
-        $this->assertSame(1, Facture::count());
+        $this->assertSame(2, Facture::count()); // the bill and the labour one, nothing from the other farm
     }
 
     public function test_an_achats_only_account_lands_on_the_bills(): void

@@ -43,14 +43,14 @@ class SupplierController extends Controller
 
         // Its bills only for whoever has Achats: the magasinier reads the réceptions.
         $factures = $request->user()->peutConsulter('achats')
-            ? Facture::where('supplier_id', $supplier->id)->orderByDesc('date_facture')->orderByDesc('id')->get()
+            ? Facture::where('supplier_id', $supplier->id)->orderByDesc('date_ref')->orderByDesc('id')->get()
             : null;
 
         return Inertia::render('Achats/Fournisseurs/Show', [
             'supplier' => $supplier,
             'factures' => $factures?->map(fn ($f) => [
                 'id' => $f->id, 'type_label' => FactureService::TYPES[$f->type] ?? $f->type, 'numero' => $f->numero,
-                'date_facture' => $f->date_facture->toDateString(), 'montant_ttc' => $f->montant_ttc, 'statut' => $f->statut,
+                'date_facture' => ($f->date_facture ?? $f->date_ref)->toDateString(), 'periode' => $f->periode_debut && $f->periode_fin ? FactureService::libellePeriode($f->periode_debut, $f->periode_fin) : null, 'montant_ttc' => $f->montant_ttc, 'statut' => $f->statut,
             ]),
             'facturesStats' => $factures ? [
                 'nombre' => $factures->count(),

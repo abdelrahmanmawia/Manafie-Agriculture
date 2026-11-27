@@ -328,10 +328,19 @@ class PointageController extends Controller
             'a_preciser' => (int) ($stats[$q->id]->a_preciser ?? 0),
         ] + array_intersect_key($parQuinzaine[$q->id], array_flip(['fiche', 'ttc', 'marge', 'cout']))));
 
+        // With each period, the interim and transport bills checked against these figures.
+        $coutsPeriodes = null;
+        if (! $enterpriseId) {
+            $coutsPeriodes = $couts->parPeriode($quinzaines, $farmId);
+            foreach (app(\App\Services\ControleFactureService::class)->parPeriode($farmId, array_keys($coutsPeriodes), $coutsPeriodes) as $cle => $controle) {
+                $coutsPeriodes[$cle]['controles'] = $controle;
+            }
+        }
+
         return Inertia::render('Pointage/Quinzaines', [
             'quinzaines' => $quinzaines,
             'enterprises' => $this->selectableEnterprises($request),
-            'coutsPeriodes' => $enterpriseId ? null : $couts->parPeriode($quinzaines, $farmId),
+            'coutsPeriodes' => $coutsPeriodes,
             'divisionFiltree' => $enterpriseId,
             'aujourdhui' => today()->toDateString(),
         ]);

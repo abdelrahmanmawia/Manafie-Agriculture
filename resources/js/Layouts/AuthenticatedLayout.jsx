@@ -58,7 +58,7 @@ export default function Authenticated({ user, header, children }) {
         // Pointage section (which visually still contains and highlights the clicked item)
         // renders collapsed on load instead of staying open.
         route().current('transport.*') ||
-        (!canAccessAchats && route().current('achats.charges.*'))
+        (!canAccessAchats && route().current('achats.main-oeuvre.*'))
     );
     const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && !isAchatsZone && (route().current('farms.settings') || route().current('users.*'));
     const isHubZone = !isStockZone && !isPointageZone && !isAdminZone && !isTechniqueZone && !isAchatsZone;
@@ -119,7 +119,7 @@ export default function Authenticated({ user, header, children }) {
                 ],
             },
             // Farm-wide like transport: not for a division-locked user. Entered under Achats; read here.
-            ...(user.enterprise_id || canAccessAchats ? [] : [{ label: 'Charges externes', href: 'achats.charges.index', match: 'achats.charges.*', icon: ICONS.shield }]),
+            ...(user.enterprise_id || canAccessAchats ? [] : [{ label: "Main-d'œuvre externe", href: 'achats.main-oeuvre.index', match: 'achats.main-oeuvre.*', icon: ICONS.shield }]),
             { label: t('payroll_history') || 'Historique Salaires', href: 'payroll.history', match: 'payroll.*', icon: ICONS.book },
             { label: t('analyses_stats') || 'Analyses & Statistiques', href: 'analytics.index', match: 'analytics.*', icon: ICONS.chart },
             { label: t('harvests') || 'Récoltes', href: 'harvests.index', match: 'harvests.*', icon: ICONS.sun },
@@ -175,8 +175,8 @@ export default function Authenticated({ user, header, children }) {
                 id: 'achats', label: 'Achats', color: 'orange', defaultOpen: isAchatsZone,
                 items: [
                     { label: 'Factures', href: 'achats.factures.index', match: 'achats.factures.*', icon: ICONS.receipt },
+                    { label: "Main-d'œuvre & pointage", href: 'achats.main-oeuvre.index', match: 'achats.main-oeuvre.*', icon: ICONS.shield },
                     { label: 'Fournisseurs', href: 'achats.fournisseurs.index', match: 'achats.fournisseurs.*', icon: ICONS.cart },
-                    { label: 'Charges externes', href: 'achats.charges.index', match: 'achats.charges.*', icon: ICONS.shield },
                 ],
             }
             : null,

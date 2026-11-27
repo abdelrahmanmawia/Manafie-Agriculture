@@ -20,8 +20,9 @@ class FacturesSheet extends FeuilleFactures
         $this->largeurs(['A' => 12, 'B' => 26, 'C' => 20, 'D' => 16, 'E' => 23, 'F' => 13, 'G' => 12, 'H' => 14, 'I' => 10, 'J' => 12, 'K' => 22, 'L' => 30]);
         $this->entete(self::ENTETE, ['Date', 'Fournisseur', 'Type', 'N° facture', 'Période', 'HT', 'TVA', 'TTC', 'Statut', 'Payée le', 'Fichier', 'Notes']);
 
-        $lignes = collect($this->d['lignes'])->sortBy(fn ($l) => $l['date_facture'].sprintf('%010d', $l['id']))->map(fn ($l) => [
-            Date::PHPToExcel(Carbon::parse($l['date_facture'])), $l['fournisseur'], $l['type_label'], (string) $l['numero'], (string) $l['periode'],
+        // A bill not received yet (labour) has no date of its own: the end of the period it bills.
+        $lignes = collect($this->d['lignes'])->sortBy(fn ($l) => $l['date_ref'].sprintf('%010d', $l['id']))->map(fn ($l) => [
+            Date::PHPToExcel(Carbon::parse($l['date_facture'] ?? $l['date_ref'])), $l['fournisseur'], $l['type_label'], (string) $l['numero'], (string) $l['periode'],
             $l['montant_ht'], $l['tva'], $l['montant_ttc'], FactureService::STATUTS[$l['statut']] ?? '',
             $l['date_paiement'] ? Date::PHPToExcel(Carbon::parse($l['date_paiement'])) : null, (string) $l['document_name'], (string) $l['notes'],
         ])->values()->all();

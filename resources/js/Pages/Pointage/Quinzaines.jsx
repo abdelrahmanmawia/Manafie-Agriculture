@@ -54,7 +54,9 @@ function Stat({ label, value, tone = 'gray', hint }) {
 }
 
 // What the period costs the farm (CoutFermeService): the interim company's invoice (TTC) for
-// the invoiced divisions, the net (+ 4% when not declared) the direct ones pay, and transport.
+// the invoiced divisions, the net (+ 4% when not declared) the direct ones pay, transport and the
+// labour bills; under it the interim and transport bills checked against these figures
+// (ControleFactureService), which stay the cost.
 function CoutPeriode({ cout, periodeKey, canManage }) {
     const part = (label, value, tone = 'text-gray-800') => (
         <div>
@@ -69,7 +71,7 @@ function CoutPeriode({ cout, periodeKey, canManage }) {
             {cout.net_direct > 0 && part('Net direct', cout.net_direct, 'text-green-700')}
             {cout.marge > 0 && part('Marge 4 % non déclaré', cout.marge, 'text-amber-700')}
             {part('Transport (+ 10 %)', cout.transport)}
-            {cout.externes > 0 && part('Charges externes', cout.externes)}
+            {cout.externes > 0 && part("Main-d'œuvre externe", cout.externes)}
             <div className="ml-auto text-right">
                 <div className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Total ferme</div>
                 <div className="text-lg font-black text-gray-900">{formatNumber(cout.total)} DH</div>
@@ -78,7 +80,21 @@ function CoutPeriode({ cout, periodeKey, canManage }) {
             {cout.externes_manquantes?.length > 0 && (
                 <p className="w-full text-sm font-semibold text-amber-800">
                     {cout.externes_manquantes.map(m => m.service).filter((s, i, all) => all.indexOf(s) === i).join(', ')} : non saisi, pas dans ce total.{' '}
-                    {canManage && <Link href={route('achats.charges.index', { ajouter: periodeKey, annee: periodeKey.slice(11, 15) })} className="font-bold underline">Saisir</Link>}
+                    {canManage && <Link href={route('achats.main-oeuvre.index', { ajouter: periodeKey, annee: periodeKey.slice(11, 15) })} className="font-bold underline">Saisir</Link>}
+                </p>
+            )}
+            {cout.controles?.factures?.map(f => (
+                <p key={f.id} className="w-full text-sm text-gray-700">
+                    Facture {f.type_label.toLowerCase()} {f.fournisseur}{f.periodes.length > 1 ? ` (${f.periode})` : ''} : <strong>{formatNumber(f.montant)} DH</strong>
+                    {f.calcule !== null && <> — calcul {formatNumber(f.calcule)} DH, {Math.abs(f.ecart) < 1
+                        ? <span className="font-bold text-green-700">conforme</span>
+                        : <span className={`font-bold ${f.ecart > 0 ? 'text-red-700' : 'text-amber-700'}`}>écart {f.ecart > 0 ? '+' : ''}{formatNumber(f.ecart)} DH</span>}</>}
+                </p>
+            ))}
+            {cout.controles?.manquantes?.length > 0 && (
+                <p className="w-full text-sm font-semibold text-amber-800">
+                    Facture non saisie : {cout.controles.manquantes.map(m => m.type_label).join(', ')} (le total reste le calcul du pointage).{' '}
+                    {canManage && <Link href={route('achats.main-oeuvre.index', { annee: periodeKey.slice(11, 15) })} className="font-bold underline">Voir</Link>}
                 </p>
             )}
         </div>

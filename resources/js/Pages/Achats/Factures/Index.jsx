@@ -1,21 +1,19 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import Modal from '@/Components/Modal';
-import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
+import FactureForm from '@/Components/Achats/FactureForm';
+import Onglets from '@/Components/Achats/Onglets';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutSaisir } from '@/utils/acces';
 
 const dh = (v) => `${formatNumber(v)} DH`;
 const dateFr = (d) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '');
-const NOUVEAU = '__nouveau';
-const STATUT_CLASSES = { a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
-
-const champ = 'w-full rounded-lg border-gray-300 text-sm';
-const Label = ({ htmlFor, children }) => <label htmlFor={htmlFor} className="block text-sm font-bold text-gray-700 mb-1">{children}</label>;
-const Err = ({ children }) => (children ? <div className="text-red-600 text-xs mt-1">{children}</div> : null);
+const STATUT_CLASSES = { non_recue: 'bg-gray-200 text-gray-700', a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
+// What a bill tied to the pointage does there.
+const POINTAGE = { ajoutee: ['→ coût pointage', 'bg-blue-50 text-blue-700'], controlee: ['contrôlée', 'bg-violet-50 text-violet-700'] };
 
 function Carte({ label, value, hint, tone = 'text-gray-900' }) {
     return (
@@ -24,143 +22,6 @@ function Carte({ label, value, hint, tone = 'text-gray-900' }) {
             <div className={`text-xl sm:text-2xl font-black mt-1 ${tone}`}>{value}</div>
             {hint && <div className="text-xs font-semibold text-gray-500 mt-1">{hint}</div>}
         </div>
-    );
-}
-
-const vide = {
-    supplier_id: '', nouveau_fournisseur: '', type: 'electricite', numero: '', date_facture: '', periode_debut: '', periode_fin: '',
-    montant_ht: '', tva: '', montant_ttc: '', statut: 'a_payer', date_paiement: '', notes: '', document: null, remove_document: false,
-};
-
-function FactureForm({ show, onClose, ligne, initial, fournisseurs, derniersTypes, types, statuts }) {
-    const { data, setData, post, transform, processing, errors, clearErrors, reset } = useForm(vide);
-
-    useEffect(() => {
-        if (!show) return;
-        clearErrors();
-        if (ligne) {
-            setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), nouveau_fournisseur: '', document: null, remove_document: false });
-        } else {
-            setData({ ...vide, date_facture: new Date().toISOString().slice(0, 10), ...(initial || {}) });
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [show, ligne?.id]);
-
-    // HT + TVA gives the TTC when both are typed.
-    const setMontant = (champ, valeur) => setData(d => {
-        const n = { ...d, [champ]: valeur };
-        if (champ !== 'montant_ttc' && n.montant_ht !== '' && n.tva !== '') {
-            n.montant_ttc = (Math.round((Number(n.montant_ht) + Number(n.tva)) * 100) / 100).toString();
-        }
-        return n;
-    });
-
-    const choisirFournisseur = (id) => setData(d => ({ ...d, supplier_id: id, type: !ligne && derniersTypes[id] ? derniersTypes[id] : d.type }));
-
-    const submit = (e) => {
-        e.preventDefault();
-        const options = { preserveScroll: true, preserveState: 'errors', onSuccess: () => { reset(); onClose(); } };
-        transform((d) => ({ ...d, supplier_id: d.supplier_id === NOUVEAU ? '' : d.supplier_id, nouveau_fournisseur: d.supplier_id === NOUVEAU ? d.nouveau_fournisseur : '' }));
-        post(ligne ? route('achats.factures.update', ligne.id) : route('achats.factures.store'), options);
-    };
-
-    return (
-        <Modal show={show} onClose={onClose} maxWidth="2xl">
-            <form onSubmit={submit} className="p-6 sm:p-8 space-y-4">
-                <h3 className="text-xl font-bold text-gray-800 border-b pb-4">{ligne ? 'Modifier la facture' : 'Nouvelle facture'}</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <Label htmlFor="f_fournisseur">Fournisseur</Label>
-                        <select id="f_fournisseur" className={champ} value={data.supplier_id} onChange={e => choisirFournisseur(e.target.value)}>
-                            <option value="">Choisir…</option>
-                            {fournisseurs.filter(f => f.is_active || f.id == data.supplier_id).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                            <option value={NOUVEAU}>+ Nouveau fournisseur…</option>
-                        </select>
-                        {data.supplier_id === NOUVEAU && (
-                            <input type="text" autoFocus maxLength={255} className={`${champ} mt-2`} placeholder="Nom du fournisseur" value={data.nouveau_fournisseur} onChange={e => setData('nouveau_fournisseur', e.target.value)} />
-                        )}
-                        <Err>{errors.supplier_id || errors.nouveau_fournisseur}</Err>
-                    </div>
-                    <div>
-                        <Label htmlFor="f_type">Type</Label>
-                        <select id="f_type" className={champ} value={data.type} onChange={e => setData('type', e.target.value)}>
-                            {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                        </select>
-                        <Err>{errors.type}</Err>
-                    </div>
-                    <div>
-                        <Label htmlFor="f_numero">N° de facture</Label>
-                        <input id="f_numero" type="text" maxLength={100} className={champ} value={data.numero} onChange={e => setData('numero', e.target.value)} />
-                        <Err>{errors.numero}</Err>
-                    </div>
-                    <div>
-                        <Label htmlFor="f_date">Date de la facture</Label>
-                        <input id="f_date" type="date" className={champ} value={data.date_facture} onChange={e => setData('date_facture', e.target.value)} />
-                        <Err>{errors.date_facture}</Err>
-                    </div>
-                    <div className="sm:col-span-2">
-                        <div className="text-sm font-bold text-gray-700 mb-1">Période facturée <span className="font-normal text-gray-500">(optionnel — ex. la consommation du mois)</span></div>
-                        <div className="grid grid-cols-2 gap-2">
-                            <div>
-                                <input aria-label="Période du" type="date" className={champ} value={data.periode_debut} onChange={e => setData('periode_debut', e.target.value)} />
-                                <Err>{errors.periode_debut}</Err>
-                            </div>
-                            <div>
-                                <input aria-label="Période au" type="date" className={champ} value={data.periode_fin} onChange={e => setData('periode_fin', e.target.value)} />
-                                <Err>{errors.periode_fin}</Err>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="sm:col-span-2 grid grid-cols-3 gap-2">
-                        <div>
-                            <Label htmlFor="f_ht">HT</Label>
-                            <input id="f_ht" type="number" min="0" step="0.01" inputMode="decimal" className={champ} value={data.montant_ht} onChange={e => setMontant('montant_ht', e.target.value)} />
-                            <Err>{errors.montant_ht}</Err>
-                        </div>
-                        <div>
-                            <Label htmlFor="f_tva">TVA</Label>
-                            <input id="f_tva" type="number" min="0" step="0.01" inputMode="decimal" className={champ} value={data.tva} onChange={e => setMontant('tva', e.target.value)} />
-                            <Err>{errors.tva}</Err>
-                        </div>
-                        <div>
-                            <Label htmlFor="f_ttc">TTC (DH)</Label>
-                            <input id="f_ttc" type="number" min="0" step="0.01" inputMode="decimal" className={`${champ} font-bold`} value={data.montant_ttc} onChange={e => setMontant('montant_ttc', e.target.value)} />
-                        </div>
-                        <div className="col-span-3"><Err>{errors.montant_ttc}</Err></div>
-                    </div>
-                    <div>
-                        <Label htmlFor="f_statut">Statut</Label>
-                        <select id="f_statut" className={champ} value={data.statut} onChange={e => setData('statut', e.target.value)}>
-                            {Object.entries(statuts).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                        </select>
-                    </div>
-                    {data.statut === 'payee' && (
-                        <div>
-                            <Label htmlFor="f_paiement">Payée le</Label>
-                            <input id="f_paiement" type="date" className={champ} value={data.date_paiement} onChange={e => setData('date_paiement', e.target.value)} />
-                        </div>
-                    )}
-                    <div className="sm:col-span-2">
-                        <Label htmlFor="f_document">La facture (PDF ou photo, optionnel)</Label>
-                        {ligne?.document_name && !data.remove_document && (
-                            <p className="text-xs text-gray-600 mb-1">{ligne.document_name}{' '}
-                                <button type="button" className="font-bold text-red-600 underline" onClick={() => setData('remove_document', true)}>Retirer</button>
-                            </p>
-                        )}
-                        <input id="f_document" type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls" className="w-full text-xs" onChange={e => setData('document', e.target.files[0] || null)} />
-                        <Err>{errors.document}</Err>
-                    </div>
-                    <div className="sm:col-span-2">
-                        <Label htmlFor="f_notes">Note (optionnel)</Label>
-                        <input id="f_notes" type="text" maxLength={500} className={champ} value={data.notes} onChange={e => setData('notes', e.target.value)} />
-                    </div>
-                </div>
-                <div className="flex justify-end gap-3 pt-4 border-t">
-                    <SecondaryButton type="button" onClick={onClose}>Annuler</SecondaryButton>
-                    <PrimaryButton disabled={processing}>Enregistrer</PrimaryButton>
-                </div>
-            </form>
-        </Modal>
     );
 }
 
@@ -179,7 +40,7 @@ function Mois({ mois }) {
     );
 }
 
-export default function Factures({ auth, suivi, filtres, fournisseurs, derniersTypes, types, statuts }) {
+export default function Factures({ auth, suivi, filtres, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
     const canManage = peutSaisir(auth.user, 'achats');
     const [form, setForm] = useState(null); // { ligne } or { initial }
     const [supprimer, setSupprimer] = useState(null);
@@ -190,6 +51,7 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
     const { totaux, precedente } = suivi;
 
     const basculer = (l) => router.patch(route('achats.factures.statut', l.id), { statut: l.statut === 'payee' ? 'a_payer' : 'payee' }, { preserveScroll: true });
+    const formProps = { fournisseurs, derniersTypes, types, typesPointage, statuts, periodes };
     const confirmerSuppression = () => {
         setBusy(true);
         router.delete(route('achats.factures.destroy', supprimer.id), { preserveScroll: true, onFinish: () => { setBusy(false); setSupprimer(null); } });
@@ -212,6 +74,7 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
 
             <div className="py-6 sm:py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+                    <Onglets user={auth.user} actif="factures" />
                     <div className="flex flex-wrap gap-2">
                         <select aria-label="Année" className="rounded-lg border-gray-300 text-sm" value={suivi.annee} onChange={e => filtrer({ annee: e.target.value })}>
                             {suivi.annees.map(a => <option key={a} value={a}>{a}</option>)}
@@ -299,9 +162,12 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
                                 <tbody className="divide-y divide-gray-100">
                                     {suivi.lignes.map(l => (
                                         <tr key={l.id} className="hover:bg-gray-50">
-                                            <td className="px-4 py-3 whitespace-nowrap text-gray-600">{dateFr(l.date_facture)}</td>
+                                            <td className="px-4 py-3 whitespace-nowrap text-gray-600">{l.date_facture ? dateFr(l.date_facture) : '—'}</td>
                                             <td className="px-4 py-3 font-semibold text-gray-800"><Link href={route('achats.fournisseurs.show', l.supplier_id)} className="hover:underline">{l.fournisseur}</Link></td>
-                                            <td className="px-4 py-3 text-gray-700">{l.type_label}</td>
+                                            <td className="px-4 py-3 text-gray-700">
+                                                {l.type_label}
+                                                {l.pointage && <div><span className={`text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${POINTAGE[l.pointage][1]}`}>{POINTAGE[l.pointage][0]}</span></div>}
+                                            </td>
                                             <td className="px-4 py-3 text-gray-600">{l.numero || '—'}</td>
                                             <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{l.periode || '—'}</td>
                                             <td className="px-4 py-3 text-right font-bold text-gray-900 whitespace-nowrap">{dh(l.montant_ttc)}</td>
@@ -360,13 +226,12 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
                 </div>
             </div>
 
-            <FactureForm show={form !== null} onClose={() => setForm(null)} ligne={form?.ligne ?? null} initial={form?.initial ?? null}
-                fournisseurs={fournisseurs} derniersTypes={derniersTypes} types={types} statuts={statuts} />
+            <FactureForm show={form !== null} onClose={() => setForm(null)} ligne={form?.ligne ?? null} initial={form?.initial ?? null} {...formProps} />
 
             <Modal show={supprimer !== null} onClose={() => setSupprimer(null)} maxWidth="md">
                 <div className="p-6 space-y-4">
                     <h3 className="text-lg font-bold text-gray-900">Supprimer cette facture ?</h3>
-                    {supprimer && <p className="text-sm text-gray-600">{supprimer.fournisseur} — {supprimer.type_label}{supprimer.numero ? ` n° ${supprimer.numero}` : ''}, {dh(supprimer.montant_ttc)} du {dateFr(supprimer.date_facture)}. Son fichier est supprimé aussi.</p>}
+                    {supprimer && <p className="text-sm text-gray-600">{supprimer.fournisseur} — {supprimer.type_label}{supprimer.numero ? ` n° ${supprimer.numero}` : ''}, {dh(supprimer.montant_ttc)}{supprimer.periode ? ` (${supprimer.periode})` : ''}. Son fichier est supprimé aussi.</p>}
                     <div className="flex justify-end gap-3">
                         <SecondaryButton type="button" onClick={() => setSupprimer(null)}>Annuler</SecondaryButton>
                         <DangerButton type="button" disabled={busy} onClick={confirmerSuppression}>Supprimer</DangerButton>

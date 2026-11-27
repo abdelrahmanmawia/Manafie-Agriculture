@@ -3,7 +3,7 @@
 namespace App\Exports;
 
 use App\Exports\Concerns\WritesSheetCells;
-use App\Services\ChargeExterneService;
+use App\Services\FactureService;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithPreCalculateFormulas;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -13,11 +13,12 @@ use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * The Charges externes page as a workbook (ChargeExterneService::suivi()), with its filters: one
- * line per charge, oldest first, its checks against the contract, the totals as formulas; the
- * periods with nothing entered follow, so a total isn't read as complete when it isn't.
+ * The Main-d'œuvre tab as a workbook (ChargeExterneService::suivi(), with its filters): one line
+ * per labour bill, oldest first, its checks against the contract, the totals as formulas; the
+ * periods with nothing entered follow, so a total isn't read as complete when it isn't; then the
+ * interim and transport bills against the app's figures (ControleFactureService::controles()).
  */
-class ChargesExternesExport implements WithEvents, WithPreCalculateFormulas, WithTitle
+class MainOeuvreExport implements WithEvents, WithPreCalculateFormulas, WithTitle
 {
     use WritesSheetCells;
 
@@ -31,11 +32,11 @@ class ChargesExternesExport implements WithEvents, WithPreCalculateFormulas, Wit
 
     private Worksheet $ws;
 
-    public function __construct(private array $suivi) {}
+    public function __construct(private array $suivi, private array $controles = []) {}
 
     public function title(): string
     {
-        return 'CHARGES EXTERNES';
+        return "MAIN-D'ŒUVRE";
     }
 
     public function registerEvents(): array
@@ -46,10 +47,10 @@ class ChargesExternesExport implements WithEvents, WithPreCalculateFormulas, Wit
     private function build(Worksheet $ws): void
     {
         $this->ws = $ws;
-        $labels = ['Prestataire', 'Service', 'Période', 'Jours nuit', 'Attendus', 'Écart', 'Jours jour', 'Attendus', 'Écart', 'Montant', 'Selon contrat', 'Coût / jour', 'Facture N°', 'Date facture', 'Statut'];
+        $labels = ['Fournisseur', 'Service', 'Période', 'Jours nuit', 'Attendus', 'Écart', 'Jours jour', 'Attendus', 'Écart', 'Montant', 'Selon contrat', 'Coût / jour', 'Facture N°', 'Date facture', 'Statut'];
         $derniere = count($labels);
 
-        $this->text('A1', 'CHARGES EXTERNES — '.$this->suivi['annee']);
+        $this->text('A1', "MAIN-D'ŒUVRE EXTERNE — ".$this->suivi['annee']);
         $ws->mergeCells($this->range(1, 1, $derniere, 1));
         $this->style($this->range(1, 1, $derniere, 1), $this->font(self::FONT, 14, true, '3B7D23'), $this->center());
         $ws->getRowDimension(1)->setRowHeight(28);
@@ -62,18 +63,18 @@ class ChargesExternesExport implements WithEvents, WithPreCalculateFormulas, Wit
         $ws->getRowDimension($h)->setRowHeight(30);
 
         $r = $h + 1;
-        foreach (collect($this->suivi['lignes'])->sortBy('end_date') as $l) {
+        foreach (collect($this->suivi['lignes'])->sortBy('periode_fin') as $l) {
             $this->text("A{$r}", $l['prestataire']);
             $this->text("B{$r}", $l['service']);
             $this->text("C{$r}", $l['periode']);
-            foreach (['D' => 'jours_nuit', 'E' => 'attendu_nuit', 'F' => 'ecart_nuit', 'G' => 'jours_jour', 'H' => 'attendu_jour', 'I' => 'ecart_jour', 'J' => 'montant', 'K' => 'montant_contrat', 'L' => 'cout_jour'] as $col => $champ) {
+            foreach (['D' => 'jours_nuit', 'E' => 'attendu_nuit', 'F' => 'ecart_nuit', 'G' => 'jours_jour', 'H' => 'attendu_jour', 'I' => 'ecart_jour', 'J' => 'montant_ttc', 'K' => 'montant_contrat', 'L' => 'cout_jour'] as $col => $champ) {
                 if ($l[$champ] !== null) {
                     $ws->setCellValue("{$col}{$r}", $l[$champ]);
                 }
             }
-            $this->text("M{$r}", (string) $l['facture_numero']);
-            $this->text("N{$r}", (string) $l['facture_date']);
-            $this->text("O{$r}", ChargeExterneService::STATUTS[$l['statut_facture']] ?? '');
+            $this->text("M{$r}", (string) $l['numero']);
+            $this->text("N{$r}", (string) $l['date_facture']);
+            $this->text("O{$r}", FactureService::STATUTS[$l['statut']] ?? '');
             $r++;
         }
         $last = $r - 1;
@@ -101,6 +102,31 @@ class ChargesExternesExport implements WithEvents, WithPreCalculateFormulas, Wit
                 $this->text("B{$r}", $m['service']);
                 $this->text("C{$r}", $m['label']);
             }
+        }
+
+        if ($this->controles) {
+            $r += 2;
+            $this->text("A{$r}", 'INTÉRIM ET TRANSPORT : FACTURE ET CALCUL DU POINTAGE (le calcul est le coût)');
+            $this->style("A{$r}", $this->font(self::FONT, 11, true, '3B7D23'));
+            $r++;
+            foreach (['Fournisseur', 'Type', 'Période', 'Facture', 'Calculé', 'Écart'] as $i => $label) {
+                $this->text($this->cell($i + 1, $r), $label);
+            }
+            $this->style($this->range(1, $r, 6, $r), $this->font(self::FONT, 10, true), $this->fill(self::FILL_HEADER), $this->center(), $this->borders(Border::BORDER_THIN));
+            $first = $r + 1;
+            foreach ($this->controles as $c) {
+                $r++;
+                $this->text("A{$r}", $c['fournisseur']);
+                $this->text("B{$r}", $c['type_label']);
+                $this->text("C{$r}", $c['periode']);
+                $ws->setCellValue("D{$r}", $c['montant']);
+                if ($c['calcule'] !== null) {
+                    $ws->setCellValue("E{$r}", $c['calcule']);
+                    $this->formula("F{$r}", "=D{$r}-E{$r}");
+                }
+            }
+            $this->style("A{$first}:F{$r}", $this->font(self::FONT, 11), $this->borders(Border::BORDER_THIN));
+            $this->style("D{$first}:F{$r}", ['numberFormat' => ['formatCode' => self::MONEY]]);
         }
 
         foreach (['A' => 26, 'B' => 18, 'C' => 24, 'D' => 9, 'E' => 9, 'F' => 8, 'G' => 9, 'H' => 9, 'I' => 8, 'J' => 14, 'K' => 14, 'L' => 11, 'M' => 16, 'N' => 12, 'O' => 11] as $col => $width) {

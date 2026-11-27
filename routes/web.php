@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\ChargeExterneController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\PointageScanController;
@@ -25,6 +24,7 @@ use App\Http\Controllers\FuelTransactionController;
 use App\Http\Controllers\ManualStockEntryController;
 use App\Http\Controllers\OrdreTraitementController;
 use App\Http\Controllers\IrrigationController;
+use App\Http\Controllers\MainOeuvreController;
 use App\Http\Controllers\StockReportController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockExitTypeController;
@@ -307,12 +307,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/technique/irrigation/{journal}', [IrrigationController::class, 'destroy'])->middleware('access.domain:technique')->name('technique.irrigation.destroy');
 
     // Achats — the responsable d'achat's: the farm's bills, the supplier list (the magasinier
-    // picks from it on a réception and reads it) and the contracted companies' charges (the
-    // pointeur reads them: they're in the period's cost). Writing is Achats saisie only.
+    // picks from it on a réception and reads it), and the bills that touch the pointage with the
+    // labour contracts (the pointeur reads them: they're in the period's cost). Writing is Achats
+    // saisie only.
     Route::middleware('access.domain:achats')->group(function () {
         Route::get('/achats/factures', [FactureController::class, 'index'])->name('achats.factures.index');
         Route::get('/achats/factures/export', [FactureController::class, 'export'])->name('achats.factures.export');
-        Route::get('/achats/factures/{facture}/document', [FactureController::class, 'document'])->name('achats.factures.document');
         Route::post('/achats/factures', [FactureController::class, 'store'])->name('achats.factures.store');
         Route::post('/achats/factures/{facture}', [FactureController::class, 'update'])->name('achats.factures.update');
         Route::patch('/achats/factures/{facture}/statut', [FactureController::class, 'statut'])->name('achats.factures.statut');
@@ -322,21 +322,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/achats/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('achats.fournisseurs.update');
         Route::delete('/achats/fournisseurs/{supplier}', [SupplierController::class, 'destroy'])->name('achats.fournisseurs.destroy');
 
-        Route::post('/achats/charges-externes', [ChargeExterneController::class, 'store'])->name('achats.charges.store');
-        Route::put('/achats/charges-externes/{charge}', [ChargeExterneController::class, 'update'])->name('achats.charges.update');
-        Route::delete('/achats/charges-externes/{charge}', [ChargeExterneController::class, 'destroy'])->name('achats.charges.destroy');
-        Route::post('/achats/prestataires', [ChargeExterneController::class, 'storePrestataire'])->name('achats.prestataires.store');
-        Route::put('/achats/prestataires/{prestataire}', [ChargeExterneController::class, 'updatePrestataire'])->name('achats.prestataires.update');
-        Route::delete('/achats/prestataires/{prestataire}', [ChargeExterneController::class, 'destroyPrestataire'])->name('achats.prestataires.destroy');
+        Route::post('/achats/contrats', [MainOeuvreController::class, 'storeContrat'])->name('achats.contrats.store');
+        Route::put('/achats/contrats/{supplier}', [MainOeuvreController::class, 'updateContrat'])->name('achats.contrats.update');
+        Route::delete('/achats/contrats/{supplier}', [MainOeuvreController::class, 'destroyContrat'])->name('achats.contrats.destroy');
     });
     Route::middleware('access.domain:achats,stock')->group(function () {
         Route::get('/achats/fournisseurs', [SupplierController::class, 'index'])->name('achats.fournisseurs.index');
         Route::get('/achats/fournisseurs/{supplier}', [SupplierController::class, 'show'])->name('achats.fournisseurs.show');
     });
     Route::middleware('access.domain:achats,pointage')->group(function () {
-        Route::get('/achats/charges-externes', [ChargeExterneController::class, 'index'])->name('achats.charges.index');
-        Route::get('/achats/charges-externes/export', [ChargeExterneController::class, 'export'])->name('achats.charges.export');
-        Route::get('/achats/charges-externes/{charge}/document', [ChargeExterneController::class, 'document'])->name('achats.charges.document');
+        Route::get('/achats/main-oeuvre', [MainOeuvreController::class, 'index'])->name('achats.main-oeuvre.index');
+        Route::get('/achats/main-oeuvre/export', [MainOeuvreController::class, 'export'])->name('achats.main-oeuvre.export');
+        // A pointeur only gets a bill tied to the pointage's (FactureController::document()).
+        Route::get('/achats/factures/{facture}/document', [FactureController::class, 'document'])->name('achats.factures.document');
     });
     }); // end farm.selected group
 });

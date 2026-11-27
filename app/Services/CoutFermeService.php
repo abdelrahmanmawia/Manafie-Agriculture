@@ -16,8 +16,9 @@ use Illuminate\Support\Collection;
  * 4% margin; a declared direct one the net it pays its workers — each the LA SOMME of its fiche
  * (PointageExport), a closed one's invoice being the TTC frozen in its snapshot — plus the period's transport (TransportService) with the transporter's 10%,
  * the sheet's TOTAL NET FACTURE, farm-wide for the dates: frozen once every division has closed
- * (transport_snapshots, which hold the net), live before — plus the charges of the companies under
- * contract (ChargeExterneService), farm-wide too. They aren't labour: total_hors_externes is the
+ * (transport_snapshots, which hold the net), live before — plus the labour bills of the companies
+ * the farm doesn't point (ChargeExterneService), farm-wide too. The interim company's and the
+ * transporter's bills aren't added: they're checked against these figures (ControleFactureService). They aren't labour: total_hors_externes is the
  * cost without them, which the Analyses' figures against production keep to.
  */
 class CoutFermeService

@@ -8,10 +8,14 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * The farm's bills, as the responsable d'achat enters them: only recorded and added up, by year,
- * type, supplier and month. A bill belongs to the year and month of its date. A recurring bill
- * (electricity, water, telephone) is expected every month once its supplier has sent two: a
- * finished month no bill covers (its period, else its date) is listed as "non saisi".
+ * The farm's bills, as the responsable d'achat enters them, added up by year, type, supplier and
+ * month. A bill belongs to the year and month of its date_ref: its own date, or for a bill tied
+ * to the pointage the end of the period it bills. Its type says what it does in Pointage
+ * (TYPES_POINTAGE): a labour company's adds to the period's cost (ChargeExterneService), the
+ * interim company's and the transporter's are checked against what the app computes
+ * (ControleFactureService), the rest is only recorded. A recurring bill (electricity, water,
+ * telephone) is expected every month once its supplier has sent two: a finished month no bill
+ * covers (its period, else its date) is listed as "non saisi".
  */
 class FactureService
 {
@@ -19,6 +23,9 @@ class FactureService
         'electricite' => 'Électricité',
         'eau' => 'Eau',
         'telephone' => 'Téléphone & Internet',
+        'main_oeuvre' => "Main-d'œuvre (prestation)",
+        'interim' => 'Intérim',
+        'transport_personnel' => 'Transport du personnel',
         'entretien' => 'Entretien & réparation',
         'location' => 'Location',
         'assurance' => 'Assurance',
@@ -28,7 +35,47 @@ class FactureService
     /** The bills that come every month. */
     public const RECURRENTS = ['electricite', 'eau', 'telephone'];
 
-    public const STATUTS = ['a_payer' => 'À payer', 'payee' => 'Payée'];
+    /**
+     * The bills tied to the pointage, and what they do there: 'ajoutee' adds to the period's cost
+     * for the farm (people the farm doesn't point), 'controlee' is checked against the figure the
+     * app computes from the pointage, which stays the cost (they'd be counted twice otherwise).
+     */
+    public const TYPES_POINTAGE = ['main_oeuvre' => 'ajoutee', 'interim' => 'controlee', 'transport_personnel' => 'controlee'];
+
+    /** A labour bill bills a period: no more than this many days. */
+    public const JOURS_MAX_MAIN_OEUVRE = 31;
+
+    /** An interim or transport bill: a quinzaine or a month. */
+    public const JOURS_MAX_CONTROLEE = 62;
+
+    // Non reçue: a labour bill entered from the company's sheet before its invoice.
+    public const STATUTS = ['non_recue' => 'Non reçue', 'a_payer' => 'À payer', 'payee' => 'Payée'];
+
+    private const MOIS_LONGS = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+    public static function pointage(string $type): ?string
+    {
+        return self::TYPES_POINTAGE[$type] ?? null;
+    }
+
+    /** "1QZ Octobre 2026", "2QZ…", "Octobre 2026", else the dates. */
+    public static function libellePeriode(Carbon $debut, Carbon $fin): string
+    {
+        $mois = self::MOIS_LONGS[$debut->month].' '.$debut->year;
+        if ($debut->month === $fin->month && $debut->year === $fin->year) {
+            if ($debut->day === 1 && $fin->day === 15) {
+                return "1QZ {$mois}";
+            }
+            if ($debut->day === 16 && $fin->isLastOfMonth()) {
+                return "2QZ {$mois}";
+            }
+            if ($debut->day === 1 && $fin->isLastOfMonth()) {
+                return $mois;
+            }
+        }
+
+        return $debut->format('d/m/Y').' – '.$fin->format('d/m/Y');
+    }
 
     private const MOIS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 
@@ -40,12 +87,12 @@ class FactureService
             ->when($filtres['supplier_id'] ?? null, fn ($q, $s) => $q->where('supplier_id', $s))
             ->when($filtres['statut'] ?? null, fn ($q, $s) => $q->where('statut', $s));
 
-        $factures = $base()->with('supplier:id,name')->whereYear('date_facture', $annee)
-            ->orderByDesc('date_facture')->orderByDesc('id')->get();
+        $factures = $base()->with('supplier:id,name')->whereYear('date_ref', $annee)
+            ->orderByDesc('date_ref')->orderByDesc('id')->get();
 
         // The year before over the same dates: a year still running against a whole one would read as a fall.
         $limite = $annee === today()->year ? today()->subYear() : Carbon::create($annee - 1, 12, 31);
-        $avant = (float) $base()->whereYear('date_facture', $annee - 1)->whereDate('date_facture', '<=', $limite->toDateString())->sum('montant_ttc');
+        $avant = (float) $base()->whereYear('date_ref', $annee - 1)->whereDate('date_ref', '<=', $limite->toDateString())->sum('montant_ttc');
 
         $ttc = round((float) $factures->sum('montant_ttc'), 2);
 
@@ -58,8 +105,8 @@ class FactureService
                 'ttc' => $ttc,
                 'ht' => round((float) $factures->sum(fn ($f) => $f->montant_ht ?? 0), 2),
                 'tva' => round((float) $factures->sum(fn ($f) => $f->tva ?? 0), 2),
-                'a_payer' => round((float) $factures->where('statut', 'a_payer')->sum('montant_ttc'), 2),
-                'nombre_a_payer' => $factures->where('statut', 'a_payer')->count(),
+                'a_payer' => round((float) $factures->where('statut', '!=', 'payee')->sum('montant_ttc'), 2),
+                'nombre_a_payer' => $factures->where('statut', '!=', 'payee')->count(),
             ],
             'precedente' => [
                 'annee' => $annee - 1,
@@ -80,9 +127,24 @@ class FactureService
                 'fournisseur' => $g->first()->supplier->name,
                 'nombre' => $g->count(),
                 'ttc' => round((float) $g->sum('montant_ttc'), 2),
-                'a_payer' => round((float) $g->where('statut', 'a_payer')->sum('montant_ttc'), 2),
+                'a_payer' => round((float) $g->where('statut', '!=', 'payee')->sum('montant_ttc'), 2),
             ])->sortByDesc('ttc')->values()->all(),
             'manquantes' => $this->manquantes($farmId, $annee, $filtres),
+        ];
+    }
+
+    /** What the bill form needs, on every page that opens it. */
+    public function formulaire(int $farmId): array
+    {
+        return [
+            'fournisseurs' => Supplier::where('farm_id', $farmId)->orderBy('name')
+                ->get(['id', 'name', 'is_active', 'service', 'mode_facturation', 'prix_nuit', 'prix_jour', 'forfait', 'effectif_nuit', 'effectif_jour']),
+            // Each supplier's last bill type, suggested when it's picked again.
+            'derniersTypes' => Facture::where('farm_id', $farmId)->orderBy('date_ref')->orderBy('id')->pluck('type', 'supplier_id'),
+            'types' => FactureService::TYPES,
+            'typesPointage' => FactureService::TYPES_POINTAGE,
+            'statuts' => FactureService::STATUTS,
+            'periodes' => app(ChargeExterneService::class)->periodes($farmId),
         ];
     }
 
@@ -94,11 +156,15 @@ class FactureService
             'fournisseur' => $f->supplier->name,
             'type' => $f->type,
             'type_label' => self::TYPES[$f->type] ?? $f->type,
+            'pointage' => self::pointage($f->type),
             'numero' => $f->numero,
-            'date_facture' => $f->date_facture->toDateString(),
+            'date_facture' => $f->date_facture?->toDateString(),
+            'date_ref' => $f->date_ref->toDateString(),
             'periode_debut' => $f->periode_debut?->toDateString(),
             'periode_fin' => $f->periode_fin?->toDateString(),
-            'periode' => $f->periode_debut && $f->periode_fin ? $f->periode_debut->format('d/m/Y').' – '.$f->periode_fin->format('d/m/Y') : null,
+            'periode' => $f->periode_debut && $f->periode_fin ? self::libellePeriode($f->periode_debut, $f->periode_fin) : null,
+            'jours_nuit' => $f->jours_nuit,
+            'jours_jour' => $f->jours_jour,
             'montant_ht' => $f->montant_ht,
             'tva' => $f->tva,
             'montant_ttc' => $f->montant_ttc,
@@ -115,7 +181,7 @@ class FactureService
         return collect(range(1, 12))->map(fn ($m) => [
             'mois' => $m,
             'label' => self::MOIS[$m - 1],
-            'ttc' => round((float) $factures->filter(fn ($f) => $f->date_facture->month === $m)->sum('montant_ttc'), 2),
+            'ttc' => round((float) $factures->filter(fn ($f) => $f->date_ref->month === $m)->sum('montant_ttc'), 2),
         ])->all();
     }
 
@@ -123,7 +189,7 @@ class FactureService
     public function moisCouverts(Facture $f): array
     {
         if (! $f->periode_debut || ! $f->periode_fin) {
-            return [$f->date_facture->format('Y-m')];
+            return [$f->date_ref->format('Y-m')];
         }
         $mois = [];
         for ($m = $f->periode_debut->copy()->startOfMonth(); $m->lte($f->periode_fin); $m->addMonth()) {
@@ -180,7 +246,7 @@ class FactureService
 
     private function annees(int $farmId): array
     {
-        return Facture::where('farm_id', $farmId)->pluck('date_facture')->map(fn ($d) => $d->year)
+        return Facture::where('farm_id', $farmId)->pluck('date_ref')->map(fn ($d) => $d->year)
             ->push(today()->year)->unique()->sortDesc()->values()->all();
     }
 }
