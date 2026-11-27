@@ -85,10 +85,10 @@ function ChargeForm({ show, onClose, ligne, initial, prestataires, periodes, sta
         if (ligne) {
             // A file can't travel on a real PUT: POST with a spoofed method (see EmployeeFormModal).
             transform((d) => ({ ...d, _method: 'put' }));
-            post(route('pointage.charges.update', ligne.id), options);
+            post(route('achats.charges.update', ligne.id), options);
         } else {
             transform((d) => d);
-            post(route('pointage.charges.store'), options);
+            post(route('achats.charges.store'), options);
         }
     };
 
@@ -196,8 +196,8 @@ function PrestataireForm({ show, onClose, prestataire }) {
     const submit = (e) => {
         e.preventDefault();
         const options = { preserveScroll: true, onSuccess: onClose };
-        if (prestataire) put(route('pointage.prestataires.update', prestataire.id), options);
-        else post(route('pointage.prestataires.store'), options);
+        if (prestataire) put(route('achats.prestataires.update', prestataire.id), options);
+        else post(route('achats.prestataires.store'), options);
     };
     const nombre = (id, label, key, step = '0.01') => (
         <div>
@@ -265,7 +265,7 @@ function PrestataireForm({ show, onClose, prestataire }) {
 export default function ChargesExternes({ auth, suivi, filtres, prestataires, periodes, statuts, ajouter = null }) {
     const { props } = usePage();
     const pageErrors = props.errors || {};
-    const canManage = peutSaisir(auth.user, 'pointage');
+    const canManage = peutSaisir(auth.user, 'achats');
 
     const periodeInitiale = ajouter ? periodes.find(p => p.key === ajouter) : null;
     const [charge, setCharge] = useState(periodeInitiale && canManage && prestataires.length ? { initial: periodeInitiale } : null);
@@ -273,16 +273,16 @@ export default function ChargesExternes({ auth, suivi, filtres, prestataires, pe
     const [supprimer, setSupprimer] = useState(null);
     const [busy, setBusy] = useState(false);
 
-    const filtrer = (changes) => router.get(route('pointage.charges.index'), Object.fromEntries(Object.entries({ annee: suivi.annee, ...filtres, ...changes }).filter(([, v]) => v)), { preserveState: true, preserveScroll: true });
+    const filtrer = (changes) => router.get(route('achats.charges.index'), Object.fromEntries(Object.entries({ annee: suivi.annee, ...filtres, ...changes }).filter(([, v]) => v)), { preserveState: true, preserveScroll: true });
     const services = [...new Set(prestataires.map(p => p.service))];
     const { totaux, precedente } = suivi;
     const ecartAnnee = precedente && precedente.montant > 0 ? ((totaux.montant - precedente.montant) / precedente.montant) * 100 : null;
 
-    const exportHref = route('pointage.charges.export', Object.fromEntries(Object.entries({ annee: suivi.annee, ...filtres }).filter(([, v]) => v)));
+    const exportHref = route('achats.charges.export', Object.fromEntries(Object.entries({ annee: suivi.annee, ...filtres }).filter(([, v]) => v)));
 
     const confirmerSuppression = () => {
         setBusy(true);
-        router.delete(route('pointage.charges.destroy', supprimer.id), { preserveScroll: true, onFinish: () => { setBusy(false); setSupprimer(null); } });
+        router.delete(route('achats.charges.destroy', supprimer.id), { preserveScroll: true, onFinish: () => { setBusy(false); setSupprimer(null); } });
     };
 
     return (
@@ -411,7 +411,7 @@ export default function ChargesExternes({ auth, suivi, filtres, prestataires, pe
                                             </td>
                                             <td className="px-4 py-3">
                                                 {l.document_name
-                                                    ? <a href={route('pointage.charges.document', l.id)} title={l.document_name} className="text-xs font-bold text-primary-700 hover:underline">Télécharger</a>
+                                                    ? <a href={route('achats.charges.document', l.id)} title={l.document_name} className="text-xs font-bold text-primary-700 hover:underline">Télécharger</a>
                                                     : <span className="text-gray-400">—</span>}
                                             </td>
                                             {canManage && (
@@ -466,7 +466,7 @@ export default function ChargesExternes({ auth, suivi, filtres, prestataires, pe
                                         <div className="flex gap-3 shrink-0">
                                             <button type="button" onClick={() => setContrat({ prestataire: p })} className="text-xs font-bold text-primary-700 hover:underline">Modifier</button>
                                             {p.charges_count === 0 && (
-                                                <button type="button" onClick={() => router.delete(route('pointage.prestataires.destroy', p.id), { preserveScroll: true })} className="text-xs font-bold text-red-600 hover:underline">Supprimer</button>
+                                                <button type="button" onClick={() => router.delete(route('achats.prestataires.destroy', p.id), { preserveScroll: true })} className="text-xs font-bold text-red-600 hover:underline">Supprimer</button>
                                             )}
                                         </div>
                                     )}

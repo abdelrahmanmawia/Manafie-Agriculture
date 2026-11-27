@@ -18,10 +18,11 @@ function formatDate(value) {
     return new Date(value).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-// A supplier's own delivery history — every "in" stock movement where they're on file as the
-// source, so a manager can actually see what this supplier has delivered over time instead of
-// just their name. Mirrors Stock/Vehicles/Show.jsx's header/stats/table shape.
-export default function Show({ auth, supplier, stats }) {
+const STATUT_FACTURE = { a_payer: ['À payer', 'bg-amber-100 text-amber-800'], payee: ['Payée', 'bg-green-100 text-green-700'] };
+
+// A supplier's bills (for Achats) and its delivery history — every "in" stock movement where
+// they're on file as the source. Mirrors Stock/Vehicles/Show.jsx's header/stats/table shape.
+export default function Show({ auth, supplier, stats, factures = null, facturesStats = null }) {
     const [isRenaming, setIsRenaming] = useState(false);
     const [confirmingDeletion, setConfirmingDeletion] = useState(false);
 
@@ -36,18 +37,18 @@ export default function Show({ auth, supplier, stats }) {
 
     const submitRename = (e) => {
         e.preventDefault();
-        renameForm.put(route('stock.suppliers.update', supplier.id), {
+        renameForm.put(route('achats.fournisseurs.update', supplier.id), {
             preserveScroll: true,
             onSuccess: () => setIsRenaming(false),
         });
     };
 
     const handleToggleActive = () => {
-        router.put(route('stock.suppliers.update', supplier.id), { is_active: !supplier.is_active }, { preserveScroll: true });
+        router.put(route('achats.fournisseurs.update', supplier.id), { is_active: !supplier.is_active }, { preserveScroll: true });
     };
 
     const confirmDelete = () => {
-        deleteForm.delete(route('stock.suppliers.destroy', supplier.id), {
+        deleteForm.delete(route('achats.fournisseurs.destroy', supplier.id), {
             preserveScroll: true,
             onSuccess: () => setConfirmingDeletion(false),
         });
@@ -61,17 +62,17 @@ export default function Show({ auth, supplier, stats }) {
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div className="flex items-center gap-4">
-                        <Link href={route('stock.suppliers.index')} className="text-gray-500 hover:text-gray-700 transition-colors">
+                        <Link href={route('achats.fournisseurs.index')} className="text-gray-500 hover:text-gray-700 transition-colors">
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </Link>
                         <div>
                             <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails du Fournisseur</h2>
-                            <p className="text-sm text-gray-500 mt-1">Historique des réceptions</p>
+                            <p className="text-sm text-gray-500 mt-1">{factures ? 'Factures et réceptions' : 'Historique des réceptions'}</p>
                         </div>
                     </div>
-                    {peutSaisir(auth.user, 'stock') && (
+                    {peutSaisir(auth.user, 'achats') && (
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
@@ -112,7 +113,7 @@ export default function Show({ auth, supplier, stats }) {
                                     <ToggleSwitch
                                         checked={supplier.is_active}
                                         onChange={handleToggleActive}
-                                        disabled={!peutSaisir(auth.user, 'stock')}
+                                        disabled={!peutSaisir(auth.user, 'achats')}
                                     />
                                 </div>
                             </div>
@@ -139,6 +140,47 @@ export default function Show({ auth, supplier, stats }) {
                         </div>
                     </div>
 
+                    {factures && (
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
+                            <div className="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
+                                <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Factures</h4>
+                                <div className="flex flex-wrap gap-4 text-sm">
+                                    <span className="text-gray-500">{formatInt(facturesStats.nombre)} facture(s) · <strong className="text-gray-900">{formatMAD(facturesStats.ttc)}</strong></span>
+                                    {facturesStats.a_payer > 0 && <span className="font-semibold text-amber-700">À payer : {formatMAD(facturesStats.a_payer)}</span>}
+                                    <Link href={route('achats.factures.index', { supplier_id: supplier.id })} className="font-bold text-primary-700 hover:underline">Voir dans Factures →</Link>
+                                </div>
+                            </div>
+                            {factures.length === 0 ? (
+                                <p className="px-6 py-10 text-center text-gray-500 italic">Aucune facture enregistrée pour ce fournisseur.</p>
+                            ) : (
+                                <div className="overflow-x-auto max-h-96">
+                                    <table className="w-full text-sm">
+                                        <thead className="sticky top-0">
+                                            <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
+                                                <th className="px-6 py-3 font-semibold">Date</th>
+                                                <th className="px-6 py-3 font-semibold">Type</th>
+                                                <th className="px-6 py-3 font-semibold">N° facture</th>
+                                                <th className="px-6 py-3 font-semibold text-right">TTC</th>
+                                                <th className="px-6 py-3 font-semibold text-center">Statut</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-100">
+                                            {factures.map((f) => (
+                                                <tr key={f.id}>
+                                                    <td className="px-6 py-3 text-gray-600 whitespace-nowrap">{formatDate(f.date_facture)}</td>
+                                                    <td className="px-6 py-3 text-gray-800">{f.type_label}</td>
+                                                    <td className="px-6 py-3 text-gray-600">{f.numero || '—'}</td>
+                                                    <td className="px-6 py-3 text-right font-semibold text-gray-800 whitespace-nowrap">{formatMAD(f.montant_ttc)}</td>
+                                                    <td className="px-6 py-3 text-center"><span className={'text-[10px] font-black uppercase px-2 py-1 rounded ' + (STATUT_FACTURE[f.statut]?.[1] || '')}>{STATUT_FACTURE[f.statut]?.[0]}</span></td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     {/* Delivery history */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
                         <div className="p-6 border-b border-gray-100">
@@ -147,7 +189,7 @@ export default function Show({ auth, supplier, stats }) {
                         {movements.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucune réception enregistrée pour ce fournisseur.</p>
                         ) : (
-                            <table className="w-full text-sm">
+                            <div className="overflow-x-auto"><table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                         <th className="px-6 py-3 font-semibold">Date</th>
@@ -175,7 +217,7 @@ export default function Show({ auth, supplier, stats }) {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         )}
                     </div>
                 </div>

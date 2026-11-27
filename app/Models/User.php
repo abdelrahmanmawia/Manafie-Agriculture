@@ -28,6 +28,7 @@ class User extends Authenticatable
         'acces_stock',
         'acces_technique',
         'acces_irrigation',
+        'acces_achats',
     ];
 
     /**
@@ -64,7 +65,7 @@ class User extends Authenticatable
 
     /**
      * This account's level on a domain ('pointage', 'stock', 'technique' — the treatment orders and
-     * irrigation — or 'irrigation', the irrigators' sheets only): users.acces_<domain>, whatever the role — the role only says who it is (responsable or not). A
+     * irrigation — 'irrigation', the irrigators' sheets only, or 'achats', the responsable d'achat's bills, suppliers and contracted companies): users.acces_<domain>, whatever the role — the role only says who it is (responsable or not). A
      * super_admin has saisie everywhere.
      */
     public function acces(string $domaine): string

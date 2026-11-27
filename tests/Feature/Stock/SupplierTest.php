@@ -30,7 +30,7 @@ class SupplierTest extends TestCase
 
         $this->farmA = Farm::create(['name' => 'Farm A']);
         $this->farmB = Farm::create(['name' => 'Farm B']);
-        $this->managerA = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farmA->id]);
+        $this->managerA = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farmA->id, 'acces_achats' => 'saisie']);
 
         $this->productA = Product::create([
             'farm_id' => $this->farmA->id, 'name' => 'Engrais Test', 'unit_type' => 'kg',
@@ -43,11 +43,11 @@ class SupplierTest extends TestCase
         Supplier::create(['farm_id' => $this->farmA->id, 'name' => 'GDIRAGRI sarl']);
         Supplier::create(['farm_id' => $this->farmB->id, 'name' => 'Other Farm Supplier']);
 
-        $response = $this->actingAs($this->managerA)->get(route('stock.suppliers.index'));
+        $response = $this->actingAs($this->managerA)->get(route('achats.fournisseurs.index'));
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('Stock/Suppliers/Index')
+            ->component('Achats/Fournisseurs/Index')
             ->has('suppliers', 1)
             ->where('suppliers.0.name', 'GDIRAGRI sarl')
         );
@@ -76,11 +76,11 @@ class SupplierTest extends TestCase
             'movement_type' => 'in', 'quantity' => 999, 'unit_cost' => 1, 'total_cost' => 999, 'date' => '2026-03-01',
         ]);
 
-        $response = $this->actingAs($this->managerA)->get(route('stock.suppliers.show', $supplier));
+        $response = $this->actingAs($this->managerA)->get(route('achats.fournisseurs.show', $supplier));
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->component('Stock/Suppliers/Show')
+            ->component('Achats/Fournisseurs/Show')
             ->where('stats.total_deliveries', 2)
             ->where('stats.total_value', 2250)
             ->where('stats.distinct_products', 2)
@@ -93,14 +93,14 @@ class SupplierTest extends TestCase
         $supplier = Supplier::create(['farm_id' => $this->farmB->id, 'name' => 'Other Farm Supplier']);
 
         $this->actingAs($this->managerA)
-            ->get(route('stock.suppliers.show', $supplier))
+            ->get(route('achats.fournisseurs.show', $supplier))
             ->assertForbidden();
     }
 
     public function test_farm_manager_can_create_a_supplier(): void
     {
         $this->actingAs($this->managerA)
-            ->post(route('stock.suppliers.store'), ['name' => 'GDIRAGRI sarl'])
+            ->post(route('achats.fournisseurs.store'), ['name' => 'GDIRAGRI sarl'])
             ->assertRedirect();
 
         $this->assertDatabaseHas('suppliers', ['farm_id' => $this->farmA->id, 'name' => 'GDIRAGRI sarl', 'is_active' => true]);
@@ -111,7 +111,7 @@ class SupplierTest extends TestCase
         Supplier::create(['farm_id' => $this->farmA->id, 'name' => 'GDIRAGRI sarl']);
 
         $this->actingAs($this->managerA)
-            ->post(route('stock.suppliers.store'), ['name' => 'GDIRAGRI sarl'])
+            ->post(route('achats.fournisseurs.store'), ['name' => 'GDIRAGRI sarl'])
             ->assertSessionHasErrors('name');
 
         $this->assertDatabaseCount('suppliers', 1);
@@ -122,7 +122,7 @@ class SupplierTest extends TestCase
         Supplier::create(['farm_id' => $this->farmB->id, 'name' => 'GDIRAGRI sarl']);
 
         $this->actingAs($this->managerA)
-            ->post(route('stock.suppliers.store'), ['name' => 'GDIRAGRI sarl'])
+            ->post(route('achats.fournisseurs.store'), ['name' => 'GDIRAGRI sarl'])
             ->assertRedirect();
 
         $this->assertDatabaseCount('suppliers', 2);
@@ -133,7 +133,7 @@ class SupplierTest extends TestCase
         $supplier = Supplier::create(['farm_id' => $this->farmA->id, 'name' => 'GDIRAGRI sarl']);
 
         $this->actingAs($this->managerA)
-            ->put(route('stock.suppliers.update', $supplier), ['is_active' => false])
+            ->put(route('achats.fournisseurs.update', $supplier), ['is_active' => false])
             ->assertRedirect();
 
         $this->assertDatabaseHas('suppliers', ['id' => $supplier->id, 'is_active' => false]);
@@ -144,7 +144,7 @@ class SupplierTest extends TestCase
         $supplier = Supplier::create(['farm_id' => $this->farmB->id, 'name' => 'GDIRAGRI sarl']);
 
         $this->actingAs($this->managerA)
-            ->put(route('stock.suppliers.update', $supplier), ['name' => 'Renamed'])
+            ->put(route('achats.fournisseurs.update', $supplier), ['name' => 'Renamed'])
             ->assertForbidden();
     }
 
@@ -153,7 +153,7 @@ class SupplierTest extends TestCase
         $supplier = Supplier::create(['farm_id' => $this->farmA->id, 'name' => 'GDIRAGRI sarl']);
 
         $this->actingAs($this->managerA)
-            ->delete(route('stock.suppliers.destroy', $supplier))
+            ->delete(route('achats.fournisseurs.destroy', $supplier))
             ->assertRedirect();
 
         $this->assertDatabaseMissing('suppliers', ['id' => $supplier->id]);
@@ -168,7 +168,7 @@ class SupplierTest extends TestCase
         ]);
 
         $this->actingAs($this->managerA)
-            ->delete(route('stock.suppliers.destroy', $supplier))
+            ->delete(route('achats.fournisseurs.destroy', $supplier))
             ->assertSessionHasErrors('supplier');
 
         $this->assertDatabaseHas('suppliers', ['id' => $supplier->id]);

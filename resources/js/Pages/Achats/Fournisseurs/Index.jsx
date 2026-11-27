@@ -10,11 +10,9 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import { peutSaisir } from '@/utils/acces';
 
-// A simple named list picked when logging an Entrée (réception) — no order/procurement workflow.
-// Was a small modal (ManageSuppliersModal) launched from the Produits page; now its own page so
-// a supplier can have a real Show/detail view (its delivery history), matching how
-// Véhicules/Sorties already work.
-export default function Index({ auth, suppliers }) {
+// The farm's one supplier list, kept by the responsable d'achat (Achats saisie): picked on a
+// réception by the magasinier (who reads it here) and on a bill. Each with its bills and réceptions.
+export default function Index({ auth, suppliers, voitFactures = false }) {
     const [searchTerm, setSearchTerm] = useState('');
     const [isCreating, setIsCreating] = useState(false);
     const [renamingSupplier, setRenamingSupplier] = useState(null);
@@ -28,7 +26,7 @@ export default function Index({ auth, suppliers }) {
 
     const submitCreate = (e) => {
         e.preventDefault();
-        createForm.post(route('stock.suppliers.store'), {
+        createForm.post(route('achats.fournisseurs.store'), {
             preserveScroll: true,
             onSuccess: () => { createForm.reset(); setIsCreating(false); },
         });
@@ -42,20 +40,20 @@ export default function Index({ auth, suppliers }) {
 
     const submitRename = (e) => {
         e.preventDefault();
-        renameForm.put(route('stock.suppliers.update', renamingSupplier.id), {
+        renameForm.put(route('achats.fournisseurs.update', renamingSupplier.id), {
             preserveScroll: true,
             onSuccess: () => setRenamingSupplier(null),
         });
     };
 
     const toggleActive = (supplier) => {
-        router.put(route('stock.suppliers.update', supplier.id), {
+        router.put(route('achats.fournisseurs.update', supplier.id), {
             is_active: !supplier.is_active,
         }, { preserveScroll: true });
     };
 
     const confirmDelete = (supplierId) => {
-        deleteForm.delete(route('stock.suppliers.destroy', supplierId), {
+        deleteForm.delete(route('achats.fournisseurs.destroy', supplierId), {
             preserveScroll: true,
             onSuccess: () => setConfirmingDeleteId(null),
         });
@@ -68,9 +66,9 @@ export default function Index({ auth, suppliers }) {
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
                         <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Fournisseurs</h2>
-                        <p className="text-sm text-gray-500 mt-1">Gérez la liste des fournisseurs utilisée à la réception de stock</p>
+                        <p className="text-sm text-gray-500 mt-1">Une seule liste pour les factures et les réceptions de stock</p>
                     </div>
-                    {peutSaisir(auth.user, 'stock') && (
+                    {peutSaisir(auth.user, 'achats') && (
                         <button
                             onClick={() => { createForm.reset(); createForm.clearErrors(); setIsCreating(true); }}
                             className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
@@ -113,10 +111,13 @@ export default function Index({ auth, suppliers }) {
                         {filtered.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucun fournisseur trouvé.</p>
                         ) : (
-                            <table className="w-full text-sm">
+                            <div className="overflow-x-auto"><table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                         <th className="px-6 py-3 font-semibold">Nom</th>
+                                        <th className="px-6 py-3 font-semibold text-right">Réceptions</th>
+                                        {voitFactures && <th className="px-6 py-3 font-semibold text-right">Factures</th>}
+                                        {voitFactures && <th className="px-6 py-3 font-semibold text-right">Total facturé</th>}
                                         <th className="px-6 py-3 font-semibold text-center">Statut</th>
                                         <th className="px-6 py-3 font-semibold text-right">Actions</th>
                                     </tr>
@@ -125,11 +126,14 @@ export default function Index({ auth, suppliers }) {
                                     {filtered.map((supplier) => (
                                         <tr key={supplier.id} className={supplier.is_active ? '' : 'opacity-60 bg-gray-50'}>
                                             <td className="px-6 py-4 font-medium text-gray-800">{supplier.name}</td>
+                                            <td className="px-6 py-4 text-right text-gray-600">{supplier.receptions_count || '—'}</td>
+                                            {voitFactures && <td className="px-6 py-4 text-right text-gray-600">{supplier.factures_count || '—'}</td>}
+                                            {voitFactures && <td className="px-6 py-4 text-right font-semibold text-gray-800 whitespace-nowrap">{Number(supplier.factures_sum_montant_ttc) > 0 ? `${Number(supplier.factures_sum_montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH` : '—'}</td>}
                                             <td className="px-6 py-4 text-center">
                                                 <button
                                                     type="button"
                                                     onClick={() => toggleActive(supplier)}
-                                                    disabled={!peutSaisir(auth.user, 'stock')}
+                                                    disabled={!peutSaisir(auth.user, 'achats')}
                                                     className={`text-[10px] font-black uppercase px-2 py-1 rounded ${supplier.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}
                                                 >
                                                     {supplier.is_active ? 'Actif' : 'Inactif'}
@@ -137,13 +141,13 @@ export default function Index({ auth, suppliers }) {
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center justify-end gap-3">
-                                                    <Link href={route('stock.suppliers.show', supplier.id)} className="text-gray-400 hover:text-gray-700 transition-colors" title="Voir">
+                                                    <Link href={route('achats.fournisseurs.show', supplier.id)} className="text-gray-400 hover:text-gray-700 transition-colors" title="Voir">
                                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                                         </svg>
                                                     </Link>
-                                                    {peutSaisir(auth.user, 'stock') && (
+                                                    {peutSaisir(auth.user, 'achats') && (
                                                         <>
                                                             <button type="button" onClick={() => startRename(supplier)} className="text-gray-400 hover:text-gray-700 transition-colors" title="Renommer">
                                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -173,7 +177,7 @@ export default function Index({ auth, suppliers }) {
                                         </tr>
                                     ))}
                                 </tbody>
-                            </table>
+                            </table></div>
                         )}
                     </div>
                 </div>

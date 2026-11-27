@@ -121,6 +121,8 @@ class UserController extends Controller
             'acces_technique' => ['nullable', Rule::in(User::NIVEAUX)],
             // The irrigators: the daily irrigation sheets, nothing else.
             'acces_irrigation' => ['nullable', Rule::in(User::NIVEAUX)],
+            // The responsable d'achat: bills, suppliers, contracted companies.
+            'acces_achats' => ['nullable', Rule::in(User::NIVEAUX)],
         ];
     }
 
@@ -141,6 +143,7 @@ class UserController extends Controller
             'acces_stock' => $validated['acces_stock'],
             'acces_technique' => $validated['acces_technique'] ?? 'aucun',
             'acces_irrigation' => $validated['acces_irrigation'] ?? 'aucun',
+            'acces_achats' => $validated['acces_achats'] ?? 'aucun',
         ];
     }
 

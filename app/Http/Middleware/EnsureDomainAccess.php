@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 class EnsureDomainAccess
 {
     /**
-     * Gates the Pointage, Stock and Technique route groups by the account's level on that domain
+     * Gates the Pointage, Stock, Technique and Achats route groups by the account's level on that domain
      * (User::acces()): reading (GET) needs consultation, anything that writes needs saisie —
      * so a write route can't be left open by forgetting a check in its controller. A
      * consultation account trying to write from a page gets a message back, not an error page.
@@ -29,7 +29,7 @@ class EnsureDomainAccess
         $consulte = collect($domains)->first(fn ($domain) => $user->peutConsulter($domain));
         if ($write && $consulte && ! $request->expectsJson()) {
             return redirect()->back()->with('error', 'Accès en consultation : vous ne pouvez pas modifier '
-                .(['stock' => 'le stock.', 'technique' => 'les ordres de traitement.', 'irrigation' => "l'irrigation."][$consulte] ?? 'le pointage.'));
+                .(['stock' => 'le stock.', 'technique' => 'les ordres de traitement.', 'irrigation' => "l'irrigation.", 'achats' => 'les achats.'][$consulte] ?? 'le pointage.'));
         }
 
         abort(403);

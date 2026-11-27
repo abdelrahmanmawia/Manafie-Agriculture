@@ -248,7 +248,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                 Catégories
                             </button>
                             <Link
-                                href={route('stock.suppliers.index')}
+                                href={route('achats.fournisseurs.index')}
                                 className="bg-white hover:bg-gray-50 text-gray-700 px-5 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm border border-gray-200 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

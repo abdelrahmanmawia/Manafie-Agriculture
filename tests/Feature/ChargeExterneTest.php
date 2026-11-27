@@ -42,7 +42,7 @@ class ChargeExterneTest extends TestCase
         Carbon::setTestNow('2026-11-02 09:00');
 
         $this->farm = Farm::create(['name' => 'Farm']);
-        $this->pointeur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'saisie']);
+        $this->pointeur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'saisie', 'acces_achats' => 'saisie']);
         $this->division = Enterprise::create(['farm_id' => $this->farm->id, 'name' => 'D', 'contract_type' => 'avec_contrat', 'default_brut_rate' => 97.44, 'invoiced_to_client' => false]);
         $this->octobre = Quinzaine::create(['enterprise_id' => $this->division->id, 'label' => 'Q', 'start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'is_closed' => false]);
         $this->gardes = Prestataire::create(['farm_id' => $this->farm->id, 'name' => 'GARDE SARL', 'service' => 'Gardiennage', 'mode_facturation' => 'par_jour',
@@ -57,7 +57,7 @@ class ChargeExterneTest extends TestCase
 
     private function saisir(array $data = [])
     {
-        return $this->actingAs($this->pointeur)->post(route('pointage.charges.store'), $data + [
+        return $this->actingAs($this->pointeur)->post(route('achats.charges.store'), $data + [
             'prestataire_id' => $this->gardes->id, 'start_date' => '2026-10-16', 'end_date' => '2026-10-31',
             'jours_nuit' => 271, 'jours_jour' => 56, 'statut_facture' => 'recue',
         ]);
@@ -125,7 +125,7 @@ class ChargeExterneTest extends TestCase
         $charge = ChargeExterne::sole();
 
         // Saved again with no amount typed, it's priced at the terms it keeps.
-        $this->actingAs($this->pointeur)->put(route('pointage.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 270, 'jours_jour' => 56, 'statut_facture' => 'payee'])
+        $this->actingAs($this->pointeur)->put(route('achats.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 270, 'jours_jour' => 56, 'statut_facture' => 'payee'])
             ->assertSessionHasNoErrors();
 
         $ligne = $this->suivi()['lignes'][0];
@@ -234,7 +234,7 @@ class ChargeExterneTest extends TestCase
         $this->actingAs($this->pointeur)->get(route('pointage.quinzaines'))->assertInertia(fn (Assert $page) => $page
             ->where('coutsPeriodes.2026-10-16_2026-10-31.externes', fn ($v) => abs($v - 3000) < 0.01));
         $charge = ChargeExterne::sole();
-        $this->actingAs($this->pointeur)->put(route('pointage.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 10, 'jours_jour' => 5, 'montant' => 3500, 'statut_facture' => 'recue'])
+        $this->actingAs($this->pointeur)->put(route('achats.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 10, 'jours_jour' => 5, 'montant' => 3500, 'statut_facture' => 'recue'])
             ->assertSessionHasNoErrors();
         $this->assertEqualsWithDelta(3500, $periode()['externes'], 0.01);
     }
@@ -324,7 +324,7 @@ class ChargeExterneTest extends TestCase
         $this->assertStringContainsString('NON SAISI', $ws->getCell('A8')->getValue());
         $this->assertSame('2QZ Septembre 2026', $ws->getCell('C9')->getValue());
 
-        $this->actingAs($this->pointeur)->get(route('pointage.charges.export', ['annee' => 2026]))->assertOk()->assertDownload('Charges_externes_2026.xlsx');
+        $this->actingAs($this->pointeur)->get(route('achats.charges.export', ['annee' => 2026]))->assertOk()->assertDownload('Charges_externes_2026.xlsx');
     }
 
     public function test_the_companys_file_is_private_and_goes_with_its_charge(): void
@@ -336,17 +336,17 @@ class ChargeExterneTest extends TestCase
         $this->assertSame('pointage.xlsx', $charge->document_name);
         Storage::disk('local')->assertExists($charge->document_path);
 
-        $this->actingAs($this->pointeur)->get(route('pointage.charges.document', $charge))->assertOk()->assertDownload('pointage.xlsx');
+        $this->actingAs($this->pointeur)->get(route('achats.charges.document', $charge))->assertOk()->assertDownload('pointage.xlsx');
 
         // Replaced, then removed with the charge.
         $ancien = $charge->document_path;
-        $this->actingAs($this->pointeur)->put(route('pointage.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 271, 'jours_jour' => 56, 'statut_facture' => 'recue', 'document' => UploadedFile::fake()->create('nouveau.pdf', 20)])
+        $this->actingAs($this->pointeur)->put(route('achats.charges.update', $charge), ['start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'jours_nuit' => 271, 'jours_jour' => 56, 'statut_facture' => 'recue', 'document' => UploadedFile::fake()->create('nouveau.pdf', 20)])
             ->assertSessionHasNoErrors();
         Storage::disk('local')->assertMissing($ancien);
         $nouveau = $charge->fresh()->document_path;
         $this->assertSame('nouveau.pdf', $charge->fresh()->document_name);
 
-        $this->actingAs($this->pointeur)->delete(route('pointage.charges.destroy', $charge))->assertSessionHas('success');
+        $this->actingAs($this->pointeur)->delete(route('achats.charges.destroy', $charge))->assertSessionHas('success');
         Storage::disk('local')->assertMissing($nouveau);
 
         $this->saisir(['document' => UploadedFile::fake()->create('script.php', 1)])->assertSessionHasErrors('document');
@@ -356,25 +356,25 @@ class ChargeExterneTest extends TestCase
     {
         $this->charge('2026-10-16', '2026-10-31', 3000);
 
-        $this->actingAs($this->pointeur)->delete(route('pointage.prestataires.destroy', $this->gardes))->assertSessionHasErrors('prestataire');
+        $this->actingAs($this->pointeur)->delete(route('achats.prestataires.destroy', $this->gardes))->assertSessionHasErrors('prestataire');
         $this->assertDatabaseHas('prestataires', ['id' => $this->gardes->id]);
 
         $vide = Prestataire::create(['farm_id' => $this->farm->id, 'name' => 'VIDE', 'service' => 'X', 'mode_facturation' => 'par_jour', 'is_active' => true]);
-        $this->actingAs($this->pointeur)->delete(route('pointage.prestataires.destroy', $vide))->assertSessionHas('success');
+        $this->actingAs($this->pointeur)->delete(route('achats.prestataires.destroy', $vide))->assertSessionHas('success');
         $this->assertDatabaseMissing('prestataires', ['id' => $vide->id]);
     }
 
     public function test_the_contract_is_managed_from_the_page(): void
     {
-        $this->actingAs($this->pointeur)->post(route('pointage.prestataires.store'), ['name' => 'NOUVELLE', 'service' => 'Gardiennage', 'mode_facturation' => 'par_jour', 'prix_nuit' => 120, 'effectif_nuit' => 5])
+        $this->actingAs($this->pointeur)->post(route('achats.prestataires.store'), ['name' => 'NOUVELLE', 'service' => 'Gardiennage', 'mode_facturation' => 'par_jour', 'prix_nuit' => 120, 'effectif_nuit' => 5])
             ->assertSessionHasNoErrors();
         $p = Prestataire::where('name', 'NOUVELLE')->sole();
         $this->assertSame($this->farm->id, $p->farm_id);
         $this->assertTrue($p->is_active);
 
-        $this->actingAs($this->pointeur)->post(route('pointage.prestataires.store'), ['name' => 'NOUVELLE', 'service' => 'X', 'mode_facturation' => 'par_jour'])->assertSessionHasErrors('name');
+        $this->actingAs($this->pointeur)->post(route('achats.prestataires.store'), ['name' => 'NOUVELLE', 'service' => 'X', 'mode_facturation' => 'par_jour'])->assertSessionHasErrors('name');
 
-        $this->actingAs($this->pointeur)->put(route('pointage.prestataires.update', $p), ['name' => 'NOUVELLE', 'service' => 'Gardiennage', 'mode_facturation' => 'forfait', 'forfait' => 9000, 'is_active' => false])
+        $this->actingAs($this->pointeur)->put(route('achats.prestataires.update', $p), ['name' => 'NOUVELLE', 'service' => 'Gardiennage', 'mode_facturation' => 'forfait', 'forfait' => 9000, 'is_active' => false])
             ->assertSessionHasNoErrors();
         $this->assertFalse($p->fresh()->is_active);
         $this->assertEqualsWithDelta(9000, $p->fresh()->forfait, 0.01);
@@ -386,31 +386,31 @@ class ChargeExterneTest extends TestCase
 
         // Consulting: read and export, no change.
         $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_pointage' => 'consultation']);
-        $this->actingAs($responsable)->get(route('pointage.charges.index'))->assertOk();
-        $this->actingAs($responsable)->get(route('pointage.charges.export'))->assertOk();
-        $this->actingAs($responsable)->delete(route('pointage.charges.destroy', $charge));
+        $this->actingAs($responsable)->get(route('achats.charges.index'))->assertOk();
+        $this->actingAs($responsable)->get(route('achats.charges.export'))->assertOk();
+        $this->actingAs($responsable)->delete(route('achats.charges.destroy', $charge));
         $this->assertDatabaseHas('charges_externes', ['id' => $charge->id]);
 
         // Farm-wide: not for a division-locked user.
-        $verrouille = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'enterprise_id' => $this->division->id, 'acces_pointage' => 'saisie']);
-        $this->actingAs($verrouille)->get(route('pointage.charges.index'))->assertForbidden();
-        $this->actingAs($verrouille)->post(route('pointage.charges.store'), ['prestataire_id' => $this->gardes->id])->assertForbidden();
+        $verrouille = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'enterprise_id' => $this->division->id, 'acces_pointage' => 'saisie', 'acces_achats' => 'saisie']);
+        $this->actingAs($verrouille)->get(route('achats.charges.index'))->assertForbidden();
+        $this->actingAs($verrouille)->post(route('achats.charges.store'), ['prestataire_id' => $this->gardes->id])->assertForbidden();
 
         // Another farm's: refused.
         $autre = Farm::create(['name' => 'Autre']);
-        $etranger = User::factory()->create(['role' => 'data_entry', 'farm_id' => $autre->id, 'acces_pointage' => 'saisie']);
-        $this->actingAs($etranger)->get(route('pointage.charges.document', $charge))->assertForbidden();
-        $this->actingAs($etranger)->delete(route('pointage.charges.destroy', $charge))->assertForbidden();
-        $this->actingAs($etranger)->put(route('pointage.prestataires.update', $this->gardes), ['name' => 'X', 'service' => 'Y', 'mode_facturation' => 'par_jour'])->assertForbidden();
-        $this->actingAs($etranger)->post(route('pointage.charges.store'), ['prestataire_id' => $this->gardes->id, 'start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'statut_facture' => 'recue'])
+        $etranger = User::factory()->create(['role' => 'data_entry', 'farm_id' => $autre->id, 'acces_pointage' => 'saisie', 'acces_achats' => 'saisie']);
+        $this->actingAs($etranger)->get(route('achats.charges.document', $charge))->assertForbidden();
+        $this->actingAs($etranger)->delete(route('achats.charges.destroy', $charge))->assertForbidden();
+        $this->actingAs($etranger)->put(route('achats.prestataires.update', $this->gardes), ['name' => 'X', 'service' => 'Y', 'mode_facturation' => 'par_jour'])->assertForbidden();
+        $this->actingAs($etranger)->post(route('achats.charges.store'), ['prestataire_id' => $this->gardes->id, 'start_date' => '2026-10-16', 'end_date' => '2026-10-31', 'statut_facture' => 'recue'])
             ->assertSessionHasErrors('prestataire_id');
-        $this->actingAs($etranger)->get(route('pointage.charges.index', ['prestataire_id' => $this->gardes->id]))->assertSessionHasErrors('prestataire_id');
+        $this->actingAs($etranger)->get(route('achats.charges.index', ['prestataire_id' => $this->gardes->id]))->assertSessionHasErrors('prestataire_id');
     }
 
     public function test_the_page_renders_with_a_period_to_enter(): void
     {
-        $this->actingAs($this->pointeur)->get(route('pointage.charges.index', ['ajouter' => '2026-10-16_2026-10-31', 'annee' => 2026]))
-            ->assertInertia(fn (Assert $page) => $page->component('Pointage/ChargesExternes')
+        $this->actingAs($this->pointeur)->get(route('achats.charges.index', ['ajouter' => '2026-10-16_2026-10-31', 'annee' => 2026]))
+            ->assertInertia(fn (Assert $page) => $page->component('Achats/ChargesExternes')
                 ->where('ajouter', '2026-10-16_2026-10-31')
                 ->where('suivi.annee', 2026)
                 ->where('periodes.0.label', '2QZ Octobre 2026')

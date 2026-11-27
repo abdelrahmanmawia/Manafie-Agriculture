@@ -2,25 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facture;
 use App\Models\StockMovement;
 use App\Models\Supplier;
+use App\Services\FactureService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
+/**
+ * The farm's one supplier list: the responsable d'achat keeps it (Achats saisie — the write routes
+ * sit in access.domain:achats), the magasinier picks from it on a réception and reads it
+ * (access.domain:achats,stock); its bills and its réceptions.
+ */
 class SupplierController extends Controller
 {
-    // Same convention as ProductCategory/EquipmentType/StockExitType: structural configuration
-    // a farm_manager/super_admin sets up, not something data_entry manages.
-
     public function index(Request $request)
     {
         $farmId = $this->scopedFarmId($request);
+        // The bills only for whoever has Achats: the magasinier reads the réceptions.
+        $factures = $request->user()->peutConsulter('achats');
 
-        return Inertia::render('Stock/Suppliers/Index', [
-            'suppliers' => Supplier::when($farmId, fn ($q) => $q->where('farm_id', $farmId))
+        return Inertia::render('Achats/Fournisseurs/Index', [
+            'suppliers' => Supplier::where('farm_id', $farmId)
+                ->withCount(['stockMovements as receptions_count' => fn ($q) => $q->where('movement_type', 'in')->whereNull('annulation_id')])
+                ->when($factures, fn ($q) => $q->withCount('factures')->withSum('factures', 'montant_ttc'))
                 ->orderBy('name')
                 ->get(['id', 'name', 'is_active']),
+            'voitFactures' => $factures,
         ]);
     }
 
@@ -32,8 +41,22 @@ class SupplierController extends Controller
         // A cancelled réception stays listed (marked) but delivered nothing.
         $delivered = $supplier->stockMovements->whereNull('annulation_id');
 
-        return Inertia::render('Stock/Suppliers/Show', [
+        // Its bills only for whoever has Achats: the magasinier reads the réceptions.
+        $factures = $request->user()->peutConsulter('achats')
+            ? Facture::where('supplier_id', $supplier->id)->orderByDesc('date_facture')->orderByDesc('id')->get()
+            : null;
+
+        return Inertia::render('Achats/Fournisseurs/Show', [
             'supplier' => $supplier,
+            'factures' => $factures?->map(fn ($f) => [
+                'id' => $f->id, 'type_label' => FactureService::TYPES[$f->type] ?? $f->type, 'numero' => $f->numero,
+                'date_facture' => $f->date_facture->toDateString(), 'montant_ttc' => $f->montant_ttc, 'statut' => $f->statut,
+            ]),
+            'facturesStats' => $factures ? [
+                'nombre' => $factures->count(),
+                'ttc' => round((float) $factures->sum('montant_ttc'), 2),
+                'a_payer' => round((float) $factures->where('statut', 'a_payer')->sum('montant_ttc'), 2),
+            ] : null,
             'stats' => [
                 'total_deliveries' => $delivered->count(),
                 'total_value' => (float) $delivered->sum('total_cost'),
@@ -45,10 +68,6 @@ class SupplierController extends Controller
 
     public function store(Request $request)
     {
-        if (! $request->user()->canAccessStock()) {
-            abort(403);
-        }
-
         $farmId = $this->resolveWriteFarmId($request);
 
         $validated = $request->validate([
@@ -65,9 +84,6 @@ class SupplierController extends Controller
 
     public function update(Request $request, Supplier $supplier)
     {
-        if (! $request->user()->canAccessStock()) {
-            abort(403);
-        }
         $this->assertFarmScope($request, $supplier->farm_id);
 
         $validated = $request->validate([
@@ -82,14 +98,11 @@ class SupplierController extends Controller
 
     public function destroy(Request $request, Supplier $supplier)
     {
-        if (! $request->user()->canAccessStock()) {
-            abort(403);
-        }
         $this->assertFarmScope($request, $supplier->farm_id);
 
-        if (StockMovement::where('supplier_id', $supplier->id)->exists()) {
+        if (StockMovement::where('supplier_id', $supplier->id)->exists() || $supplier->factures()->exists()) {
             return redirect()->back()->withErrors([
-                'supplier' => 'Ce fournisseur est utilisé par au moins un mouvement de stock et ne peut pas être supprimé. Désactivez-le plutôt.',
+                'supplier' => 'Ce fournisseur a des réceptions ou des factures enregistrées et ne peut pas être supprimé. Désactivez-le plutôt.',
             ]);
         }
 

@@ -127,7 +127,7 @@ class ReceptionAnnulationTest extends TestCase
     {
         $this->annuler($this->wrong());
 
-        $this->actingAs($this->manager)->get(route('stock.suppliers.show', $this->supplier))
+        $this->actingAs($this->manager)->get(route('achats.fournisseurs.show', $this->supplier))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('stats.total_deliveries', 1)
                 ->where('stats.total_value', fn ($v) => abs($v - 1000) < 0.01)

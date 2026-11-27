@@ -27,17 +27,21 @@ export default function Authenticated({ user, header, children }) {
     const canAccessTechnique = peutConsulter(user, 'technique');
     // The irrigators: the daily irrigation sheet only.
     const canAccessIrrigation = peutConsulter(user, 'irrigation');
+    // The responsable d'achat: bills, suppliers, contracted companies.
+    const canAccessAchats = peutConsulter(user, 'achats');
 
     // A data_entry granted exactly one domain has no real use for the Hub — EnterpriseController
     // redirects them straight into that domain, so offering an "Accueil" link that just bounces
     // back out is confusing. A data_entry with both (or neither) flag still sees it normally.
-    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique, canAccessIrrigation].filter(Boolean).length === 1;
+    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique, canAccessIrrigation, canAccessAchats].filter(Boolean).length === 1;
 
     // Only used to decide which sidebar section opens by default on this page load — the
     // sidebar itself is one persistent tree now, not three that swap (see AppSidebar).
     const isTraitements = route().current('technique.*');
     const isTechniqueZone = (isTraitements && canAccessTechnique) || route().current('technique.irrigation.*');
-    const isStockZone = route().current('stock.*') || (isTraitements && !canAccessTechnique);
+    // Achats pages also reached from Stock (suppliers) and Pointage (charges) without Achats.
+    const isAchatsZone = canAccessAchats && route().current('achats.*');
+    const isStockZone = route().current('stock.*') || (isTraitements && !canAccessTechnique) || (!canAccessAchats && route().current('achats.fournisseurs.*'));
     const isPointageZone = !isStockZone && (
         route().current('pointage.*') ||
         route().current('harvests.*') ||
@@ -53,12 +57,14 @@ export default function Authenticated({ user, header, children }) {
         // without this, navigating to any transport.* page falls through to isHubZone, and the
         // Pointage section (which visually still contains and highlights the clicked item)
         // renders collapsed on load instead of staying open.
-        route().current('transport.*')
+        route().current('transport.*') ||
+        (!canAccessAchats && route().current('achats.charges.*'))
     );
-    const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && (route().current('farms.settings') || route().current('users.*'));
-    const isHubZone = !isStockZone && !isPointageZone && !isAdminZone && !isTechniqueZone;
-    // In a domain this account only consults: say so once, above every page of it.
-    const zoneDomain = isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
+    const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && !isAchatsZone && (route().current('farms.settings') || route().current('users.*'));
+    const isHubZone = !isStockZone && !isPointageZone && !isAdminZone && !isTechniqueZone && !isAchatsZone;
+    // In a domain this account only consults: say so once, above every page of it (an Achats page
+    // reached from Stock or Pointage is read-only for them: the page itself hides its buttons).
+    const zoneDomain = isAchatsZone ? 'achats' : isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
     const enConsultation = zoneDomain && acces(user, zoneDomain) === 'consultation';
     // Whether the "Gestion Transport" sub-group (nested under Pointage) should default-open —
     // separate from isPointageZone above, which only decides the outer Pointage section itself.
@@ -84,6 +90,7 @@ export default function Authenticated({ user, header, children }) {
         cart: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
         flask: 'M9 3h6m-5 0v6.2L4.6 18.4A1.75 1.75 0 006.1 21h11.8a1.75 1.75 0 001.5-2.6L14 9.2V3M7.5 15h9',
         drop: 'M12 3.5c-3 4-6 7.4-6 10.5a6 6 0 0012 0c0-3.1-3-6.5-6-10.5z',
+        receipt: 'M9 14l2 2 4-4M7 3h10a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 012-2z',
     };
 
     // Farm structure is Pointage's: hidden from an account that has no Pointage access.
@@ -111,8 +118,8 @@ export default function Authenticated({ user, header, children }) {
                     { label: 'Emplacements', href: 'transport.locations.index', match: 'transport.locations.*', icon: ICONS.fuel },
                 ],
             },
-            // Farm-wide like transport: not for a division-locked user.
-            ...(user.enterprise_id ? [] : [{ label: 'Charges externes', href: 'pointage.charges.index', match: 'pointage.charges.*', icon: ICONS.shield }]),
+            // Farm-wide like transport: not for a division-locked user. Entered under Achats; read here.
+            ...(user.enterprise_id || canAccessAchats ? [] : [{ label: 'Charges externes', href: 'achats.charges.index', match: 'achats.charges.*', icon: ICONS.shield }]),
             { label: t('payroll_history') || 'Historique Salaires', href: 'payroll.history', match: 'payroll.*', icon: ICONS.book },
             { label: t('analyses_stats') || 'Analyses & Statistiques', href: 'analytics.index', match: 'analytics.*', icon: ICONS.chart },
             { label: t('harvests') || 'Récoltes', href: 'harvests.index', match: 'harvests.*', icon: ICONS.sun },
@@ -123,7 +130,8 @@ export default function Authenticated({ user, header, children }) {
     const stockItems = [
         { label: 'Tableau de Bord', href: 'stock.dashboard', match: 'stock.dashboard', icon: ICONS.grid },
         { label: 'Produits', href: 'stock.products.index', match: 'stock.products.*', icon: ICONS.box },
-        { label: 'Fournisseurs', href: 'stock.suppliers.index', match: 'stock.suppliers.*', icon: ICONS.cart },
+        // Kept under Achats; read here by whoever doesn't have it.
+        ...(!canAccessAchats ? [{ label: 'Fournisseurs', href: 'achats.fournisseurs.index', match: 'achats.fournisseurs.*', icon: ICONS.cart }] : []),
         { label: 'Inventaire', href: 'stock.inventory.index', match: 'stock.inventory.*', icon: ICONS.inventory },
         { label: 'Mouvements', href: 'stock.movements.index', match: 'stock.movements.*', icon: ICONS.swap },
         { label: 'Alertes', href: 'stock.alerts.index', match: 'stock.alerts.*', icon: ICONS.alert },
@@ -159,6 +167,16 @@ export default function Authenticated({ user, header, children }) {
                     ...(canAccessTechnique ? [{ label: 'Ordres de traitement', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask }] : []),
                     { label: 'Irrigation', href: 'technique.irrigation.index', match: 'technique.irrigation.index', icon: ICONS.drop },
                     { label: 'Rapport irrigation', href: 'technique.irrigation.rapport', match: 'technique.irrigation.rapport', icon: ICONS.chart },
+                ],
+            }
+            : null,
+        canAccessAchats && !needsFarmSelection && !user.enterprise_id
+            ? {
+                id: 'achats', label: 'Achats', color: 'orange', defaultOpen: isAchatsZone,
+                items: [
+                    { label: 'Factures', href: 'achats.factures.index', match: 'achats.factures.*', icon: ICONS.receipt },
+                    { label: 'Fournisseurs', href: 'achats.fournisseurs.index', match: 'achats.fournisseurs.*', icon: ICONS.cart },
+                    { label: 'Charges externes', href: 'achats.charges.index', match: 'achats.charges.*', icon: ICONS.shield },
                 ],
             }
             : null,
@@ -337,7 +355,7 @@ export default function Authenticated({ user, header, children }) {
                     {enConsultation && (
                         <div className="bg-gray-100 border-b border-gray-200">
                             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs font-semibold text-gray-600">
-                                Mode consultation : vous pouvez voir et exporter {{ stock: 'le stock', technique: "les ordres de traitement et l'irrigation" }[zoneDomain] || 'le pointage'}, pas le modifier.
+                                Mode consultation : vous pouvez voir et exporter {{ stock: 'le stock', technique: "les ordres de traitement et l'irrigation", achats: 'les achats' }[zoneDomain] || 'le pointage'}, pas le modifier.
                             </div>
                         </div>
                     )}

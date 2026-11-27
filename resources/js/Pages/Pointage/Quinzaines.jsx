@@ -78,7 +78,7 @@ function CoutPeriode({ cout, periodeKey, canManage }) {
             {cout.externes_manquantes?.length > 0 && (
                 <p className="w-full text-sm font-semibold text-amber-800">
                     {cout.externes_manquantes.map(m => m.service).filter((s, i, all) => all.indexOf(s) === i).join(', ')} : non saisi, pas dans ce total.{' '}
-                    {canManage && <Link href={route('pointage.charges.index', { ajouter: periodeKey, annee: periodeKey.slice(11, 15) })} className="font-bold underline">Saisir</Link>}
+                    {canManage && <Link href={route('achats.charges.index', { ajouter: periodeKey, annee: periodeKey.slice(11, 15) })} className="font-bold underline">Saisir</Link>}
                 </p>
             )}
         </div>
@@ -347,7 +347,7 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
                                     </div>
                                 </div>
 
-                                {coutsPeriodes?.[period.key] && <CoutPeriode cout={coutsPeriodes[period.key]} periodeKey={period.key} canManage={canManage} />}
+                                {coutsPeriodes?.[period.key] && <CoutPeriode cout={coutsPeriodes[period.key]} periodeKey={period.key} canManage={peutSaisir(auth.user, 'achats')} />}
 
                                 <div className="divide-y divide-gray-100">
                                     {period.quinzaines.map(q => (

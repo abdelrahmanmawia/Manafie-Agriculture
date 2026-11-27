@@ -7,6 +7,7 @@ use App\Http\Controllers\PointageScanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EnterpriseController;
 use App\Http\Controllers\EquipeController;
+use App\Http\Controllers\FactureController;
 use App\Http\Controllers\FarmController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\UserController;
@@ -114,16 +115,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pointage/scan-station', [PointageScanController::class, 'stationPage'])->name('pointage.scan-station');
     Route::post('/pointage/scan-station/token', [PointageScanController::class, 'issueToken'])->name('pointage.scan-station.token');
 
-    Route::get('/pointage/charges-externes', [ChargeExterneController::class, 'index'])->name('pointage.charges.index');
-    Route::get('/pointage/charges-externes/export', [ChargeExterneController::class, 'export'])->name('pointage.charges.export');
-    Route::post('/pointage/charges-externes', [ChargeExterneController::class, 'store'])->name('pointage.charges.store');
-    Route::put('/pointage/charges-externes/{charge}', [ChargeExterneController::class, 'update'])->name('pointage.charges.update');
-    Route::delete('/pointage/charges-externes/{charge}', [ChargeExterneController::class, 'destroy'])->name('pointage.charges.destroy');
-    Route::get('/pointage/charges-externes/{charge}/document', [ChargeExterneController::class, 'document'])->name('pointage.charges.document');
-    Route::post('/pointage/prestataires', [ChargeExterneController::class, 'storePrestataire'])->name('pointage.prestataires.store');
-    Route::put('/pointage/prestataires/{prestataire}', [ChargeExterneController::class, 'updatePrestataire'])->name('pointage.prestataires.update');
-    Route::delete('/pointage/prestataires/{prestataire}', [ChargeExterneController::class, 'destroyPrestataire'])->name('pointage.prestataires.destroy');
-
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
     Route::get('/analytics/export', [AnalyticsController::class, 'export'])->name('analytics.export');
     Route::get('/payroll-history', [PayrollController::class, 'history'])->name('payroll.history');
@@ -207,14 +198,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/stock/categories/{category}', [ProductController::class, 'updateCategory'])->name('stock.categories.update');
     Route::delete('/stock/categories/{category}', [ProductController::class, 'destroyCategory'])->name('stock.categories.destroy');
     Route::post('/stock/products/{product}/toggle-active', [ProductController::class, 'toggleActive'])->name('stock.products.toggle-active');
-
-    // Stock Management - Suppliers (a simple named list picked when logging an Entrée — no
-    // purchase-order workflow, that was deliberately removed from this app already)
-    Route::get('/stock/suppliers', [SupplierController::class, 'index'])->name('stock.suppliers.index');
-    Route::get('/stock/suppliers/{supplier}', [SupplierController::class, 'show'])->name('stock.suppliers.show');
-    Route::post('/stock/suppliers', [SupplierController::class, 'store'])->name('stock.suppliers.store');
-    Route::put('/stock/suppliers/{supplier}', [SupplierController::class, 'update'])->name('stock.suppliers.update');
-    Route::delete('/stock/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('stock.suppliers.destroy');
 
     // Stock Management - Vehicles
     Route::get('/stock/vehicles', [VehicleController::class, 'index'])->name('stock.vehicles.index');
@@ -322,6 +305,39 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/technique/irrigation/{journal}', [IrrigationController::class, 'update'])->name('technique.irrigation.update');
     });
     Route::delete('/technique/irrigation/{journal}', [IrrigationController::class, 'destroy'])->middleware('access.domain:technique')->name('technique.irrigation.destroy');
+
+    // Achats — the responsable d'achat's: the farm's bills, the supplier list (the magasinier
+    // picks from it on a réception and reads it) and the contracted companies' charges (the
+    // pointeur reads them: they're in the period's cost). Writing is Achats saisie only.
+    Route::middleware('access.domain:achats')->group(function () {
+        Route::get('/achats/factures', [FactureController::class, 'index'])->name('achats.factures.index');
+        Route::get('/achats/factures/export', [FactureController::class, 'export'])->name('achats.factures.export');
+        Route::get('/achats/factures/{facture}/document', [FactureController::class, 'document'])->name('achats.factures.document');
+        Route::post('/achats/factures', [FactureController::class, 'store'])->name('achats.factures.store');
+        Route::post('/achats/factures/{facture}', [FactureController::class, 'update'])->name('achats.factures.update');
+        Route::patch('/achats/factures/{facture}/statut', [FactureController::class, 'statut'])->name('achats.factures.statut');
+        Route::delete('/achats/factures/{facture}', [FactureController::class, 'destroy'])->name('achats.factures.destroy');
+
+        Route::post('/achats/fournisseurs', [SupplierController::class, 'store'])->name('achats.fournisseurs.store');
+        Route::put('/achats/fournisseurs/{supplier}', [SupplierController::class, 'update'])->name('achats.fournisseurs.update');
+        Route::delete('/achats/fournisseurs/{supplier}', [SupplierController::class, 'destroy'])->name('achats.fournisseurs.destroy');
+
+        Route::post('/achats/charges-externes', [ChargeExterneController::class, 'store'])->name('achats.charges.store');
+        Route::put('/achats/charges-externes/{charge}', [ChargeExterneController::class, 'update'])->name('achats.charges.update');
+        Route::delete('/achats/charges-externes/{charge}', [ChargeExterneController::class, 'destroy'])->name('achats.charges.destroy');
+        Route::post('/achats/prestataires', [ChargeExterneController::class, 'storePrestataire'])->name('achats.prestataires.store');
+        Route::put('/achats/prestataires/{prestataire}', [ChargeExterneController::class, 'updatePrestataire'])->name('achats.prestataires.update');
+        Route::delete('/achats/prestataires/{prestataire}', [ChargeExterneController::class, 'destroyPrestataire'])->name('achats.prestataires.destroy');
+    });
+    Route::middleware('access.domain:achats,stock')->group(function () {
+        Route::get('/achats/fournisseurs', [SupplierController::class, 'index'])->name('achats.fournisseurs.index');
+        Route::get('/achats/fournisseurs/{supplier}', [SupplierController::class, 'show'])->name('achats.fournisseurs.show');
+    });
+    Route::middleware('access.domain:achats,pointage')->group(function () {
+        Route::get('/achats/charges-externes', [ChargeExterneController::class, 'index'])->name('achats.charges.index');
+        Route::get('/achats/charges-externes/export', [ChargeExterneController::class, 'export'])->name('achats.charges.export');
+        Route::get('/achats/charges-externes/{charge}/document', [ChargeExterneController::class, 'document'])->name('achats.charges.document');
+    });
     }); // end farm.selected group
 });
 

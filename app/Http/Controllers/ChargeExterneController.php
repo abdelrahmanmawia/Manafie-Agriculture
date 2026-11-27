@@ -16,7 +16,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 /**
  * Companies under contract and what each period costs. Their people aren't pointed here: only the
- * totals they send. Farm-wide like transport, so not for a division-locked user. A charge stays
+ * totals they send. The responsable d'achat's (Achats saisie writes; the pointeur reads them, they
+ * are in the period's cost — see the routes). Farm-wide like transport, so not for a division-locked user. A charge stays
  * editable after its period closes: the invoice often comes later, and it isn't pay.
  */
 class ChargeExterneController extends Controller
@@ -46,7 +47,7 @@ class ChargeExterneController extends Controller
         $farmId = $this->farmId($request);
         $filtres = $this->filtres($request, $farmId);
 
-        return Inertia::render('Pointage/ChargesExternes', [
+        return Inertia::render('Achats/ChargesExternes', [
             'suivi' => $this->charges->suivi($farmId, $filtres),
             'filtres' => $filtres,
             'prestataires' => Prestataire::where('farm_id', $farmId)->withCount('charges')->orderBy('name')->get(),

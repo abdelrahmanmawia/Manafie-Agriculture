@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Farm;
-use App\Models\Enterprise;
-use App\Models\Operation;
 use App\Models\Bloc;
-use App\Models\Sector;
+use App\Models\Enterprise;
+use App\Models\Farm;
+use App\Models\Operation;
 use App\Models\Parcelle;
+use App\Models\Sector;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -43,7 +43,7 @@ class FarmController extends Controller
     {
         return Inertia::render('Admin/SuperDashboard', [
             'farms' => Farm::with('enterprises')->get(),
-            'enterprises' => Enterprise::withCount(['employees', 'quinzaines'])->get()
+            'enterprises' => Enterprise::withCount(['employees', 'quinzaines'])->get(),
         ]);
     }
 
@@ -126,7 +126,7 @@ class FarmController extends Controller
             'name' => $validated['name'],
             'abbreviation' => $validated['abbreviation'] ?? null,
             'unit_rate' => $validated['unit_rate'] ?? null,
-            'farm_id' => $farm->id
+            'farm_id' => $farm->id,
         ]);
 
         return redirect()->back()->with('success', 'Opération ajoutée.');
@@ -301,6 +301,7 @@ class FarmController extends Controller
                 $products = \App\Models\Product::where('farm_id', $farm->id)->select('id');
                 \App\Models\OrdreTraitement::where('farm_id', $farm->id)->delete();
                 \App\Models\JournalIrrigation::where('farm_id', $farm->id)->delete();
+                \App\Models\Facture::where('farm_id', $farm->id)->delete();
                 \App\Models\ManualStockEntry::where('farm_id', $farm->id)->delete();
                 \App\Models\FuelTransaction::where('farm_id', $farm->id)->delete();
                 \App\Models\Harvest::where('farm_id', $farm->id)->delete();
