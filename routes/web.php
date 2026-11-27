@@ -23,6 +23,7 @@ use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\FuelTransactionController;
 use App\Http\Controllers\ManualStockEntryController;
 use App\Http\Controllers\OrdreTraitementController;
+use App\Http\Controllers\IrrigationController;
 use App\Http\Controllers\StockReportController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\StockExitTypeController;
@@ -310,6 +311,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/technique/traitements/{ordre}', [OrdreTraitementController::class, 'update'])->name('technique.traitements.update');
         Route::post('/technique/traitements/{ordre}/annuler', [OrdreTraitementController::class, 'annuler'])->name('technique.traitements.annuler');
     });
+
+    // The daily irrigation sheet: the irrigators (today's and yesterday's) and the technicien.
+    Route::middleware('access.domain:irrigation,technique')->group(function () {
+        Route::get('/technique/irrigation', [IrrigationController::class, 'index'])->name('technique.irrigation.index');
+        Route::get('/technique/irrigation/compteur', [IrrigationController::class, 'compteur'])->name('technique.irrigation.compteur');
+        Route::get('/technique/irrigation/rapport', [IrrigationController::class, 'rapport'])->name('technique.irrigation.rapport');
+        Route::get('/technique/irrigation/export', [IrrigationController::class, 'export'])->name('technique.irrigation.export');
+        Route::post('/technique/irrigation', [IrrigationController::class, 'store'])->name('technique.irrigation.store');
+        Route::put('/technique/irrigation/{journal}', [IrrigationController::class, 'update'])->name('technique.irrigation.update');
+    });
+    Route::delete('/technique/irrigation/{journal}', [IrrigationController::class, 'destroy'])->middleware('access.domain:technique')->name('technique.irrigation.destroy');
     }); // end farm.selected group
 });
 

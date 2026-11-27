@@ -119,6 +119,8 @@ class UserController extends Controller
             'acces_stock' => ['required', Rule::in(User::NIVEAUX)],
             // The technicien's treatment orders; an older form that doesn't send it leaves none.
             'acces_technique' => ['nullable', Rule::in(User::NIVEAUX)],
+            // The irrigators: the daily irrigation sheets, nothing else.
+            'acces_irrigation' => ['nullable', Rule::in(User::NIVEAUX)],
         ];
     }
 
@@ -138,6 +140,7 @@ class UserController extends Controller
             'acces_pointage' => $validated['acces_pointage'],
             'acces_stock' => $validated['acces_stock'],
             'acces_technique' => $validated['acces_technique'] ?? 'aucun',
+            'acces_irrigation' => $validated['acces_irrigation'] ?? 'aucun',
         ];
     }
 

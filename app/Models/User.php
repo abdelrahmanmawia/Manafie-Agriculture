@@ -27,6 +27,7 @@ class User extends Authenticatable
         'acces_pointage',
         'acces_stock',
         'acces_technique',
+        'acces_irrigation',
     ];
 
     /**
@@ -48,7 +49,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    /** Access to a domain (pointage, stock, technique): none, read and export, or everything. */
+    /** Access to a domain (pointage, stock, technique, irrigation): none, read and export, or everything. */
     public const NIVEAUX = ['aucun', 'consultation', 'saisie'];
 
     public function farm()
@@ -62,8 +63,8 @@ class User extends Authenticatable
     }
 
     /**
-     * This account's level on a domain ('pointage', 'stock' or 'technique' — the treatment orders):
-     * users.acces_pointage / acces_stock / acces_technique, whatever the role — the role only says who it is (responsable or not). A
+     * This account's level on a domain ('pointage', 'stock', 'technique' — the treatment orders and
+     * irrigation — or 'irrigation', the irrigators' sheets only): users.acces_<domain>, whatever the role — the role only says who it is (responsable or not). A
      * super_admin has saisie everywhere.
      */
     public function acces(string $domaine): string

@@ -83,7 +83,7 @@ class OrdreTraitementController extends Controller
             'blocs' => Bloc::where('farm_id', $farmId)->orderBy('name')->get(['id', 'name', 'area_ha']),
             'sectors' => Sector::whereHas('bloc', fn ($q) => $q->where('farm_id', $farmId))->orderBy('name')->get(['id', 'name', 'bloc_id', 'area_ha']),
             'products' => $products,
-            'employees' => Employee::where('is_active', true)->where('site_separe', false)
+            'employees' => Employee::where('is_active', true)->whereNull('site_separe')
                 ->whereHas('enterprise', fn ($q) => $q->where('farm_id', $farmId))
                 ->orderBy('full_name')->get(['id', 'full_name']),
             'types' => Ot::TYPES,

@@ -255,7 +255,8 @@ class OrdreTraitementTest extends TestCase
             $this->actingAs($user)->get(route('technique.traitements.index'))->assertOk()
                 ->assertInertia(fn (Assert $page) => $page->component('Technique/Traitements/Index')
                     ->where('ordres.data.0.numero', 'OT-000001')
-                    ->where('ordres.data.0.zone', 'B2 (S1)'));
+                    ->where('ordres.data.0.zone', 'B2 (S1)')
+                    ->where('employees.0.full_name', 'OPERATEUR')); // the operators to pick from
         }
 
         // A pointeur sees none of it; a technicien alone lands on the orders.

@@ -79,7 +79,7 @@ class EnterpriseController extends Controller
         // Someone who works in exactly one domain (the pointeur, the magasinier) has no real use
         // for the Hub — straight into the zone they work in. Everyone else lands on the Hub.
         if ($user->role !== 'super_admin' && $user->farm_id) {
-            $domaines = collect(['pointage' => 'pointage.today', 'stock' => 'stock.dashboard', 'technique' => 'technique.traitements.index'])
+            $domaines = collect(['pointage' => 'pointage.today', 'stock' => 'stock.dashboard', 'technique' => 'technique.traitements.index', 'irrigation' => 'technique.irrigation.index'])
                 ->filter(fn ($route, $domaine) => $user->peutConsulter($domaine));
             if ($domaines->count() === 1) {
                 return redirect()->route($domaines->first());

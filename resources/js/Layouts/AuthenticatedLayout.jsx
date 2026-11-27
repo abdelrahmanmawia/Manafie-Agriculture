@@ -25,16 +25,18 @@ export default function Authenticated({ user, header, children }) {
     const canAccessStock = peutConsulter(user, 'stock');
     // The technicien's treatment orders; the magasinier reaches them from Stock to execute them.
     const canAccessTechnique = peutConsulter(user, 'technique');
+    // The irrigators: the daily irrigation sheet only.
+    const canAccessIrrigation = peutConsulter(user, 'irrigation');
 
     // A data_entry granted exactly one domain has no real use for the Hub — EnterpriseController
     // redirects them straight into that domain, so offering an "Accueil" link that just bounces
     // back out is confusing. A data_entry with both (or neither) flag still sees it normally.
-    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique].filter(Boolean).length === 1;
+    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique, canAccessIrrigation].filter(Boolean).length === 1;
 
     // Only used to decide which sidebar section opens by default on this page load — the
     // sidebar itself is one persistent tree now, not three that swap (see AppSidebar).
     const isTraitements = route().current('technique.*');
-    const isTechniqueZone = isTraitements && canAccessTechnique;
+    const isTechniqueZone = (isTraitements && canAccessTechnique) || route().current('technique.irrigation.*');
     const isStockZone = route().current('stock.*') || (isTraitements && !canAccessTechnique);
     const isPointageZone = !isStockZone && (
         route().current('pointage.*') ||
@@ -81,6 +83,7 @@ export default function Authenticated({ user, header, children }) {
         truck: 'M3 13l1.5-5A2 2 0 016.4 6.5h5.2a2 2 0 011.9 1.5l1 4M3 13v4a1 1 0 001 1h1m14-5v4a1 1 0 01-1 1h-1m-12 0a2 2 0 104 0m-4 0a2 2 0 114 0m8 0a2 2 0 104 0m-4 0a2 2 0 114 0M3 13h15',
         cart: 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z',
         flask: 'M9 3h6m-5 0v6.2L4.6 18.4A1.75 1.75 0 006.1 21h11.8a1.75 1.75 0 001.5-2.6L14 9.2V3M7.5 15h9',
+        drop: 'M12 3.5c-3 4-6 7.4-6 10.5a6 6 0 0012 0c0-3.1-3-6.5-6-10.5z',
     };
 
     // Farm structure is Pointage's: hidden from an account that has no Pointage access.
@@ -149,8 +152,15 @@ export default function Authenticated({ user, header, children }) {
         canAccessStock && !needsFarmSelection
             ? { id: 'stock', label: 'Gestion de Stock', color: 'teal', items: stockItems, defaultOpen: isStockZone }
             : null,
-        canAccessTechnique && !needsFarmSelection
-            ? { id: 'technique', label: 'Technique', color: 'lime', items: [{ label: 'Ordres de traitement', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask }], defaultOpen: isTechniqueZone }
+        (canAccessTechnique || canAccessIrrigation) && !needsFarmSelection
+            ? {
+                id: 'technique', label: 'Technique', color: 'lime', defaultOpen: isTechniqueZone,
+                items: [
+                    ...(canAccessTechnique ? [{ label: 'Ordres de traitement', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask }] : []),
+                    { label: 'Irrigation', href: 'technique.irrigation.index', match: 'technique.irrigation.index', icon: ICONS.drop },
+                    { label: 'Rapport irrigation', href: 'technique.irrigation.rapport', match: 'technique.irrigation.rapport', icon: ICONS.chart },
+                ],
+            }
             : null,
         adminItems.length > 0
             ? { id: 'admin', label: 'Administration', color: 'gray', items: adminItems, defaultOpen: isAdminZone }
@@ -327,7 +337,7 @@ export default function Authenticated({ user, header, children }) {
                     {enConsultation && (
                         <div className="bg-gray-100 border-b border-gray-200">
                             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs font-semibold text-gray-600">
-                                Mode consultation : vous pouvez voir et exporter {{ stock: 'le stock', technique: 'les ordres de traitement' }[zoneDomain] || 'le pointage'}, pas le modifier.
+                                Mode consultation : vous pouvez voir et exporter {{ stock: 'le stock', technique: "les ordres de traitement et l'irrigation" }[zoneDomain] || 'le pointage'}, pas le modifier.
                             </div>
                         </div>
                     )}
