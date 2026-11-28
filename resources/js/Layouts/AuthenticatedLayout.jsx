@@ -174,8 +174,8 @@ export default function Authenticated({ user, header, children }) {
             ? {
                 id: 'achats', label: 'Achats', color: 'orange', defaultOpen: isAchatsZone,
                 items: [
-                    { label: 'Factures', href: 'achats.factures.index', match: 'achats.factures.*', icon: ICONS.receipt },
-                    { label: "Main-d'œuvre & pointage", href: 'achats.main-oeuvre.index', match: 'achats.main-oeuvre.*', icon: ICONS.shield },
+                    // Its two tabs (every bill, those touching the pointage) are inside the page.
+                    { label: 'Factures', href: 'achats.factures.index', match: ['achats.factures.*', 'achats.main-oeuvre.*'], icon: ICONS.receipt },
                     { label: 'Fournisseurs', href: 'achats.fournisseurs.index', match: 'achats.fournisseurs.*', icon: ICONS.cart },
                 ],
             }

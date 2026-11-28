@@ -133,6 +133,30 @@ class FactureTest extends TestCase
         $this->assertSame(3, $impayees['totaux']['nombre']);
         $this->assertEqualsWithDelta(2300, $impayees['totaux']['ttc'], 0.01);
         $this->actingAs($this->acheteur)->get(route('achats.factures.index', ['statut' => 'impayees']))->assertOk()->assertSessionHasNoErrors();
+
+        // Searched by number or supplier, in part.
+        Facture::where('date_facture', '2026-10-05')->update(['numero' => 'EL-2026-10']);
+        $this->assertSame(1, app(FactureService::class)->suivi($this->farm->id, ['q' => '2026-10'])['totaux']['nombre']);
+        $this->assertSame(1, app(FactureService::class)->suivi($this->farm->id, ['q' => 'eaux'])['totaux']['nombre']);
+        $this->assertSame(0, app(FactureService::class)->suivi($this->farm->id, ['q' => 'introuvable'])['totaux']['nombre']);
+    }
+
+    public function test_the_accueil_shows_the_bills_to_pay_and_to_enter_to_achats_only(): void
+    {
+        // Monthly electricity from July, August missing; November's not paid.
+        foreach (['2026-07-05', '2026-09-05', '2026-10-05'] as $d) {
+            $this->facture(['date_facture' => $d, 'statut' => 'payee']);
+        }
+        $this->facture(['date_facture' => '2026-11-03', 'montant_ttc' => 450]);
+
+        $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
+        $this->actingAs($responsable)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('achats.impayees', 1)
+            ->where('achats.impayees_ttc', fn ($v) => abs($v - 450) < 0.01)
+            ->where('achats.a_saisir', 1)); // August: expected from the first bill on (July), till October
+
+        $sans = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_achats' => 'aucun']);
+        $this->actingAs($sans)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('achats', null));
     }
 
     public function test_a_missing_month_of_a_monthly_bill_is_listed(): void

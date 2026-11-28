@@ -75,7 +75,8 @@ function Mois({ mois }) {
         <div className="grid grid-cols-12 gap-1 items-end h-36">
             {mois.map(m => (
                 <div key={m.mois} className="flex flex-col items-center justify-end h-full" title={`${m.label} : ${dh(m.ttc)}`}>
-                    <div className="w-full rounded-t bg-primary-500" style={{ height: max > 0 ? `${Math.max(m.ttc > 0 ? 3 : 0, (m.ttc / max) * 100)}%` : 0 }} />
+                    {m.ttc > 0 && <div className="text-[9px] sm:text-[10px] font-bold text-gray-600 mb-0.5 whitespace-nowrap">{m.ttc >= 1000 ? `${formatNumber(m.ttc / 1000, 0)}k` : formatNumber(m.ttc, 0)}</div>}
+                    <div className="w-full rounded-t bg-primary-500" style={{ height: max > 0 ? `${Math.max(m.ttc > 0 ? 3 : 0, (m.ttc / max) * 85)}%` : 0 }} />
                     <div className="text-[10px] font-semibold text-gray-500 mt-1"><span className="sm:hidden">{m.label[0]}</span><span className="hidden sm:inline">{m.label}</span></div>
                 </div>
             ))}
@@ -85,6 +86,7 @@ function Mois({ mois }) {
 
 export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
     const canManage = peutSaisir(auth.user, 'achats');
+    const [recherche, setRecherche] = useState(filtres.q || '');
     const [form, setForm] = useState(null); // { ligne } or { initial }
     const [supprimer, setSupprimer] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -118,6 +120,11 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
             <div className="py-6 sm:py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                     <Onglets user={auth.user} actif="factures" />
+                    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); filtrer({ q: recherche.trim() }); }}>
+                        <input type="search" aria-label="Rechercher" className="flex-1 min-w-0 rounded-lg border-gray-300 text-sm" placeholder="N° de facture ou fournisseur…"
+                            value={recherche} onChange={e => { setRecherche(e.target.value); if (e.target.value === '' && filtres.q) filtrer({ q: '' }); }} />
+                        <button type="submit" className="px-4 py-2 rounded-lg bg-gray-800 text-white text-sm font-bold">Rechercher</button>
+                    </form>
                     <div className="flex flex-wrap gap-2">
                         <select aria-label="Année" className="rounded-lg border-gray-300 text-sm" value={suivi.annee} onChange={e => filtrer({ annee: e.target.value })}>
                             {suivi.annees.map(a => <option key={a} value={a}>{a}</option>)}

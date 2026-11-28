@@ -1,5 +1,5 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
@@ -35,10 +35,13 @@ const EFFET = {
 // labour one carries the days the company sent and may take its amount from the contract.
 export default function FactureForm({ show, onClose, ligne, initial, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
     const { data, setData, post, transform, processing, errors, clearErrors, reset } = useForm(vide);
+    // A type picked by hand isn't replaced by the supplier's usual one.
+    const typeChoisi = useRef(false);
 
     useEffect(() => {
         if (!show) return;
         clearErrors();
+        typeChoisi.current = !!(ligne || initial?.type);
         if (ligne) {
             setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), supplier_id: String(ligne.supplier_id), nouveau_fournisseur: '', document: null, remove_document: false });
         } else {
@@ -67,12 +70,12 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
         return n;
     });
 
-    const choisirFournisseur = (id) => setData(d => ({ ...d, supplier_id: id, type: !ligne && derniersTypes[id] ? derniersTypes[id] : d.type }));
-    const choisirType = (type) => setData(d => ({
+    const choisirFournisseur = (id) => setData(d => ({ ...d, supplier_id: id, type: !typeChoisi.current && derniersTypes[id] ? derniersTypes[id] : d.type }));
+    const choisirType = (type) => { typeChoisi.current = true; setData(d => ({
         ...d, type,
         statut: !typesPointage[type] && d.statut === 'non_recue' ? 'a_payer' : d.statut,
         date_facture: !typesPointage[type] && !d.date_facture ? new Date().toISOString().slice(0, 10) : d.date_facture,
-    }));
+    })); };
 
     const submit = (e) => {
         e.preventDefault();
@@ -88,6 +91,13 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                 <h3 className="text-xl font-bold text-gray-800 border-b pb-4">{ligne ? 'Modifier la facture' : 'Nouvelle facture'}</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
+                        <Label htmlFor="f_type">Type</Label>
+                        <select id="f_type" className={champ} value={data.type} onChange={e => choisirType(e.target.value)}>
+                            {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                        <Err>{errors.type}</Err>
+                    </div>
+                    <div>
                         <Label htmlFor="f_fournisseur">Fournisseur</Label>
                         <select id="f_fournisseur" className={champ} value={data.supplier_id} onChange={e => choisirFournisseur(e.target.value)}>
                             <option value="">Choisir…</option>
@@ -98,13 +108,6 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                             <input type="text" autoFocus maxLength={255} className={`${champ} mt-2`} placeholder="Nom du fournisseur" value={data.nouveau_fournisseur} onChange={e => setData('nouveau_fournisseur', e.target.value)} />
                         )}
                         <Err>{errors.supplier_id || errors.nouveau_fournisseur}</Err>
-                    </div>
-                    <div>
-                        <Label htmlFor="f_type">Type</Label>
-                        <select id="f_type" className={champ} value={data.type} onChange={e => choisirType(e.target.value)}>
-                            {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                        </select>
-                        <Err>{errors.type}</Err>
                     </div>
                     {effet && (
                         <p className={`sm:col-span-2 rounded-lg px-3 py-2 text-xs font-semibold ${effet === 'ajoutee' ? 'bg-blue-50 text-blue-800' : 'bg-violet-50 text-violet-800'}`}>
@@ -172,7 +175,7 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                             </div>
                         </div>
                     )}
-                    <div className="sm:col-span-2 grid grid-cols-3 gap-2">
+                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
                             <Label htmlFor="f_ht">HT</Label>
                             <input id="f_ht" type="number" min="0" step="0.01" inputMode="decimal" className={champ} value={data.montant_ht} onChange={e => setMontant('montant_ht', e.target.value)} />
@@ -188,7 +191,7 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                             <input id="f_ttc" type="number" min="0" step="0.01" inputMode="decimal" className={`${champ} font-bold`} value={data.montant_ttc}
                                 placeholder={contrat !== null ? formatNumber(contrat) : ''} onChange={e => setMontant('montant_ttc', e.target.value)} />
                         </div>
-                        <div className="col-span-3">
+                        <div className="sm:col-span-3">
                             {main && (
                                 <p className="text-xs text-gray-500">
                                     {contrat !== null

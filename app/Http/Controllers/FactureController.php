@@ -6,7 +6,6 @@ use App\Exports\FacturesExport;
 use App\Models\Facture;
 use App\Models\Supplier;
 use App\Services\ChargeExterneService;
-use App\Services\ControleFactureService;
 use App\Services\FactureService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -46,6 +45,8 @@ class FactureController extends Controller
             'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('farm_id', $farmId)],
             // "impayees": not paid yet, received or not.
             'statut' => ['nullable', Rule::in([...array_keys(FactureService::STATUTS), FactureService::IMPAYEES])],
+            // A bill's number or its supplier's name, in part.
+            'q' => 'nullable|string|max:100',
         ]);
     }
 
@@ -61,10 +62,7 @@ class FactureController extends Controller
             'filtres' => $filtres,
             // Every bill missing in the year, whatever its kind, in one place: the monthly ones
             // (in suivi), the labour companies' under contract, the interim's and transporter's.
-            'aSaisir' => [
-                'main_oeuvre' => $this->externes->suivi($farmId, ['annee' => $suivi['annee']])['manquantes'],
-                'controlees' => app(ControleFactureService::class)->manquantesAnnee($farmId, $suivi['annee']),
-            ],
+            'aSaisir' => $this->factures->aSaisir($farmId, $suivi['annee']),
         ] + $this->factures->formulaire($farmId));
     }
 

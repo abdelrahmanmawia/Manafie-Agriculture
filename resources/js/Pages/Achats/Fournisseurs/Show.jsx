@@ -120,6 +120,20 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                         </div>
                     </div>
 
+                    {/* Its labour contract, managed on the Main-d'œuvre tab of Factures. */}
+                    {factures && supplier.mode_facturation && (
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6 flex flex-wrap justify-between items-start gap-3">
+                            <div className="text-sm text-gray-700 space-y-1">
+                                <div className="text-xs font-bold uppercase tracking-wide text-gray-500">Contrat de main-d'œuvre{supplier.service ? ` — ${supplier.service}` : ''}</div>
+                                <div>{supplier.mode_facturation === 'forfait'
+                                    ? `Forfait : ${supplier.forfait !== null ? formatMAD(supplier.forfait) : 'non indiqué'} par période`
+                                    : `Prix : nuit ${supplier.prix_nuit !== null ? formatMAD(supplier.prix_nuit) : '—'} · jour ${supplier.prix_jour !== null ? formatMAD(supplier.prix_jour) : '—'}`}</div>
+                                <div>Effectif : nuit {supplier.effectif_nuit ?? '—'} · jour {supplier.effectif_jour ?? '—'}{(supplier.contrat_debut || supplier.contrat_fin) ? ` · du ${formatDate(supplier.contrat_debut)} au ${formatDate(supplier.contrat_fin)}` : ''}</div>
+                            </div>
+                            <Link href={route('achats.main-oeuvre.index', { supplier_id: supplier.id })} className="text-sm font-bold text-primary-700 hover:underline">Ses factures de main-d'œuvre →</Link>
+                        </div>
+                    )}
+
                     {/* Quick Stats */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">

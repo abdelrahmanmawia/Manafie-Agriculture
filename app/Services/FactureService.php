@@ -88,7 +88,9 @@ class FactureService
         $base = fn () => Facture::query()->where('farm_id', $farmId)
             ->when($filtres['type'] ?? null, fn ($q, $t) => $q->where('type', $t))
             ->when($filtres['supplier_id'] ?? null, fn ($q, $s) => $q->where('supplier_id', $s))
-            ->when($filtres['statut'] ?? null, fn ($q, $s) => $s === self::IMPAYEES ? $q->where('statut', '!=', 'payee') : $q->where('statut', $s));
+            ->when($filtres['statut'] ?? null, fn ($q, $s) => $s === self::IMPAYEES ? $q->where('statut', '!=', 'payee') : $q->where('statut', $s))
+            ->when(trim((string) ($filtres['q'] ?? '')), fn ($q, $texte) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$texte}%")
+                ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$texte}%"))));
 
         $factures = $base()->with('supplier:id,name')->whereYear('date_ref', $annee)
             ->orderByDesc('date_ref')->orderByDesc('id')->get();
@@ -133,6 +135,35 @@ class FactureService
                 'a_payer' => round((float) $g->where('statut', '!=', 'payee')->sum('montant_ttc'), 2),
             ])->sortByDesc('ttc')->values()->all(),
             'manquantes' => $this->manquantes($farmId, $annee, $filtres),
+        ];
+    }
+
+    /**
+     * The bills tied to the pointage missing in a year, for the "À saisir" box and the Accueil: the
+     * labour companies' under contract (ChargeExterneService) and the interim's and transporter's
+     * (ControleFactureService). The monthly ones are suivi()'s own `manquantes`.
+     */
+    public function aSaisir(int $farmId, int $annee): array
+    {
+        return [
+            'main_oeuvre' => app(ChargeExterneService::class)->suivi($farmId, ['annee' => $annee])['manquantes']->all(),
+            'controlees' => app(ControleFactureService::class)->manquantesAnnee($farmId, $annee),
+        ];
+    }
+
+    /** For the Accueil: what isn't paid yet, and how many bills are missing this year. */
+    public function aSurveiller(int $farmId): array
+    {
+        $impayees = Facture::where('farm_id', $farmId)->where('statut', '!=', 'payee');
+        $annee = today()->year;
+        $pointage = $this->aSaisir($farmId, $annee);
+
+        return [
+            'impayees' => (clone $impayees)->count(),
+            'impayees_ttc' => round((float) $impayees->sum('montant_ttc'), 2),
+            'a_saisir' => collect($this->manquantes($farmId, $annee))->sum(fn ($m) => count($m['mois']))
+                + count($pointage['main_oeuvre'])
+                + collect($pointage['controlees'])->sum(fn ($p) => count($p['types'])),
         ];
     }
 

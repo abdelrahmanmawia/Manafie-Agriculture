@@ -19,6 +19,7 @@ export default function FarmDashboard({
     stockStats = { products: 0, lowStock: 0, vehicles: 0, alerts: 0, valeur: 0, sortiesMois: 0, pleinsAVerifier: 0 },
     pointageDuJour = { presents: 0, a_preciser_jour: 0, jours_periode: 0, net_periode: 0, a_preciser_periode: 0 },
     technique = { dar: [], en_retard: 0 },
+    achats = null,
     error = null,
 }) {
     // A farm_manager with no farm_id assigned yet has nothing to render a dashboard for —
@@ -164,6 +165,8 @@ export default function FarmDashboard({
                                 text: `${d.zone} : récolte interdite jusqu'au ${d.jusquau.split('-').reverse().join('/')} (${d.numero})`,
                             })),
                             canSeeTraitements && technique.en_retard > 0 && { href: route('technique.traitements.index', { statut: 'prevu' }), text: `${technique.en_retard} ordre(s) de traitement prévu(s) en retard` },
+                            achats?.a_saisir > 0 && { href: route('achats.factures.index'), text: `${achats.a_saisir} facture(s) manquante(s) cette année` },
+                            achats?.impayees > 0 && { href: route('achats.factures.index', { statut: 'impayees' }), text: `${achats.impayees} facture(s) non payée(s) : ${formatInt(achats.impayees_ttc)} DH` },
                         ].filter(Boolean)}
                     />
 

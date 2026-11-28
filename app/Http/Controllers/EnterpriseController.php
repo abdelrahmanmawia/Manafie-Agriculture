@@ -217,6 +217,8 @@ class EnterpriseController extends Controller
             'pointageDuJour' => $this->pointageDuJour($farm),
             // The blocs that can't be harvested yet (a treatment's DAR), and the treatment orders
             // past their date not done.
+            // The bills not paid and those missing this year, for whoever follows Achats.
+            'achats' => auth()->user()?->peutConsulter('achats') ? app(\App\Services\FactureService::class)->aSurveiller($farm->id) : null,
             'technique' => [
                 'dar' => \App\Services\OrdreTraitementService::darListe($farm->id),
                 'en_retard' => \App\Models\OrdreTraitement::where('farm_id', $farm->id)->where('statut', 'prevu')
