@@ -6,6 +6,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import FactureForm from '@/Components/Achats/FactureForm';
 import Onglets from '@/Components/Achats/Onglets';
+import FactureFichier from '@/Components/Achats/FactureFichier';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutSaisir } from '@/utils/acces';
 
@@ -209,7 +210,8 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                                             {canManage && (l.statut !== 'payee'
                                                 ? <button type="button" onClick={() => basculer(l)} className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold">✓ Marquer payée</button>
                                                 : <button type="button" onClick={() => basculer(l)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-600">Remettre à payer</button>)}
-                                            {l.document_name && <a href={route('achats.factures.document', l.id)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700">Fichier</a>}
+                                            {l.document_name && <FactureFichier facture={l} titre={`${l.fournisseur}${l.numero ? ` — n° ${l.numero}` : ''}`} sousTitre={`${l.type_label} · ${dh(l.montant_ttc)}`}
+                                                className="px-3 py-1.5 rounded-lg border border-primary-200 bg-primary-50 text-xs font-bold text-primary-700" />}
                                             {canManage && <button type="button" onClick={() => setForm({ ligne: l })} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700">Modifier</button>}
                                             {canManage && <button type="button" onClick={() => setSupprimer(l)} className="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Supprimer</button>}
                                         </div>
@@ -247,7 +249,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                                             <td className="px-4 py-3 text-right font-bold text-gray-900 whitespace-nowrap">{dh(l.montant_ttc)}</td>
                                             <td className="px-4 py-3 text-center"><Statut l={l} statuts={statuts} /></td>
                                             <td className="px-4 py-3">
-                                                {l.document_name ? <a href={route('achats.factures.document', l.id)} title={l.document_name} className="text-xs font-bold text-primary-700 hover:underline">Ouvrir</a> : <span className="text-gray-300">—</span>}
+                                                <FactureFichier facture={l} titre={`${l.fournisseur}${l.numero ? ` — n° ${l.numero}` : ''}`} sousTitre={`${l.type_label} · ${dh(l.montant_ttc)}`} />
                                             </td>
                                             {canManage && (
                                                 <td className="px-4 py-3 whitespace-nowrap text-right">

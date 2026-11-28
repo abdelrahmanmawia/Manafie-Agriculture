@@ -68,7 +68,11 @@ class FactureTest extends TestCase
         $this->assertSame($this->acheteur->id, $f->saisi_par);
         $this->assertEqualsWithDelta(1070, $f->montant_ttc, 0.01);
         Storage::disk('local')->assertExists($f->document_path);
-        $this->actingAs($this->acheteur)->get(route('achats.factures.document', $f))->assertOk()->assertDownload('facture.pdf');
+        // Shown in the browser; downloaded on request.
+        $vu = $this->actingAs($this->acheteur)->get(route('achats.factures.document', $f))->assertOk();
+        $this->assertStringStartsWith('inline', $vu->headers->get('content-disposition'));
+        $this->assertStringContainsString('facture.pdf', $vu->headers->get('content-disposition'));
+        $this->actingAs($this->acheteur)->get(route('achats.factures.document', ['facture' => $f, 'telecharger' => 1]))->assertOk()->assertDownload('facture.pdf');
 
         // Typed again, the supplier is found, not added twice; editing keeps the bill's own number.
         $this->actingAs($this->acheteur)->post(route('achats.factures.update', $f), [

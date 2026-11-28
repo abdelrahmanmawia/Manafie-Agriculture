@@ -50,7 +50,7 @@ class SupplierController extends Controller
             'supplier' => $supplier,
             'factures' => $factures?->map(fn ($f) => [
                 'id' => $f->id, 'type_label' => FactureService::TYPES[$f->type] ?? $f->type, 'numero' => $f->numero,
-                'date_facture' => ($f->date_facture ?? $f->date_ref)->toDateString(), 'periode' => $f->periode_debut && $f->periode_fin ? FactureService::libellePeriode($f->periode_debut, $f->periode_fin) : null, 'montant_ttc' => $f->montant_ttc, 'statut' => $f->statut,
+                'date_facture' => ($f->date_facture ?? $f->date_ref)->toDateString(), 'periode' => $f->periode_debut && $f->periode_fin ? FactureService::libellePeriode($f->periode_debut, $f->periode_fin) : null, 'montant_ttc' => $f->montant_ttc, 'statut' => $f->statut, 'document_name' => $f->document_name,
             ]),
             'facturesStats' => $factures ? [
                 'nombre' => $factures->count(),

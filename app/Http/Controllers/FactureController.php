@@ -279,7 +279,10 @@ class FactureController extends Controller
         return redirect()->back()->with('success', 'Facture supprimée.');
     }
 
-    /** Read with Achats, or with Pointage for a bill tied to the pointage (route in access.domain:achats,pointage). */
+    /**
+     * The bill's file, shown in the browser (?telecharger=1 to download it). Read with Achats, or
+     * with Pointage for a bill tied to the pointage (route in access.domain:achats,pointage).
+     */
     public function document(Request $request, Facture $facture)
     {
         $this->farmId($request);
@@ -287,6 +290,8 @@ class FactureController extends Controller
         abort_unless($request->user()->peutConsulter('achats') || FactureService::pointage($facture->type), 403);
         abort_unless($facture->document_path && Storage::disk(self::DISK)->exists($facture->document_path), 404);
 
-        return Storage::disk(self::DISK)->download($facture->document_path, $facture->document_name);
+        $disposition = $request->boolean('telecharger') ? 'attachment' : 'inline';
+
+        return Storage::disk(self::DISK)->response($facture->document_path, $facture->document_name, [], $disposition);
     }
 }

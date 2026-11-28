@@ -7,6 +7,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import FactureForm from '@/Components/Achats/FactureForm';
 import Onglets from '@/Components/Achats/Onglets';
+import FactureFichier from '@/Components/Achats/FactureFichier';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutSaisir } from '@/utils/acces';
 
@@ -265,9 +266,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                                 {(l.numero || l.date_facture) && <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">{l.numero}{l.numero && l.date_facture ? ' · ' : ''}{dateFr(l.date_facture)}</div>}
                                             </td>
                                             <td className="px-4 py-3">
-                                                {l.document_name
-                                                    ? <a href={route('achats.factures.document', l.id)} title={l.document_name} className="text-xs font-bold text-primary-700 hover:underline">Télécharger</a>
-                                                    : <span className="text-gray-400">—</span>}
+                                                <FactureFichier facture={l} titre={`${l.prestataire}${l.numero ? ` — n° ${l.numero}` : ''}`} sousTitre={`${l.periode} · ${dh(l.montant_ttc)}`} />
                                             </td>
                                             {canManage && (
                                                 <td className="px-4 py-3 whitespace-nowrap text-right">
@@ -322,6 +321,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                             <th className="px-4 py-3 text-right">Calcul pointage</th>
                                             <th className="px-4 py-3 text-right">Écart</th>
                                             <th className="px-4 py-3">Statut</th>
+                                            <th className="px-4 py-3">Fichier</th>
                                             {canManage && <th className="px-4 py-3" />}
                                         </tr>
                                     </thead>
@@ -337,6 +337,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                                 <td className="px-4 py-3 text-right whitespace-nowrap">{c.calcule !== null ? dh(c.calcule) : '—'}</td>
                                                 <td className="px-4 py-3 text-right whitespace-nowrap"><Ecart ecart={c.ecart} /></td>
                                                 <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap ${STATUT_CLASSES[c.statut]}`}>{statuts[c.statut]}</span></td>
+                                                <td className="px-4 py-3"><FactureFichier facture={c.ligne} titre={`${c.fournisseur}${c.numero ? ` — n° ${c.numero}` : ''}`} sousTitre={`${c.type_label} · ${c.periode} · ${dh(c.montant)}`} /></td>
                                                 {canManage && (
                                                     <td className="px-4 py-3 whitespace-nowrap text-right">
                                                         <button type="button" onClick={() => setForm({ ligne: c.ligne })} className="text-xs font-bold text-primary-700 hover:underline mr-3">Modifier</button>
@@ -346,7 +347,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                             </tr>
                                         ))}
                                         {controles.length === 0 && (
-                                            <tr><td colSpan={canManage ? 7 : 6} className="px-4 py-8 text-center text-gray-500 italic">Aucune facture d'intérim ou de transport pour {suivi.annee}.</td></tr>
+                                            <tr><td colSpan={canManage ? 8 : 7} className="px-4 py-8 text-center text-gray-500 italic">Aucune facture d'intérim ou de transport pour {suivi.annee}.</td></tr>
                                         )}
                                     </tbody>
                                 </table>

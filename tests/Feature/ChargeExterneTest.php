@@ -351,7 +351,7 @@ class ChargeExterneTest extends TestCase
         $this->assertSame('pointage.xlsx', $charge->document_name);
         Storage::disk('local')->assertExists($charge->document_path);
 
-        $this->actingAs($this->pointeur)->get(route('achats.factures.document', $charge))->assertOk()->assertDownload('pointage.xlsx');
+        $this->actingAs($this->pointeur)->get(route('achats.factures.document', ['facture' => $charge, 'telecharger' => 1]))->assertOk()->assertDownload('pointage.xlsx');
         // A pointeur reading it from Pointage gets a labour bill's file, not another bill's.
         $lecteur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'consultation']);
         $this->actingAs($lecteur)->get(route('achats.factures.document', $charge))->assertOk();

@@ -12,6 +12,7 @@ import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD, formatInt } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
+import FactureFichier from '@/Components/Achats/FactureFichier';
 
 function formatDate(value) {
     if (!value) return '—';
@@ -176,6 +177,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                                 <th className="px-6 py-3 font-semibold">N° facture</th>
                                                 <th className="px-6 py-3 font-semibold text-right">TTC</th>
                                                 <th className="px-6 py-3 font-semibold text-center">Statut</th>
+                                                <th className="px-6 py-3 font-semibold">Fichier</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
@@ -186,6 +188,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                                     <td className="px-6 py-3 text-gray-600">{f.numero || '—'}</td>
                                                     <td className="px-6 py-3 text-right font-semibold text-gray-800 whitespace-nowrap">{formatMAD(f.montant_ttc)}</td>
                                                     <td className="px-6 py-3 text-center"><span className={'text-[10px] font-black uppercase px-2 py-1 rounded ' + (STATUT_FACTURE[f.statut]?.[1] || '')}>{STATUT_FACTURE[f.statut]?.[0]}</span></td>
+                                                    <td className="px-6 py-3"><FactureFichier facture={f} titre={`${supplier.name}${f.numero ? ` — n° ${f.numero}` : ''}`} sousTitre={`${f.type_label} · ${formatMAD(f.montant_ttc)}`} /></td>
                                                 </tr>
                                             ))}
                                         </tbody>
