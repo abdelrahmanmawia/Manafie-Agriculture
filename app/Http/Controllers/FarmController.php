@@ -102,11 +102,14 @@ class FarmController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'box_weight_kg' => 'required|numeric|min:1|max:1000',
+            // The month the campaign (season) starts, for "Campagne" in the reports.
+            'campagne_debut_mois' => 'nullable|integer|min:1|max:12',
         ]);
 
         $farm->update([
             'name' => $request->name,
             'box_weight_kg' => $request->box_weight_kg,
+            'campagne_debut_mois' => $request->campagne_debut_mois ?? $farm->campagne_debut_mois,
         ]);
 
         return redirect()->back()->with('success', 'Paramètres de ferme mis à jour.');

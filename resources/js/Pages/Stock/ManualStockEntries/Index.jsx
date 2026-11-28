@@ -217,6 +217,13 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                             </div>
                         </div>
                         <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                            {/* Opened from Charges de la ferme on one bloc. */}
+                            {values.bloc_id && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 border border-primary-200 px-2.5 py-1 font-semibold text-primary-800">
+                                    Bloc : {blocs.find((b) => String(b.id) === String(values.bloc_id))?.name || values.bloc_id}
+                                    <button type="button" onClick={() => set('bloc_id', '')} className="ml-1 text-primary-600 hover:text-primary-900" title="Tous les blocs">✕</button>
+                                </span>
+                            )}
                             {active && (
                                 <button type="button" onClick={resetFilters} className="font-medium text-gray-500 hover:text-primary-600">
                                     Effacer les filtres

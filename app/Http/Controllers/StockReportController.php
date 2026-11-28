@@ -33,7 +33,8 @@ class StockReportController extends Controller
 {
     private function period(Request $request): StockReportPeriod
     {
-        return StockReportPeriod::fromInput($request->only('periode', 'mois', 'quinzaine', 'from', 'to'));
+        return StockReportPeriod::fromInput($request->only('periode', 'mois', 'quinzaine', 'campagne', 'from', 'to'),
+            \App\Models\Farm::find($this->scopedFarmId($request))?->campagne_debut_mois ?? 9);
     }
 
     private function quantitiesAt(Collection $productIds, ?Carbon $date): Collection

@@ -37,7 +37,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const blocForm = useForm({ name: '' });
     const sectorForm = useForm({ bloc_id: '', name: '', description: '', area_m2: '', area_ha: '', total_trees: '', spacing: '' });
     const parcelleForm = useForm({ bloc_id: '', sector_id: '', name: '', hass_trees: '', fuerte_trees: '', lambhass_trees: '', zutano_trees: '', area_m2: '', area_ha: '', spacing: '', total_trees: '' });
-    const farmSettingsForm = useForm({ name: farm.name, box_weight_kg: farm.box_weight_kg || 50 });
+    const farmSettingsForm = useForm({ name: farm.name, box_weight_kg: farm.box_weight_kg || 50, campagne_debut_mois: farm.campagne_debut_mois || 9 });
 
     // Single shared delete-confirmation modal for every destructive action on this page
     // (farm/operation/bloc/sector/parcelle) instead of a native confirm() per entity type.
@@ -206,6 +206,17 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                         />
                                         <p className="text-[10px] text-gray-400 mt-1">Utilisé pour l'estimation du poids des récoltes</p>
                                         {farmSettingsForm.errors.box_weight_kg && <div className="text-red-500 text-xs mt-1">{farmSettingsForm.errors.box_weight_kg}</div>}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="farm_campagne" className="block text-xs font-black uppercase text-gray-500 mb-1">
+                                            Début de la campagne
+                                        </label>
+                                        <select id="farm_campagne" className="w-full rounded-lg border-gray-300 text-sm" value={farmSettingsForm.data.campagne_debut_mois}
+                                            onChange={e => farmSettingsForm.setData('campagne_debut_mois', Number(e.target.value))}>
+                                            {['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'].map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                                        </select>
+                                        <p className="text-[10px] text-gray-400 mt-1">Les rapports proposent « Campagne » : douze mois à partir de ce mois</p>
+                                        {farmSettingsForm.errors.campagne_debut_mois && <div className="text-red-500 text-xs mt-1">{farmSettingsForm.errors.campagne_debut_mois}</div>}
                                     </div>
                                     <div>
                                         {canWrite && (

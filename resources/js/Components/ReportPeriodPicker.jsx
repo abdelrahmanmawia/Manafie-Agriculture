@@ -3,6 +3,7 @@ import { router } from '@inertiajs/react';
 const MODES = [
     ['mois', 'Mois'],
     ['quinzaine', 'Quinzaine'],
+    ['campagne', 'Campagne'],
     ['dates', 'Dates'],
     ['tout', 'Tout'],
 ];
@@ -38,6 +39,7 @@ export default function ReportPeriodPicker({ routeName, period, extra = {} }) {
     const choose = (mode) => {
         if (mode === 'mois') visit({ periode: 'mois', mois: month });
         if (mode === 'quinzaine') visit({ periode: 'quinzaine', quinzaine });
+        if (mode === 'campagne') visit({ periode: 'campagne' });
         if (mode === 'dates') visit({ periode: 'dates', from: period.from || '', to: period.to || '' });
         if (mode === 'tout') visit({ periode: 'tout' });
     };
@@ -92,6 +94,13 @@ export default function ReportPeriodPicker({ routeName, period, extra = {} }) {
                         <option value="2">2ème (16–fin)</option>
                     </select>
                     <button type="button" className={arrow} onClick={() => step(1)} title="Quinzaine suivante">›</button>
+                </div>
+            )}
+
+            {period.periode === 'campagne' && (
+                <div className="flex items-center gap-1.5">
+                    <button type="button" className={arrow} onClick={() => visit({ periode: 'campagne', campagne: Number(period.campagne) - 1 })} title="Campagne précédente">‹</button>
+                    <button type="button" className={arrow} onClick={() => visit({ periode: 'campagne', campagne: Number(period.campagne) + 1 })} title="Campagne suivante">›</button>
                 </div>
             )}
 

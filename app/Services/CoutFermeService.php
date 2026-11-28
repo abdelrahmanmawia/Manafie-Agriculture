@@ -119,7 +119,7 @@ class CoutFermeService
     }
 
     /** The period's invoiced transport: frozen when all its divisions are closed, live before. */
-    private function transport(Collection $siblings, int $farmId): float
+    public function transport(Collection $siblings, int $farmId): float
     {
         $first = $siblings->first();
         if ($siblings->every(fn ($q) => $q->is_closed)) {

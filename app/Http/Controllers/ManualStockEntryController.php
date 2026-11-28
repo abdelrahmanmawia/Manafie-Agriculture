@@ -41,11 +41,14 @@ class ManualStockEntryController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date',
             'search' => 'nullable|string|max:100',
+            // Opened from Charges de la ferme on one bloc.
+            'bloc_id' => 'nullable|integer',
         ]);
 
         $query = ManualStockEntry::query()
             ->when($farmId, fn ($q) => $q->where('farm_id', $farmId))
             ->when($filters['entry_type'] ?? null, fn ($q, $type) => $q->where('entry_type', $type))
+            ->when($filters['bloc_id'] ?? null, fn ($q, $b) => $q->where('bloc_id', $b))
             ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))
             ->when($filters['search'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w

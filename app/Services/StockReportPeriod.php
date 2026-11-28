@@ -6,9 +6,10 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The period a stock report covers, from its query string: a month (?periode=mois&mois=2026-10),
- * a quinzaine as the farm pays them (1–15 / 16–end: ?periode=quinzaine&quinzaine=2026-10-2), two
- * dates (?periode=dates&from=…&to=…) or everything (?periode=tout). The current month by default.
+ * The period a report covers, from its query string: a month (?periode=mois&mois=2026-10),
+ * a quinzaine as the farm pays them (1–15 / 16–end: ?periode=quinzaine&quinzaine=2026-10-2), the
+ * farm's campaign (?periode=campagne&campagne=2026: twelve months from farms.campagne_debut_mois),
+ * two dates (?periode=dates&from=…&to=…) or everything (?periode=tout). The current month by default.
  */
 class StockReportPeriod
 {
@@ -22,10 +23,20 @@ class StockReportPeriod
         private readonly array $params,
     ) {}
 
-    public static function fromInput(array $input): self
+    public static function fromInput(array $input, int $debutCampagne = 9): self
     {
         $today = Carbon::today();
-        $periode = in_array($input['periode'] ?? null, ['mois', 'quinzaine', 'dates', 'tout'], true) ? $input['periode'] : 'mois';
+        $periode = in_array($input['periode'] ?? null, ['mois', 'quinzaine', 'campagne', 'dates', 'tout'], true) ? $input['periode'] : 'mois';
+
+        if ($periode === 'campagne') {
+            $courante = $today->month >= $debutCampagne ? $today->year : $today->year - 1;
+            $annee = preg_match('/^\d{4}$/', (string) ($input['campagne'] ?? '')) ? (int) $input['campagne'] : $courante;
+            $from = Carbon::create($annee, $debutCampagne, 1);
+            $to = $from->copy()->addYear()->subDay();
+            $label = 'Campagne '.($debutCampagne === 1 ? $annee : $annee.'/'.substr((string) ($annee + 1), -2));
+
+            return new self('campagne', $from, $to, $label, ['periode' => 'campagne', 'campagne' => (string) $annee]);
+        }
 
         if ($periode === 'tout') {
             return new self('tout', null, null, 'Toute la période', ['periode' => 'tout']);

@@ -65,7 +65,8 @@ export default function Authenticated({ user, header, children }) {
     // In a domain this account only consults: say so once, above every page of it (an Achats page
     // reached from Stock or Pointage is read-only for them: the page itself hides its buttons).
     const zoneDomain = isAchatsZone ? 'achats' : isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
-    const enConsultation = zoneDomain && acces(user, zoneDomain) === 'consultation';
+    // Charges de la ferme only reads (Pointage and Stock together): nothing to say there.
+    const enConsultation = zoneDomain && acces(user, zoneDomain) === 'consultation' && !route().current('analytics.charges*');
     // Whether the "Gestion Transport" sub-group (nested under Pointage) should default-open —
     // separate from isPointageZone above, which only decides the outer Pointage section itself.
     const isTransportZone = route().current('transport.*');
@@ -121,7 +122,9 @@ export default function Authenticated({ user, header, children }) {
             // Farm-wide like transport: not for a division-locked user. Entered under Achats; read here.
             ...(user.enterprise_id || canAccessAchats ? [] : [{ label: "Main-d'œuvre externe", href: 'achats.main-oeuvre.index', match: 'achats.main-oeuvre.*', icon: ICONS.shield }]),
             { label: t('payroll_history') || 'Historique Salaires', href: 'payroll.history', match: 'payroll.*', icon: ICONS.book },
-            { label: t('analyses_stats') || 'Analyses & Statistiques', href: 'analytics.index', match: 'analytics.*', icon: ICONS.chart },
+            { label: t('analyses_stats') || 'Analyses & Statistiques', href: 'analytics.index', match: ['analytics.index', 'analytics.export'], icon: ICONS.chart },
+            // Every charge of the farm, bloc by bloc: Pointage and Stock read together.
+            ...(canAccessStock && !user.enterprise_id ? [{ label: 'Charges de la ferme', href: 'analytics.charges', match: 'analytics.charges*', icon: ICONS.receipt }] : []),
             { label: t('harvests') || 'Récoltes', href: 'harvests.index', match: 'harvests.*', icon: ICONS.sun },
             { label: 'Divisions', href: 'pointage.index', match: 'pointage.index', icon: ICONS.grid },
             { label: 'Badges & Scan', href: 'badges.index', match: 'badges.*', icon: ICONS.grid },

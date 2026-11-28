@@ -5,6 +5,7 @@ use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\PointageScanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\EnterpriseController;
+use App\Http\Controllers\ChargesFermeController;
 use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\FarmController;
@@ -336,6 +337,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // A pointeur only gets a bill tied to the pointage's (FactureController::document()).
         Route::get('/achats/factures/{facture}/document', [FactureController::class, 'document'])->name('achats.factures.document');
     });
+
+    // Charges de la ferme: Pointage and Stock read together (checked in the controller).
+    Route::get('/analyses/charges', [ChargesFermeController::class, 'index'])->name('analytics.charges');
+    Route::get('/analyses/charges/export', [ChargesFermeController::class, 'export'])->name('analytics.charges.export');
     }); // end farm.selected group
 });
 
