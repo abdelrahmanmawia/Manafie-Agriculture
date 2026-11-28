@@ -25,6 +25,49 @@ function Carte({ label, value, hint, tone = 'text-gray-900' }) {
     );
 }
 
+// Every bill missing in the year, whatever its kind, in one list: the monthly ones, the labour
+// companies' under contract, the interim's and the transporter's — each with its "Saisir".
+function ASaisir({ mensuelles, mainOeuvre, controlees, periodes, canManage, onSaisir }) {
+    const lignes = [
+        ...mensuelles.map(m => ({
+            cle: `m-${m.supplier_id}-${m.type}`, quoi: <><strong>{m.fournisseur}</strong> — {m.type_label}</>, quand: m.mois.map(x => x.label).join(', '),
+            initial: () => {
+                const [a, mo] = m.mois[0].mois.split('-').map(Number);
+                return { supplier_id: String(m.supplier_id), type: m.type, periode_debut: `${m.mois[0].mois}-01`, periode_fin: new Date(Date.UTC(a, mo, 0)).toISOString().slice(0, 10) };
+            },
+        })),
+        ...mainOeuvre.map(m => ({
+            cle: `o-${m.supplier_id}-${m.periode}`, quoi: <><strong>{m.prestataire}</strong> — Main-d'œuvre</>, quand: m.label,
+            initial: () => { const p = periodes.find(x => x.key === m.periode); return { supplier_id: String(m.supplier_id), type: 'main_oeuvre', periode_debut: p?.start_date, periode_fin: p?.end_date }; },
+        })),
+        ...controlees.flatMap(m => m.types.map(t => ({
+            cle: `c-${m.periode}-${t.type}`, quoi: <><strong>{t.type_label}</strong> <span className="font-normal">(calcul du pointage : {dh(t.calcule)})</span></>, quand: m.label,
+            initial: () => { const p = periodes.find(x => x.key === m.periode); return { type: t.type, periode_debut: p?.start_date, periode_fin: p?.end_date }; },
+        }))),
+    ];
+    if (lignes.length === 0) return null;
+
+    return (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <div className="text-sm font-black text-amber-900 mb-2">À saisir : {lignes.length} facture{lignes.length > 1 ? 's' : ''} manquante{lignes.length > 1 ? 's' : ''}</div>
+            <ul className="divide-y divide-amber-200/70">
+                {lignes.map(l => (
+                    <li key={l.cle} className="py-2 flex items-center justify-between gap-3 text-sm text-amber-900">
+                        <span className="min-w-0 flex-1">{l.quoi}<span className="block text-xs text-amber-800">{l.quand}</span></span>
+                        {canManage && <button type="button" onClick={() => onSaisir(l.initial())} className="shrink-0 px-3 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold text-amber-900 hover:bg-amber-100">Saisir</button>}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
+const Statut = ({ l, statuts }) => (
+    <span className={`inline-block text-[10px] font-black uppercase px-2 py-1 rounded whitespace-nowrap ${STATUT_CLASSES[l.statut]}`}>
+        {statuts[l.statut]}{l.statut === 'payee' && l.date_paiement ? ` ${dateFr(l.date_paiement)}` : ''}
+    </span>
+);
+
 // Month by month, as bars: what each month's bills came to.
 function Mois({ mois }) {
     const max = Math.max(...mois.map(m => m.ttc), 0);
@@ -40,7 +83,7 @@ function Mois({ mois }) {
     );
 }
 
-export default function Factures({ auth, suivi, filtres, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
+export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
     const canManage = peutSaisir(auth.user, 'achats');
     const [form, setForm] = useState(null); // { ligne } or { initial }
     const [supprimer, setSupprimer] = useState(null);
@@ -89,35 +132,27 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
                         </select>
                         <select aria-label="Statut" className="rounded-lg border-gray-300 text-sm" value={filtres.statut || ''} onChange={e => filtrer({ statut: e.target.value })}>
                             <option value="">Payées et à payer</option>
+                            <option value="impayees">Non payées</option>
                             {Object.entries(statuts).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
+                        <button type="button" onClick={() => filtrer({ statut: filtres.statut === 'impayees' ? '' : 'impayees' })}
+                            className={`px-3 py-2 rounded-lg text-sm font-bold border ${filtres.statut === 'impayees' ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'}`}>
+                            Non payées seulement
+                        </button>
                     </div>
 
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <Carte label={`Total ${suivi.annee} (TTC)`} value={dh(totaux.ttc)} hint={`${totaux.nombre} facture(s)`} />
-                        <Carte label="À payer" value={dh(totaux.a_payer)} hint={`${totaux.nombre_a_payer} facture(s)`} tone={totaux.a_payer > 0 ? 'text-amber-700' : 'text-gray-900'} />
+                        <button type="button" className="text-left" onClick={() => filtrer({ statut: 'impayees' })} title="Voir les factures non payées">
+                            <Carte label="À payer" value={dh(totaux.a_payer)} hint={`${totaux.nombre_a_payer} facture(s) — voir`} tone={totaux.a_payer > 0 ? 'text-amber-700' : 'text-gray-900'} />
+                        </button>
                         <Carte label={`${precedente.annee}, mêmes dates`} value={dh(precedente.ttc)}
                             hint={precedente.ecart !== null ? `${precedente.ecart > 0 ? '+' : ''}${formatNumber(precedente.ecart, 1)} % cette année` : `jusqu'au ${dateFr(precedente.jusqu_au)}`} />
                         <Carte label="Dont TVA" value={dh(totaux.tva)} hint={totaux.ht > 0 ? `HT ${dh(totaux.ht)}` : 'si saisie'} />
                     </div>
 
-                    {suivi.manquantes.length > 0 && (
-                        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-2">
-                            <div className="text-sm font-black text-amber-900">Non saisi : ces factures arrivent chaque mois, il en manque</div>
-                            {suivi.manquantes.map(m => (
-                                <div key={`${m.supplier_id}-${m.type}`} className="text-sm text-amber-900 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <span><strong>{m.fournisseur}</strong> — {m.type_label} : {m.mois.map(x => x.label).join(', ')}</span>
-                                    {canManage && (
-                                        <button type="button" className="font-bold underline" onClick={() => {
-                                            const [a, mo] = m.mois[0].mois.split('-').map(Number);
-                                            const fin = new Date(Date.UTC(a, mo, 0)).toISOString().slice(0, 10);
-                                            setForm({ initial: { supplier_id: String(m.supplier_id), type: m.type, periode_debut: `${m.mois[0].mois}-01`, periode_fin: fin } });
-                                        }}>Saisir</button>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                    <ASaisir mensuelles={suivi.manquantes} mainOeuvre={aSaisir.main_oeuvre} controlees={aSaisir.controlees} periodes={periodes}
+                        canManage={canManage} onSaisir={(initial) => setForm({ initial })} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
@@ -144,7 +179,39 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
                             <h3 className="font-black text-gray-800 uppercase tracking-tight text-sm">Factures {suivi.annee}</h3>
                             <span className="text-xs text-gray-500">{totaux.nombre} facture(s)</span>
                         </div>
-                        <div className="overflow-x-auto">
+                        {/* On a phone, each bill a card; the table from sm up. */}
+                        <ul className="sm:hidden divide-y divide-gray-100">
+                            {suivi.lignes.map(l => (
+                                <li key={l.id} className="px-4 py-3 space-y-2">
+                                    <div className="flex justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <Link href={route('achats.fournisseurs.show', l.supplier_id)} className="font-bold text-gray-900 hover:underline">{l.fournisseur}</Link>
+                                            <div className="text-xs text-gray-500">
+                                                {l.type_label}{l.numero ? ` · n° ${l.numero}` : ''}
+                                                {l.pointage && <span className={`ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${POINTAGE[l.pointage][1]}`}>{POINTAGE[l.pointage][0]}</span>}
+                                            </div>
+                                            <div className="text-xs text-gray-500">{l.periode || (l.date_facture ? dateFr(l.date_facture) : '')}</div>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <div className="font-black text-gray-900 whitespace-nowrap">{dh(l.montant_ttc)}</div>
+                                            <Statut l={l} statuts={statuts} />
+                                        </div>
+                                    </div>
+                                    {(canManage || l.document_name) && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {canManage && (l.statut !== 'payee'
+                                                ? <button type="button" onClick={() => basculer(l)} className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-bold">✓ Marquer payée</button>
+                                                : <button type="button" onClick={() => basculer(l)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-600">Remettre à payer</button>)}
+                                            {l.document_name && <a href={route('achats.factures.document', l.id)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700">Fichier</a>}
+                                            {canManage && <button type="button" onClick={() => setForm({ ligne: l })} className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-bold text-gray-700">Modifier</button>}
+                                            {canManage && <button type="button" onClick={() => setSupprimer(l)} className="px-3 py-1.5 rounded-lg border border-red-200 text-xs font-bold text-red-600">Supprimer</button>}
+                                        </div>
+                                    )}
+                                </li>
+                            ))}
+                            {suivi.lignes.length === 0 && <li className="px-4 py-10 text-center text-gray-500 italic">Aucune facture pour {suivi.annee}.</li>}
+                        </ul>
+                        <div className="hidden sm:block overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
@@ -171,17 +238,15 @@ export default function Factures({ auth, suivi, filtres, fournisseurs, derniersT
                                             <td className="px-4 py-3 text-gray-600">{l.numero || '—'}</td>
                                             <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{l.periode || '—'}</td>
                                             <td className="px-4 py-3 text-right font-bold text-gray-900 whitespace-nowrap">{dh(l.montant_ttc)}</td>
-                                            <td className="px-4 py-3 text-center whitespace-nowrap">
-                                                <button type="button" disabled={!canManage} onClick={() => basculer(l)} title={canManage ? (l.statut === 'payee' ? 'Remettre à payer' : 'Marquer payée') : undefined}
-                                                    className={`text-[10px] font-black uppercase px-2 py-1 rounded ${STATUT_CLASSES[l.statut]}`}>
-                                                    {statuts[l.statut]}{l.statut === 'payee' && l.date_paiement ? ` ${dateFr(l.date_paiement)}` : ''}
-                                                </button>
-                                            </td>
+                                            <td className="px-4 py-3 text-center"><Statut l={l} statuts={statuts} /></td>
                                             <td className="px-4 py-3">
                                                 {l.document_name ? <a href={route('achats.factures.document', l.id)} title={l.document_name} className="text-xs font-bold text-primary-700 hover:underline">Ouvrir</a> : <span className="text-gray-300">—</span>}
                                             </td>
                                             {canManage && (
                                                 <td className="px-4 py-3 whitespace-nowrap text-right">
+                                                    {l.statut !== 'payee'
+                                                        ? <button type="button" className="px-2 py-1 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-bold mr-3" onClick={() => basculer(l)}>✓ Marquer payée</button>
+                                                        : <button type="button" className="text-xs font-semibold text-gray-500 hover:text-gray-800 mr-3" onClick={() => basculer(l)}>Remettre à payer</button>}
                                                     <button type="button" className="text-xs font-bold text-gray-600 hover:text-gray-900 mr-3" onClick={() => setForm({ ligne: l })}>Modifier</button>
                                                     <button type="button" className="text-xs font-bold text-red-600 hover:text-red-800" onClick={() => setSupprimer(l)}>Supprimer</button>
                                                 </td>

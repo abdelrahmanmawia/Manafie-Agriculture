@@ -126,6 +126,13 @@ class FactureTest extends TestCase
 
         $filtre = app(FactureService::class)->suivi($this->farm->id, ['type' => 'eau']);
         $this->assertEqualsWithDelta(500, $filtre['totaux']['ttc'], 0.01);
+
+        // Not paid yet, received or not.
+        $this->facture(['type' => 'main_oeuvre', 'date_facture' => null, 'date_ref' => '2026-10-31', 'periode_debut' => '2026-10-16', 'periode_fin' => '2026-10-31', 'montant_ttc' => 300, 'statut' => 'non_recue']);
+        $impayees = app(FactureService::class)->suivi($this->farm->id, ['statut' => FactureService::IMPAYEES]);
+        $this->assertSame(3, $impayees['totaux']['nombre']);
+        $this->assertEqualsWithDelta(2300, $impayees['totaux']['ttc'], 0.01);
+        $this->actingAs($this->acheteur)->get(route('achats.factures.index', ['statut' => 'impayees']))->assertOk()->assertSessionHasNoErrors();
     }
 
     public function test_a_missing_month_of_a_monthly_bill_is_listed(): void
@@ -240,7 +247,8 @@ class FactureTest extends TestCase
 
         $this->actingAs($seul)->get(route('dashboard'))->assertRedirect(route('achats.factures.index'));
         $this->actingAs($seul)->get(route('achats.factures.index'))
-            ->assertInertia(fn (Assert $page) => $page->component('Achats/Factures/Index')->where('types.electricite', 'Électricité'));
+            ->assertInertia(fn (Assert $page) => $page->component('Achats/Factures/Index')->where('types.electricite', 'Électricité')
+                ->where('aSaisir.main_oeuvre', [])->where('aSaisir.controlees', []));
     }
 
     public function test_the_workbook_adds_up_the_bills(): void

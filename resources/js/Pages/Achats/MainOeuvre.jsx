@@ -339,6 +339,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                                 <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap ${STATUT_CLASSES[c.statut]}`}>{statuts[c.statut]}</span></td>
                                                 {canManage && (
                                                     <td className="px-4 py-3 whitespace-nowrap text-right">
+                                                        <button type="button" onClick={() => setForm({ ligne: c.ligne })} className="text-xs font-bold text-primary-700 hover:underline mr-3">Modifier</button>
                                                         <button type="button" onClick={() => setSupprimer({ ...c, libelle: `${c.fournisseur} — ${c.periode}`, montant_ttc: c.montant })} className="text-xs font-bold text-red-600 hover:underline">Supprimer</button>
                                                     </td>
                                                 )}
@@ -351,7 +352,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                 </table>
                             </div>
                         </div>
-                        <p className="text-xs text-gray-500 px-1">Une facture couvre les périodes de pointage dont elle couvre plus de la moitié : celle d'un mois est comparée aux deux quinzaines. Pour la modifier, ouvrez-la dans « Toutes les factures ».</p>
+                        <p className="text-xs text-gray-500 px-1">Une facture couvre les périodes de pointage dont elle couvre plus de la moitié : celle d'un mois est comparée aux deux quinzaines.</p>
                     </div>
 
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">

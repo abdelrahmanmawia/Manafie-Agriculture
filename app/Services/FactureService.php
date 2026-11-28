@@ -51,6 +51,9 @@ class FactureService
     // Non reçue: a labour bill entered from the company's sheet before its invoice.
     public const STATUTS = ['non_recue' => 'Non reçue', 'a_payer' => 'À payer', 'payee' => 'Payée'];
 
+    /** The status filter's "not paid yet, received or not". */
+    public const IMPAYEES = 'impayees';
+
     private const MOIS_LONGS = [1 => 'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
     public static function pointage(string $type): ?string
@@ -85,7 +88,7 @@ class FactureService
         $base = fn () => Facture::query()->where('farm_id', $farmId)
             ->when($filtres['type'] ?? null, fn ($q, $t) => $q->where('type', $t))
             ->when($filtres['supplier_id'] ?? null, fn ($q, $s) => $q->where('supplier_id', $s))
-            ->when($filtres['statut'] ?? null, fn ($q, $s) => $q->where('statut', $s));
+            ->when($filtres['statut'] ?? null, fn ($q, $s) => $s === self::IMPAYEES ? $q->where('statut', '!=', 'payee') : $q->where('statut', $s));
 
         $factures = $base()->with('supplier:id,name')->whereYear('date_ref', $annee)
             ->orderByDesc('date_ref')->orderByDesc('id')->get();

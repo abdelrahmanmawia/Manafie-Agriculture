@@ -86,6 +86,8 @@ class ControleFactureService
                 'calcule' => $calcule,
                 'ecart' => $calcule !== null ? round((float) $f->montant_ttc - $calcule, 2) : null,
                 'statut' => $f->statut,
+                // The bill itself, for its form.
+                'ligne' => app(FactureService::class)->ligne($f),
             ];
         })->values()->all();
     }

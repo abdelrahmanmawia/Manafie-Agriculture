@@ -425,7 +425,10 @@ class ChargeExterneTest extends TestCase
 
         $cout = fn () => app(CoutFermeService::class)->parPeriode(Quinzaine::with('enterprise')->get(), $this->farm->id)['2026-10-16_2026-10-31'];
         $this->assertEqualsWithDelta(13100, $cout()['total'], 0.01);
-        // The first half is over and cost some interim: its bill is missing.
+        // The first half is over and cost some interim: its bill is missing, on the bills page too.
+        $this->pointeur->update(['acces_achats' => 'saisie']);
+        $this->actingAs($this->pointeur)->get(route('achats.factures.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('aSaisir.controlees.1.types.0.type', 'interim'));
         $this->assertSame(['interim'], array_column(app(ControleFactureService::class)->manquantesAnnee($this->farm->id, 2026)[1]['types'], 'type'));
 
         $agri = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'AGRI INTERIM']);
@@ -446,6 +449,9 @@ class ChargeExterneTest extends TestCase
         $this->assertEqualsWithDelta(500, $controles['interim']['ecart'], 0.01);
         $this->assertEqualsWithDelta(1100, $controles['transport_personnel']['calcule'], 0.01);
         $this->assertEqualsWithDelta(0, $controles['transport_personnel']['ecart'], 0.01);
+        // With the bill itself, so the tab opens it in its form.
+        $this->assertSame('interim', $controles['interim']['ligne']['type']);
+        $this->assertSame('2026-10-01', $controles['interim']['ligne']['periode_debut']);
         $this->assertSame([], app(ControleFactureService::class)->manquantesAnnee($this->farm->id, 2026));
 
         // On the Quinzaines page, under each period.

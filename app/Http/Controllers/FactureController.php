@@ -6,6 +6,7 @@ use App\Exports\FacturesExport;
 use App\Models\Facture;
 use App\Models\Supplier;
 use App\Services\ChargeExterneService;
+use App\Services\ControleFactureService;
 use App\Services\FactureService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -43,7 +44,8 @@ class FactureController extends Controller
             'annee' => 'nullable|integer|min:2000|max:2100',
             'type' => ['nullable', Rule::in(array_keys(FactureService::TYPES))],
             'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('farm_id', $farmId)],
-            'statut' => ['nullable', Rule::in(array_keys(FactureService::STATUTS))],
+            // "impayees": not paid yet, received or not.
+            'statut' => ['nullable', Rule::in([...array_keys(FactureService::STATUTS), FactureService::IMPAYEES])],
         ]);
     }
 
@@ -52,9 +54,17 @@ class FactureController extends Controller
         $farmId = $this->farmId($request);
         $filtres = $this->filtres($request, $farmId);
 
+        $suivi = $this->factures->suivi($farmId, $filtres);
+
         return Inertia::render('Achats/Factures/Index', [
-            'suivi' => $this->factures->suivi($farmId, $filtres),
+            'suivi' => $suivi,
             'filtres' => $filtres,
+            // Every bill missing in the year, whatever its kind, in one place: the monthly ones
+            // (in suivi), the labour companies' under contract, the interim's and transporter's.
+            'aSaisir' => [
+                'main_oeuvre' => $this->externes->suivi($farmId, ['annee' => $suivi['annee']])['manquantes'],
+                'controlees' => app(ControleFactureService::class)->manquantesAnnee($farmId, $suivi['annee']),
+            ],
         ] + $this->factures->formulaire($farmId));
     }
 
@@ -67,7 +77,7 @@ class FactureController extends Controller
             'Année' => (string) $suivi['annee'],
             'Type' => isset($filtres['type']) ? FactureService::TYPES[$filtres['type']] : null,
             'Fournisseur' => isset($filtres['supplier_id']) ? Supplier::find($filtres['supplier_id'])->name : null,
-            'Statut' => isset($filtres['statut']) ? FactureService::STATUTS[$filtres['statut']] : null,
+            'Statut' => isset($filtres['statut']) ? (FactureService::STATUTS[$filtres['statut']] ?? 'Non payées') : null,
         ]);
 
         return Excel::download(new FacturesExport($suivi, $contexte), "Factures_{$suivi['annee']}.xlsx");
