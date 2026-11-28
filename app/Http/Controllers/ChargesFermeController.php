@@ -55,7 +55,10 @@ class ChargesFermeController extends Controller
         };
 
         return [$periode, $from, $to, array_filter([
-            'exclure' => array_values(array_intersect(explode(',', (string) ($validated['exclure'] ?? '')), array_keys(ChargesFermeService::COMPOSANTS))),
+            // Nothing said: investments are left out, not being an operating charge.
+            'exclure' => $request->has('exclure')
+                ? array_values(array_intersect(explode(',', (string) ($validated['exclure'] ?? '')), array_keys(ChargesFermeService::COMPOSANTS)))
+                : ChargesFermeService::EXCLUS_PAR_DEFAUT,
             'bloc_id' => isset($validated['bloc_id']) ? (int) $validated['bloc_id'] : null,
             'communs' => ($validated['communs'] ?? '1') === '1',
             'cle' => $validated['cle'] ?? 'surface',

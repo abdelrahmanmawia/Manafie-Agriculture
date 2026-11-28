@@ -29,7 +29,10 @@ use Illuminate\Support\Collection;
  */
 class ChargesFermeService
 {
-    public const GROUPES = ['main_oeuvre' => "Main-d'œuvre", 'intrants' => 'Intrants', 'factures' => 'Factures'];
+    public const GROUPES = ['main_oeuvre' => "Main-d'œuvre", 'intrants' => 'Intrants', 'factures' => 'Factures', 'investissements' => 'Investissements'];
+
+    /** Left out unless asked for: not an operating charge. */
+    public const EXCLUS_PAR_DEFAUT = ['investissement'];
 
     public const COMPOSANTS = [
         'mo_directe' => ['groupe' => 'main_oeuvre', 'label' => "Main-d'œuvre directe", 'description' => 'Le net des jours pointés des divisions payées directement (+ 4 % pour une division non déclarée), sur le Bloc où le jour a été travaillé.'],
@@ -40,7 +43,8 @@ class ChargesFermeService
         'engrais' => ['groupe' => 'intrants', 'label' => 'Engrais', 'description' => 'Les sorties de stock des engrais, au CUMP de la sortie, sur son Bloc.'],
         'phyto' => ['groupe' => 'intrants', 'label' => 'Phytosanitaires', 'description' => 'Les sorties de stock des produits phytosanitaires (ordres de traitement compris), au CUMP, sur leur Bloc.'],
         'autres_intrants' => ['groupe' => 'intrants', 'label' => 'Autres intrants', 'description' => 'Les autres sorties de stock (pièces, emballages, pertes…), au CUMP, sur leur Bloc.'],
-        'carburant' => ['groupe' => 'intrants', 'label' => 'Carburant', 'description' => "Les pleins des véhicules et engins, sur leur Bloc s'il est indiqué, sinon charge commune."],
+        'achats' => ['groupe' => 'intrants', 'label' => "Achats d'intrants", 'description' => "Les factures d'achat d'intrants et d'outils d'avant le stock suivi dans l'application (ensuite ce sont les sorties de stock) : charge commune."],
+        'carburant' => ['groupe' => 'intrants', 'label' => 'Carburant', 'description' => "Les pleins des véhicules et engins (sur leur Bloc s'il est indiqué), et les factures de carburant d'avant le stock suivi : charge commune."],
         'electricite' => ['groupe' => 'factures', 'label' => 'Électricité', 'description' => "Les factures d'électricité au prorata de leur période, réparties par les m³ pompés (feuilles d'irrigation), sinon par la clé."],
         'eau' => ['groupe' => 'factures', 'label' => 'Eau', 'description' => "Les factures d'eau au prorata de leur période : charge commune."],
         'telephone' => ['groupe' => 'factures', 'label' => 'Téléphone & Internet', 'description' => 'Les factures de téléphone et Internet : charge commune.'],
@@ -48,13 +52,18 @@ class ChargesFermeService
         'location' => ['groupe' => 'factures', 'label' => 'Location', 'description' => 'Les factures de location : charge commune.'],
         'assurance' => ['groupe' => 'factures', 'label' => 'Assurance', 'description' => "Les factures d'assurance : charge commune."],
         'autre' => ['groupe' => 'factures', 'label' => 'Autres factures', 'description' => 'Les autres factures : charge commune.'],
+        'investissement' => ['groupe' => 'investissements', 'label' => 'Investissements', 'description' => "Les factures d'investissement (installations, plantations, matériel) : pas une charge d'exploitation, laissées de côté sauf si vous les ajoutez."],
     ];
 
     /** A bill's type → its charge; the interim's and transporter's aren't one (already in the pointage). */
     private const FACTURES = [
         'main_oeuvre' => 'mo_externe', 'electricite' => 'electricite', 'eau' => 'eau', 'telephone' => 'telephone',
         'entretien' => 'entretien', 'location' => 'location', 'assurance' => 'assurance', 'autre' => 'autre',
+        'achats' => 'achats', 'carburant' => 'carburant', 'investissement' => 'investissement',
     ];
+
+    /** The bills of purchases the stock and fill-ups replace once the stock is followed. */
+    private const ACHATS = ['achats', 'carburant'];
 
     /** How the common charges are spread over the blocs. */
     public const CLES = ['surface' => 'la surface (ha)', 'arbres' => "le nombre d'arbres", 'jours' => 'les jours de travail'];
@@ -249,14 +258,30 @@ class ChargesFermeService
             ->filter(fn ($l) => $l['montant'] != 0.0);
     }
 
+    /**
+     * The day the farm's stock started being followed in the app: its first stock movement or
+     * fill-up. A purchase bill dated from then is left out — the sorties and fill-ups count it.
+     */
+    public function debutStock(int $farmId): ?Carbon
+    {
+        $mouvement = \App\Models\StockMovement::whereHas('product', fn ($q) => $q->withTrashed()->where('farm_id', $farmId))->min('date');
+        $plein = FuelTransaction::where('farm_id', $farmId)->min('date');
+        $premier = collect([$mouvement, $plein])->filter()->min();
+
+        return $premier ? Carbon::parse($premier)->startOfDay() : null;
+    }
+
     /** The bills, each prorated on the days of its period inside this one (or whole by its date). */
     private function factures(int $farmId, Carbon $from, Carbon $to): Collection
     {
+        $debutStock = $this->debutStock($farmId);
+
         return Facture::with('supplier:id,name')->where('farm_id', $farmId)->whereIn('type', array_keys(self::FACTURES))
             ->where(fn ($q) => $q->where(fn ($p) => $p->whereNotNull('periode_debut')
                 ->whereDate('periode_debut', '<=', $to->toDateString())->whereDate('periode_fin', '>=', $from->toDateString()))
                 ->orWhere(fn ($d) => $d->whereNull('periode_debut')->whereDate('date_ref', '>=', $from->toDateString())->whereDate('date_ref', '<=', $to->toDateString())))
             ->get()
+            ->reject(fn ($f) => in_array($f->type, self::ACHATS, true) && $debutStock && $f->date_ref->gte($debutStock))
             ->map(function ($f) use ($from, $to) {
                 $part = 1.0;
                 if ($f->periode_debut && $f->periode_fin) {

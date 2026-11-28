@@ -26,6 +26,12 @@ class FactureService
         'main_oeuvre' => "Main-d'œuvre (prestation)",
         'interim' => 'Intérim',
         'transport_personnel' => 'Transport du personnel',
+        // Purchases (intrants, tools, fuel): a charge until the stock is followed in the app,
+        // after which its sorties and fill-ups are (ChargesFermeService).
+        'achats' => 'Achats (intrants, outils)',
+        'carburant' => 'Carburant',
+        // Installations, plantations, equipment: not an operating charge.
+        'investissement' => 'Investissement',
         'entretien' => 'Entretien & réparation',
         'location' => 'Location',
         'assurance' => 'Assurance',

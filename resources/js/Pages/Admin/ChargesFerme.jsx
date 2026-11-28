@@ -6,8 +6,8 @@ import { formatNumber } from '@/Helpers/formatNumber';
 import { peutConsulter } from '@/utils/acces';
 
 const dh = (v) => `${formatNumber(v)} DH`;
-const COULEURS = { main_oeuvre: 'bg-blue-500', intrants: 'bg-emerald-500', factures: 'bg-amber-500' };
-const TEINTES = { main_oeuvre: 'border-blue-200 bg-blue-50 text-blue-900', intrants: 'border-emerald-200 bg-emerald-50 text-emerald-900', factures: 'border-amber-200 bg-amber-50 text-amber-900' };
+const COULEURS = { main_oeuvre: 'bg-blue-500', intrants: 'bg-emerald-500', factures: 'bg-amber-500', investissements: 'bg-violet-500' };
+const TEINTES = { main_oeuvre: 'border-blue-200 bg-blue-50 text-blue-900', intrants: 'border-emerald-200 bg-emerald-50 text-emerald-900', factures: 'border-amber-200 bg-amber-50 text-amber-900', investissements: 'border-violet-200 bg-violet-50 text-violet-900' };
 const MAIN_OEUVRE = ['mo_directe', 'interim', 'salaires_fixes', 'transport'];
 const SORTIES = ['engrais', 'phyto', 'autres_intrants'];
 
@@ -17,6 +17,7 @@ function source(cle, { bloc, from, to, annee }) {
     if (cle === 'mo_externe') return { domaine: 'pointage', href: route('achats.main-oeuvre.index', { annee }) };
     if (SORTIES.includes(cle)) return { domaine: 'stock', href: route('stock.manual-entries.index', { from, to, ...(bloc ? { bloc_id: bloc } : {}) }) };
     if (cle === 'carburant') return { domaine: 'stock', href: route('stock.fuel-transactions.index', { from, to }) };
+    if (cle === 'achats' || cle === 'investissement') return { domaine: 'achats', href: route('achats.factures.index', { type: cle, annee }) };
     const type = cle === 'autre' ? 'autre' : cle;
     return { domaine: 'achats', href: route('achats.factures.index', { type, annee }) };
 }
@@ -94,12 +95,13 @@ export default function ChargesFerme({ auth, donnees, period, blocs, groupes, cl
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                             <span className="font-bold text-gray-500 uppercase tracking-wide">Afficher :</span>
-                            <button type="button" onClick={() => exclure([])} className="px-2.5 py-1 rounded-full border border-gray-300 font-bold text-gray-700 hover:bg-gray-50">Tout</button>
+                            {/* Everything the farm runs on: investments stay out unless added. */}
+                            <button type="button" onClick={() => exclure(['investissement'])} className="px-2.5 py-1 rounded-full border border-gray-300 font-bold text-gray-700 hover:bg-gray-50">Tout</button>
                             {Object.entries(groupes).map(([g, l]) => (
                                 <button key={g} type="button" onClick={() => preset([g])} className="px-2.5 py-1 rounded-full border border-gray-300 font-bold text-gray-700 hover:bg-gray-50">{l} seule</button>
                             ))}
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
                             {Object.entries(groupes).map(([g, l]) => (
                                 <div key={g}>
                                     <div className="text-[11px] font-black uppercase tracking-wide text-gray-500 mb-1.5 flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${COULEURS[g]}`} />{l}</div>

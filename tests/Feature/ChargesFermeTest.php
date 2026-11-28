@@ -171,6 +171,38 @@ class ChargesFermeTest extends TestCase
         $this->assertEqualsWithDelta((800 + 1200) * 0.75 + 1600, $blocs['B2']['total'], 0.01);
     }
 
+    public function test_purchase_bills_count_until_the_stock_is_followed_and_investments_stay_out(): void
+    {
+        $f = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'FOURNISSEUR']);
+        $facture = fn ($type, $date, $montant) => Facture::create(['farm_id' => $this->farm->id, 'supplier_id' => $f->id, 'type' => $type,
+            'date_facture' => $date, 'date_ref' => $date, 'montant_ttc' => $montant, 'statut' => 'payee']);
+        $facture('achats', '2026-10-18', 5000);
+        $facture('carburant', '2026-10-25', 2000);
+        $facture('investissement', '2026-10-20', 900000);
+        $sansMo = ['exclure' => ['mo_directe', 'interim', 'salaires_fixes', 'transport', 'investissement']];
+
+        // No stock followed yet: the purchases are the charge, common to the blocs.
+        $d = $this->calculer($sansMo);
+        $this->assertEqualsWithDelta(5000, $this->composant($d, 'achats'), 0.01);
+        $this->assertEqualsWithDelta(2000, $this->composant($d, 'carburant'), 0.01);
+        $this->assertEqualsWithDelta(7000, $d['total'], 0.01);
+
+        // Investments: out unless asked for.
+        $this->assertEqualsWithDelta(907000, $this->calculer(['exclure' => ['mo_directe', 'interim', 'salaires_fixes', 'transport']])['total'], 0.01);
+        $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_pointage' => 'consultation', 'acces_stock' => 'consultation']);
+        $this->actingAs($responsable)->get(route('analytics.charges', ['periode' => 'mois', 'mois' => '2026-10']))
+            ->assertInertia(fn (Assert $page) => $page->where('donnees.options.exclure', ['investissement']));
+        $this->actingAs($responsable)->get(route('analytics.charges', ['periode' => 'mois', 'mois' => '2026-10', 'exclure' => '']))
+            ->assertInertia(fn (Assert $page) => $page->where('donnees.options.exclure', []));
+
+        // The stock followed from 22/10: the fuel bill of the 25th is its fill-ups' now, the purchase of the 18th still counts.
+        $this->sortie($this->b1, 100, '2026-10-22');
+        $d = $this->calculer($sansMo);
+        $this->assertEqualsWithDelta(5000, $this->composant($d, 'achats'), 0.01);
+        $this->assertEqualsWithDelta(0, $this->composant($d, 'carburant'), 0.01);
+        $this->assertSame('2026-10-22', app(ChargesFermeService::class)->debutStock($this->farm->id)->toDateString());
+    }
+
     public function test_charges_left_out_not_spread_and_one_bloc(): void
     {
         $this->sortie($this->b1, 400);
