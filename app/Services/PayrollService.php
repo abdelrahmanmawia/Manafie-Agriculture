@@ -79,8 +79,10 @@ class PayrollService
             // JF Pay (Jour Férié) - if active AND actually worked, worker gets another salNetJ
             // on top of the base day rate already in $salNetJ. An unworked paid JF day earns
             // only the base $salNetJ once — no bonus for a day nobody showed up to.
-            $jfPay = ($isJf && $worked) ? $salNetJ : 0;
-            $totalWorkerNet = $salNetJ + $hsPay + $jfPay;
+            // A worked JF pays the day twice at the centime, like the fiche's SAL NET/J: doubling
+            // the unrounded day (97.44 × 0.9326 + 9.13 = 100.0025) paid 200.01 instead of 200.
+            $jfPay = ($isJf && $worked) ? round($salNetJ, 2) : 0;
+            $totalWorkerNet = ($jfPay ? $jfPay : $salNetJ) + $hsPay + $jfPay;
         } else {
             // HAFILATY logic
             $salNetJ = $standardNetJ; // sal_net_j = sal_brut_j (no deduction for this contract type)

@@ -31,7 +31,7 @@ class PayrollServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->svc = new PayrollService();
+        $this->svc = new PayrollService;
     }
 
     public function test_avec_contrat_normal_day_worker_pay(): void
@@ -52,6 +52,17 @@ class PayrollServiceTest extends TestCase
         $calc = $this->svc->calculate('avec_contrat', 97.44, 0, 3.27, true);
 
         $this->assertEqualsWithDelta(94.14 * 2, $calc['total_net'], 0.01);
+    }
+
+    public function test_a_worked_jf_doubles_the_day_at_the_centime(): void
+    {
+        // 97.44 × 0.9326 + 9.13 = 100.0025: the day pays 100.00, the worked JF 200.00, not 200.01.
+        $this->assertSame('100.00', number_format($this->svc->calculate('avec_contrat', 97.44, 0, 9.13)['total_net'], 2, '.', ''));
+        $this->assertSame('200.00', number_format($this->svc->calculate('avec_contrat', 97.44, 0, 9.13, true)['total_net'], 2, '.', ''));
+        $this->assertSame('220.00', number_format($this->svc->calculate('avec_contrat', 97.44, 0, 19.13, true)['total_net'], 2, '.', ''));
+        $this->assertSame('211.36', number_format($this->svc->calculate('avec_contrat', 97.44, 1, 9.13, true)['total_net'], 2, '.', ''));
+        // An unworked JF still pays the day once.
+        $this->assertSame('100.00', number_format($this->svc->calculate('avec_contrat', 97.44, 0, 9.13, true, null, false)['total_net'], 2, '.', ''));
     }
 
     public function test_avec_contrat_overtime_uses_post_deduction_hourly_rate(): void
