@@ -266,14 +266,16 @@ class PayrollServiceTest extends TestCase
         $this->assertEqualsWithDelta(3648.5665, $calc['total_ttc'], 0.0001);
     }
 
-    public function test_october_2026_formula_invoices_jf_like_an_hs_hour_with_no_ttc_bonus(): void
+    public function test_october_2026_formula_invoices_jf_at_the_net_without_complement_with_no_ttc_bonus(): void
     {
-        // (Z+AA)*W/8/Y: one JF day weighs the same as one H.S. hour, and AD = AC*Y only.
+        // (Z*(U-V) + AA*W/8)/Y: a JF day bills the net salary without the complement (90.87 for a
+        // 97.44 brut), an H.S. hour brut/8, and AD = AC*Y only.
         $withJf = $this->svc->calculateInvoicing('avec_contrat', 97.44, 19.13, 10, 1, 0, true, '2026-10-16');
-        $withHsHour = $this->svc->calculateInvoicing('avec_contrat', 97.44, 19.13, 10, 0, 1, true, '2026-10-16');
+        $withJfAndHs = $this->svc->calculateInvoicing('avec_contrat', 97.44, 19.13, 10, 1, 2, true, '2026-11-16');
 
-        $this->assertEqualsWithDelta($withHsHour['net_factur_j'], $withJf['net_factur_j'], 1e-9);
+        $this->assertEqualsWithDelta(195.1078995840, $withJf['net_factur_j'], 1e-6);
         $this->assertEqualsWithDelta($withJf['net_factur_j'] * 10, $withJf['total_ttc'], 1e-9);
+        $this->assertEqualsWithDelta(198.1480275840, $withJfAndHs['net_factur_j'], 1e-6);
     }
 
     public function test_periods_before_october_2026_keep_the_previous_formula(): void

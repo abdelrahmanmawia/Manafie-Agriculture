@@ -120,11 +120,13 @@ class PayrollService
      * formula above:
      *
      *   net_factur_j = ((brut*1.2109 + 5.62 + 3.22 + comp*1.0674) * 1.04
-     *                   + ((jfDays + hsHours) * brut / 8 / totalDays) * 1.04) * 1.2
+     *                   + ((jfDays*netJ + hsHours*brut/8) / totalDays) * 1.04) * 1.2
      *   total_ttc    = net_factur_j * totalDays
      *
-     * i.e. comp is multiplied by 1.0674, a JF day is invoiced like one H.S. hour (brut/8, not a
-     * full brut day), and there is no separate JF bonus in TOTAL TTC. Worker pay (calculate())
+     * i.e. comp is multiplied by 1.0674, a JF day is invoiced at the day's net salary without the
+     * complement (netJ = brut*(1-0.0674) rounded to the centime, the 90.87 the fiche's COMP is taken
+     * from; confirmed by the business in December 2026 — before that this read a JF day like one
+     * H.S. hour, brut/8), and there is no separate JF bonus in TOTAL TTC. Worker pay (calculate())
      * is unchanged — still NET/J per JF day.
      */
     public function calculateInvoicing($contractType, $brutRate, $complement, $totalDays, $jfDaysCount, $hsHoursTotal, $invoicedToClient = null, $periodStart = null)
@@ -144,9 +146,8 @@ class PayrollService
 
         $baseBracket = $brutRate * self::CHARGE_RATE + self::FIXED_CHARGE_1 + self::FIXED_CHARGE_2
             + $complement * ($october2026 ? self::COMP_INVOICE_RATE : 1);
-        $jfHsBracket = $october2026
-            ? ($jfDaysCount + $hsHoursTotal) * $brutRate / self::STANDARD_WORKDAY_HOURS / $totalDays
-            : ($jfDaysCount * $brutRate + $hsHoursTotal * $brutRate / self::STANDARD_WORKDAY_HOURS) / $totalDays;
+        $jfDayRate = $october2026 ? round($standardNetJ, 2) : $brutRate;
+        $jfHsBracket = ($jfDaysCount * $jfDayRate + $hsHoursTotal * $brutRate / self::STANDARD_WORKDAY_HOURS) / $totalDays;
 
         $netFacturJ = ($baseBracket + $jfHsBracket) * self::TAX_ADJUSTMENT * self::SERVICE_TAX;
         $totalTtc = $netFacturJ * $totalDays

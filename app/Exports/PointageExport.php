@@ -543,8 +543,9 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $none = "{$L('total')}<=0";
 
         if ($this->payroll->usesOctober2026Invoicing($this->start)) {
+            // A J.F day bills the net salary without the complement: SAL NET/J − COMP.
             return [
-                "=IF({$none},0,(({$base}+{$L('comp')}*{$this->num($p::COMP_INVOICE_RATE)})*{$tax}+(({$L('jf')}+{$L('hs')})*{$L('brut')}/{$hours}/{$L('total')})*{$tax})*{$service})",
+                "=IF({$none},0,(({$base}+{$L('comp')}*{$this->num($p::COMP_INVOICE_RATE)})*{$tax}+(({$L('jf')}*({$L('net_j')}-{$L('comp')})+{$L('hs')}*{$L('brut')}/{$hours})/{$L('total')})*{$tax})*{$service})",
                 "=+{$L('factur')}*{$L('total')}",
             ];
         }
