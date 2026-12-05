@@ -6,26 +6,26 @@
         {{-- mPDF (unlike dompdf) has a real Arabic-script shaping/bidi engine, so plain RTL
              divs reorder correctly both visually AND in the underlying text layer used for
              copy-paste/search — no table-per-paragraph workaround needed here. --}}
-        body { font-family: 'tajawal', sans-serif; font-size: 12px; color: #1a1a1a; direction: rtl; }
-        .title { text-align: center; font-size: 15px; font-weight: bold; margin-bottom: 30px; }
+        body { font-family: 'tajawal', sans-serif; font-size: 14px; color: #1a1a1a; direction: rtl; }
+        .title { text-align: center; font-size: 19px; font-weight: bold; margin-bottom: 30px; }
         {{-- mPDF draws text-decoration:underline at the font's own built-in underline-position
              metric, which sits too close to Arabic descenders/diacritics — not adjustable via
              CSS (text-underline-offset isn't supported). A border-bottom on an inline-block span
              gives full control over the gap instead. --}}
-        .intro-line { text-align: right; margin-bottom: 10px; }
-        .side-label-line { text-align: left; margin: 8px 0; }
+        .intro-line { text-align: right; margin-bottom: 12px; }
+        .side-label-line { text-align: left; margin: 10px 0; }
         .terms-intro-line { text-align: center; margin: 28px 0 24px; }
         .intro, .side-label, .terms-intro { display: inline-block; font-weight: bold; border-bottom: 1px solid #1a1a1a; padding-bottom: 4px; }
-        .party { margin-bottom: 4px; line-height: 1.45; text-align: right; }
+        .party { margin-bottom: 6px; line-height: 1.55; text-align: right; }
         .party b { font-weight: bold; }
         .blank { display: inline-block; min-width: 160px; border-bottom: 1px dotted #555; padding: 0 4px; text-align: center; }
         {{-- text-align:right, not justify: mPDF justifies Arabic via font-level kashida
              (letter-elongation) data, and Tajawal (a plain UI sans-serif, not built for
              typesetting) doesn't reliably expose that — justify falls back to inserting gaps
              between individual letters, breaking their natural cursive joining. --}}
-        .article { margin-bottom: 7px; line-height: 1.45; text-align: right; }
+        .article { margin-bottom: 9px; line-height: 1.55; text-align: right; }
         .article b { font-weight: bold; }
-        table.signatures { margin-top: 40px; width: 100%; }
+        table.signatures { margin-top: 30px; width: 100%; }
         .sig { width: 50%; text-align: center; font-weight: bold; }
     </style>
 </head>
