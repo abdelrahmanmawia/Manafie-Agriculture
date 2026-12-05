@@ -253,6 +253,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
                 'nom' => $nom,
                 'prenom' => $prenom,
                 'cin' => (string) $employee->cin,
+                'cnss' => (string) $employee->cnss_number,
                 'rib' => (string) $employee->rib,
                 'codes' => $codes,
                 'cells' => $cells,
@@ -307,6 +308,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
                 'footer_label' => [$s - 3, $s + 1], 'footer_value' => [$s + 2, $s + 5],
                 'print_last' => $s + 5,
             ];
+            $this->insertCnss();
 
             return;
         }
@@ -328,6 +330,22 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
                 'footer_label' => [$s + 4, $s + 5], 'footer_value' => [$s + 6, $s + 7],
                 'print_last' => $s + 7,
             ];
+        $this->insertCnss();
+    }
+
+    /**
+     * Every fiche has the worker's CNSS number right after the CIN (column E): the positions above
+     * are the farm's own fiches, which have none, so every column from E on moves one to the right.
+     */
+    private function insertCnss(): void
+    {
+        $shift = fn ($col) => is_int($col) && $col >= 5 ? $col + 1 : $col;
+        foreach ($this->c as $key => $col) {
+            if (! in_array($key, ['headerRow', 'firstRow'], true)) {
+                $this->c[$key] = is_array($col) ? array_map($shift, $col) : $shift($col);
+            }
+        }
+        $this->c['cnss'] = 5;
     }
 
     private function writeTitle(array $days): void
@@ -402,7 +420,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $site = $row !== null; // A site's table: its monthly COMP stands where the H.S. are.
         $row ??= $c['headerRow'];
 
-        $labels = [1 => 'N°', 2 => 'NOM', 3 => 'PRENOM', 4 => 'CIN'];
+        $labels = [1 => 'N°', 2 => 'NOM', 3 => 'PRENOM', 4 => 'CIN', $c['cnss'] => 'CNSS'];
         if ($c['rib']) {
             $labels[$c['rib']] = 'RIB';
         }
@@ -449,6 +467,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $this->text($this->cell(2, $r), $row['nom']);
         $this->text($this->cell(3, $r), $row['prenom']);
         $this->text($this->cell(4, $r), $row['cin']);
+        $this->text($this->cell($c['cnss'], $r), $row['cnss']);
         if ($c['rib']) {
             $this->text($this->cell($c['rib'], $r), $row['rib']);
         }
@@ -495,7 +514,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
 
         $range = $this->range(1, $r, $c['print_last'], $r);
         $this->style($range, $this->font($t['font'], 14), $this->center(), ['borders' => ['vertical' => ['borderStyle' => Border::BORDER_THIN], 'outline' => ['borderStyle' => Border::BORDER_THIN], 'horizontal' => ['borderStyle' => Border::BORDER_HAIR]]], ['numberFormat' => ['formatCode' => '0.00']]);
-        $this->style($this->range(1, $r, 4, $r), ['font' => ['bold' => $t['names_bold']], 'numberFormat' => ['formatCode' => '@']]);
+        $this->style($this->range(1, $r, $c['cnss'], $r), ['font' => ['bold' => $t['names_bold']], 'numberFormat' => ['formatCode' => '@']]);
         if ($c['rib']) {
             $this->style($this->cell($c['rib'], $r), ['font' => ['size' => 16], 'numberFormat' => ['formatCode' => '@']]);
         }
@@ -740,6 +759,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
                 $this->text($this->cell(2, $line), $nom);
                 $this->text($this->cell(3, $line), $prenom);
                 $this->text($this->cell(4, $line), (string) $employee->cin);
+                $this->text($this->cell($c['cnss'], $line), (string) $employee->cnss_number);
                 $this->text($this->cell($c['rib'], $line), (string) $employee->rib);
                 $this->ws->setCellValue($this->cell($c['day'], $line), (float) $employee->salaire_mensuel);
                 $this->ws->mergeCells($this->range($c['day'], $line, $c['day'] + $n - 1, $line));
@@ -759,7 +779,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
                 $ttc[] = $L('ttc');
 
                 $this->style($this->range(1, $line, $c['print_last'], $line), $this->font($t['font'], 14), $this->center(), ['borders' => ['vertical' => ['borderStyle' => Border::BORDER_THIN], 'outline' => ['borderStyle' => Border::BORDER_THIN], 'horizontal' => ['borderStyle' => Border::BORDER_HAIR]]], ['numberFormat' => ['formatCode' => '0.00']]);
-                $this->style($this->range(1, $line, 4, $line), ['font' => ['bold' => $t['names_bold']], 'numberFormat' => ['formatCode' => '@']]);
+                $this->style($this->range(1, $line, $c['cnss'], $line), ['font' => ['bold' => $t['names_bold']], 'numberFormat' => ['formatCode' => '@']]);
                 $this->style($this->cell($c['rib'], $line), ['font' => ['size' => 16], 'numberFormat' => ['formatCode' => '@']]);
                 $this->style($this->cell($c['day'], $line), ['numberFormat' => ['formatCode' => '#,##0.00']]);
                 $this->style($this->range($c['total_net'], $line, $c['print_last'], $line), ['font' => ['size' => $t['total_size'], 'bold' => true], 'numberFormat' => ['formatCode' => '#,##0.00']]);
@@ -886,13 +906,13 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         $ws = $this->ws;
 
         $widths = match ($this->fiche) {
-            self::FICHE_FACTURE => ['A' => 6.44, 'B' => 16.78, 'C' => 16.22, 'D' => 16.33, 'day' => 11.33, 'rib' => 39.11,
+            self::FICHE_FACTURE => ['A' => 6.44, 'B' => 16.78, 'C' => 16.22, 'D' => 16.33, 'cnss' => 16.33, 'day' => 11.33, 'rib' => 39.11,
                 'net_j' => 16, 'comp' => 14, 'brut' => 16, 'marge' => 14, 'total' => 12, 'jf' => 10, 'hs' => 13.78,
                 'total_net' => 18.66, 'factur' => 16.11, 'ttc' => 21.55],
-            self::FICHE_DECLAREE => ['A' => 8, 'B' => 19.33, 'C' => 20.78, 'D' => 13.22, 'day' => 11.55, 'rib' => 39.11,
+            self::FICHE_DECLAREE => ['A' => 8, 'B' => 19.33, 'C' => 20.78, 'D' => 13.22, 'cnss' => 14, 'day' => 11.55, 'rib' => 39.11,
                 'net_j' => 11.55, 'comp' => 11.55, 'brut' => 11.55, 'total' => 11.55, 'jf' => 11.55, 'jf_dh' => 11.55,
                 'hs' => 13.44, 'total_net' => 16.11],
-            default => ['A' => 6.89, 'B' => 20.33, 'C' => 25.11, 'D' => 15.44, 'day' => 8.33,
+            default => ['A' => 6.89, 'B' => 20.33, 'C' => 25.11, 'D' => 15.44, 'cnss' => 14, 'day' => 8.33,
                 'net_j' => 10.33, 'total' => 8.55, 'hs' => 11.11, 'jf' => 8.11, 'jf_dh' => 12, 'total_net' => 15.89],
         };
         foreach (['A', 'B', 'C', 'D'] as $letter) {

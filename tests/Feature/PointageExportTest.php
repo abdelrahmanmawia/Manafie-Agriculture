@@ -71,7 +71,7 @@ class PointageExportTest extends TestCase
         return Employee::create([
             'farm_id' => $this->farm->id, 'enterprise_id' => $division->id, 'matricule' => $matricule,
             'full_name' => "NOM{$matricule} PRENOM", 'last_name' => "NOM{$matricule}", 'first_name' => 'PRENOM',
-            'cin' => "CIN{$matricule}", 'rib' => '225330061806507661010229', 'complement' => $complement,
+            'cin' => "CIN{$matricule}", 'cnss_number' => "1{$matricule}00000", 'rib' => '225330061806507661010229', 'complement' => $complement,
             'base_rate' => 97.44, 'is_active' => true,
         ]);
     }
@@ -161,12 +161,13 @@ class PointageExportTest extends TestCase
 
         $this->assertSame('PERSEALAND', $ws->getCell('A1')->getValue());
         $this->assertSame('1re Quinzaine octobre 2026', $ws->getCell('D2')->getValue());
-        $this->assertSame(['N°', 'NOM', 'PRENOM', 'CIN', 'RIB'], array_slice(array_keys($col), 0, 5));
+        $this->assertSame(['N°', 'NOM', 'PRENOM', 'CIN', 'CNSS', 'RIB'], array_slice(array_keys($col), 0, 6));
         $this->assertSame('001', $ws->getCell('A6')->getValue());
+        $this->assertSame('100100000', $ws->getCell('E6')->getValue());
         $this->assertSame('225330061806507661010229', $ws->getCell($col['RIB'].'6')->getValue());
-        $this->assertSame('B1|D.M', $ws->getCell('F6')->getValue());
-        $this->assertSame('B1|D.M|+2', $ws->getCell('G6')->getValue());
-        $this->assertSame('B2|Irr', $ws->getCell('H6')->getValue());
+        $this->assertSame('B1|D.M', $ws->getCell('G6')->getValue());
+        $this->assertSame('B1|D.M|+2', $ws->getCell('H6')->getValue());
+        $this->assertSame('B2|Irr', $ws->getCell('I6')->getValue());
         $this->assertEquals(109.0, $ws->getCell($col['SAL  NET / J'].'6')->getValue());
         $this->assertEqualsWithDelta(18.13, $this->value($ws, $col['COMP'].'6'), 0.001);
         $this->assertEquals(3, $this->value($ws, $col['TOTAL'].'6'));
@@ -201,7 +202,7 @@ class PointageExportTest extends TestCase
         $line = function (string $abbr) use ($ws) {
             foreach ($ws->getRowIterator() as $row) {
                 $r = $row->getRowIndex();
-                if ($ws->getCell('F'.$r)->getValue() === $abbr && $ws->getCell('E'.$r)->getValue() !== 'OPERATIONS') {
+                if ($ws->getCell('G'.$r)->getValue() === $abbr && $ws->getCell('F'.$r)->getValue() !== 'OPERATIONS') {
                     $header = $this->columns($ws, $r - 1);
 
                     return ['jf' => $this->value($ws, $header['J.F'].$r), 'hs' => $this->value($ws, $header['H.SUP'].$r)];
@@ -267,7 +268,7 @@ class PointageExportTest extends TestCase
         $ws = $this->sheet($q);
         $col = $this->columns($ws, 5);
 
-        $this->assertSame('P', $ws->getCell('G6')->getValue());
+        $this->assertSame('P', $ws->getCell('H6')->getValue());
         $this->assertEquals(2, $this->value($ws, $col['TOTAL'].'6'));
         $this->assertEqualsWithDelta((float) PointageRecord::sum('net'), $this->value($ws, $col['TOTAL NET'].'6'), 0.05);
     }
@@ -319,7 +320,7 @@ class PointageExportTest extends TestCase
         // The D.M line of the first day: one day of each worker, at their own NET FACTUR J.
         foreach ($ws->getRowIterator() as $row) {
             $r = $row->getRowIndex();
-            if ($ws->getCell('F'.$r)->getValue() === 'D.M' && $ws->getCell('E'.$r)->getValue() !== 'OPERATIONS') {
+            if ($ws->getCell('G'.$r)->getValue() === 'D.M' && $ws->getCell('F'.$r)->getValue() !== 'OPERATIONS') {
                 $header = $this->columns($ws, $r - 1);
                 $this->assertArrayHasKey('TOT FACTURE', $header);
                 $this->assertEqualsWithDelta($this->value($ws, $col['NET FACTUR J'].'5') + $this->value($ws, $col['NET FACTUR J'].'6'), $this->value($ws, $header['TOT FACTURE'].$r), 0.01);
@@ -363,8 +364,8 @@ class PointageExportTest extends TestCase
         $this->assertNotNull($titre);
         $ligne = $titre + 2;
         $this->assertSame('AUTRE', $ws->getCell('B'.$ligne)->getValue());
-        $this->assertSame('000000000000000000000097', $ws->getCell('E'.$ligne)->getValue());
-        $this->assertEquals(3500, $ws->getCell('F'.$ligne)->getValue());
+        $this->assertSame('000000000000000000000097', $ws->getCell('F'.$ligne)->getValue());
+        $this->assertEquals(3500, $ws->getCell('G'.$ligne)->getValue());
         $this->assertEqualsWithDelta(122.77, $this->value($ws, $col['SAL  NET / J'].$ligne), 0.01);
         $this->assertEquals(26, $this->value($ws, $col['TOTAL'].$ligne));
         $this->assertEqualsWithDelta(3500, $this->value($ws, $col['TOTAL NET'].$ligne), 0.01);
@@ -424,7 +425,8 @@ class PointageExportTest extends TestCase
         $col = $this->columns($ws, 5);
 
         $this->assertArrayNotHasKey('RIB', $col);
-        $this->assertSame('B1|D.M', $ws->getCell('E6')->getValue());
+        $this->assertSame('CNSS', $ws->getCell('E5')->getValue());
+        $this->assertSame('B1|D.M', $ws->getCell('F6')->getValue());
         $paid = (float) PointageRecord::sum('net');
         $this->assertEqualsWithDelta($paid, $this->value($ws, $col['TOTALNET'].'6'), 0.05);
         $this->assertEqualsWithDelta($this->footer($ws, 'A LA TACHE') * 1.04, $this->footer($ws, 'TOTAL  AVEC MARGE DE 4%'), 0.01);
@@ -529,7 +531,7 @@ class PointageExportTest extends TestCase
         $book = $this->load(new DivisionsPointageExport($q->fresh('enterprise')));
 
         $this->assertSame(['PERSEALAND', 'P-AGRI INTERIM'], array_slice($book->getSheetNames(), 0, 2));
-        $this->assertSame('B1|D.M', $book->getSheet(0)->getCell('F6')->getValue());
+        $this->assertSame('B1|D.M', $book->getSheet(0)->getCell('G6')->getValue());
         $this->assertSame('Aucun pointage pour cette période', $book->getSheet(1)->getCell('B5')->getValue());
     }
 
