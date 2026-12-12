@@ -449,6 +449,15 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
             $this->text($this->cell($col, $row), $label);
         }
 
+        // NET FACTUR J's formula with the columns' names, readable over its header.
+        if ($c['factur'] && ! $site) {
+            $note = $this->ws->getComment($this->cell($c['factur'], $row));
+            $note->setAuthor('Pointage');
+            $note->getText()->createTextRun($this->invoicingNote());
+            $note->setWidth('420pt');
+            $note->setHeight('110pt');
+        }
+
         $range = $this->range(1, $row, $c['print_last'], $row);
         $this->style($range, $this->font($t['font'], 10, true), $this->fill($t['header_fill']), $this->center(), $this->borders(Border::BORDER_THIN), $this->outline(Border::BORDER_MEDIUM));
         if ($t['money_header'] !== 10) {
@@ -525,6 +534,23 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
             'numberFormat' => ['formatCode' => '#,##0.00'],
         ]);
         $this->ws->getRowDimension($r)->setRowHeight($t['data_height']);
+    }
+
+    /** invoicingFormulas()' NET FACTUR J in words, for the note on its header. */
+    private function invoicingNote(): string
+    {
+        $formule = match (true) {
+            $this->payroll->usesDecember2026Invoicing($this->start) => "((SAL BRUT / J × 1,2109 + 5,62 + 3,22 + COMP × 1,0674) × 1,04\n"
+                .'  + ((J.F CH × SAL NET / J + H.S × 11,36 × 1,0674) / TOTAL) × 1,04) × 1,2',
+            $this->payroll->usesOctober2026Invoicing($this->start) => "((SAL BRUT / J × 1,2109 + 5,62 + 3,22 + COMP × 1,0674) × 1,04\n"
+                .'  + ((J.F CH + H.S) × SAL BRUT / J / 8 / TOTAL) × 1,04) × 1,2',
+            default => "((SAL BRUT / J × 1,2109 + 5,62 + 3,22 + COMP) × 1,04\n"
+                .'  + ((J.F CH × SAL BRUT / J + H.S × SAL BRUT / J / 8) / TOTAL) × 1,04) × 1,2',
+        };
+
+        return "NET FACTUR J =\n{$formule}\n\n"
+            ."1,2109 : charges patronales (CNSS, AMO, TFP)   1,04 : marge 4 %   1,2 : TVA 20 %\n"
+            .'TOTAL TTC = NET FACTUR J × TOTAL'.($this->payroll->invoicesJfBonus($this->start) ? ' + J.F CH × SAL NET / J × 1,24' : '');
     }
 
     /**

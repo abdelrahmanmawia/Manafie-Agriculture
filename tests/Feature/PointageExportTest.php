@@ -294,6 +294,14 @@ class PointageExportTest extends TestCase
             $this->assertEqualsWithDelta($expected['total_ttc'], $this->value($ws, 'C3'), 0.05, $start);
             // The operation tables bill too: the blocs add up to the workers' TTC.
             $this->assertEqualsWithDelta($expected['total_ttc'], $this->footer($ws, 'TOTAL FACTURE AVEC MARGE 4% ET 20% DE TVA'), 0.05, $start);
+            // The formula in words, as a note over the NET FACTUR J header.
+            $note = $ws->getComment($col['NET FACTUR J'].'4')->getText()->getPlainText();
+            $this->assertStringContainsString('NET FACTUR J =', $note, $start);
+            $this->assertStringContainsString(match ($start) {
+                '2026-12-01' => 'J.F CH × SAL NET / J + H.S × 11,36 × 1,0674',
+                '2026-10-01' => '(J.F CH + H.S) × SAL BRUT / J / 8',
+                default => 'J.F CH × SAL BRUT / J + H.S',
+            }, $note, $start);
         }
     }
 
