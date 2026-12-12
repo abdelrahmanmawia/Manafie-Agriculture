@@ -278,7 +278,7 @@ class PointageExportTest extends TestCase
         $division = $this->division(['name' => 'P-AGRI INTERIM', 'invoiced_to_client' => true]);
         $payroll = app(PayrollService::class);
 
-        foreach ([['2026-10-01', '2026-10-15'], ['2026-09-16', '2026-09-30']] as $i => [$start, $end]) {
+        foreach ([['2026-12-01', '2026-12-15'], ['2026-10-01', '2026-10-15'], ['2026-09-16', '2026-09-30']] as $i => [$start, $end]) {
             $q = $this->quinzaine($division, $start, $end);
             $worker = $this->worker($division, "00{$i}", 19.13);
             $this->work($worker, $q, $start, ['hours' => 3]);

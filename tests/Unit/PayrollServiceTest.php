@@ -276,6 +276,24 @@ class PayrollServiceTest extends TestCase
         $this->assertEqualsWithDelta($withJf['net_factur_j'] * 10, $withJf['total_ttc'], 1e-9);
     }
 
+    public function test_december_2026_formula_matches_the_30_november_workbook_with_its_margin_once(): void
+    {
+        // ABBA JAMILA in "P-30112026 PERSEALAND AGRI INTERIM comp.xlsx": 10 days, 1 J.F, 1 H.S, comp 9.13.
+        // The workbook's own AC (191.2573) took the base bracket's 1.04 twice; taken once:
+        // (97.44*1.2109 + 5.62 + 3.22 + 9.13*1.0674 + (1*100 + 1*11.36*1.0674)/10) * 1.04 * 1.2
+        $base = 97.44 * 1.2109 + 5.62 + 3.22 + 9.13 * 1.0674;
+        $expected = ($base + (100 + 11.36 * 1.0674) / 10) * 1.04 * 1.2;
+        $calc = $this->svc->calculateInvoicing('avec_contrat', 97.44, 9.13, 10, 1, 1, true, '2026-12-01');
+
+        $this->assertEqualsWithDelta($expected, $calc['net_factur_j'], 1e-9);
+        $this->assertEqualsWithDelta($expected * 10, $calc['total_ttc'], 1e-9);
+        // The workbook's figure is its double margin on the base bracket, nothing else.
+        $this->assertEqualsWithDelta(191.2573013146, $calc['net_factur_j'] + $base * 0.04 * 1.04 * 1.2, 1e-6);
+        // Periods started before December keep the October formula.
+        $october = $this->svc->calculateInvoicing('avec_contrat', 97.44, 9.13, 10, 1, 1, true, '2026-11-16');
+        $this->assertEqualsWithDelta(($base + 2 * 97.44 / 8 / 10) * 1.04 * 1.2, $october['net_factur_j'], 1e-9);
+    }
+
     public function test_periods_before_october_2026_keep_the_previous_formula(): void
     {
         // Same inputs as the 2eme Qz Août spreadsheet test above, dated in late September.

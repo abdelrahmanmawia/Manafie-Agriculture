@@ -40,6 +40,11 @@ class PayrollService
 
     const COMP_INVOICE_RATE = 1.0674; // October 2026 formula: comp * 1.0674 inside NET FACTUR J
 
+    // Quinzaines starting on/after this date bill a J.F. day at the worker's SAL NET/J and an H.S.
+    // hour at its net rate * 1.0674 ("P-30112026 PERSEALAND AGRI INTERIM comp.xlsx"), see
+    // calculateInvoicing().
+    const DECEMBER_2026_INVOICING_FROM = '2026-12-01';
+
     const SITE_JOURS = 26; // A worker of another site: the month's salary over 26 days, see invoicingSiteSepare()
 
     const SITE_CHARGE_1 = 7.59;
@@ -126,6 +131,18 @@ class PayrollService
      * i.e. comp is multiplied by 1.0674, a JF day is invoiced like one H.S. hour (brut/8, not a
      * full brut day), and there is no separate JF bonus in TOTAL TTC. Worker pay (calculate())
      * is unchanged — still NET/J per JF day.
+     *
+     * From DECEMBER_2026_INVOICING_FROM on, the formula of "P-30112026 PERSEALAND AGRI INTERIM
+     * comp.xlsx" (col AC) with its 4 % margin taken once — the workbook multiplied the base
+     * bracket by 1.04 twice, which no charge accounts for (1.2109 is the employer's CNSS/AMO/TFP,
+     * 1.04 the margin, 1.2 the VAT; checked with the business in December 2026):
+     *
+     *   net_factur_j = ((brut*1.2109 + 5.62 + 3.22 + comp*1.0674)
+     *                   + (jfDays * salNetJ + hsHours * hsNet * 1.0674) / totalDays) * 1.04 * 1.2
+     *   total_ttc    = net_factur_j * totalDays
+     *
+     * salNetJ = round(brut*(1-0.0674), 2) + comp (the fiche's SAL NET/J: what the worker is paid
+     * for the holiday), hsNet = round(brut*(1-0.0674)/8, 2) (the fiche's 11.36).
      */
     public function calculateInvoicing($contractType, $brutRate, $complement, $totalDays, $jfDaysCount, $hsHoursTotal, $invoicedToClient = null, $periodStart = null)
     {
@@ -138,15 +155,19 @@ class PayrollService
         }
 
         $october2026 = $this->usesOctober2026Invoicing($periodStart);
+        $december2026 = $this->usesDecember2026Invoicing($periodStart);
 
         $standardNetJ = $brutRate * (1 - self::DEDUCTION_RATE);
         $salNetJ = $standardNetJ + $complement;
 
         $baseBracket = $brutRate * self::CHARGE_RATE + self::FIXED_CHARGE_1 + self::FIXED_CHARGE_2
             + $complement * ($october2026 ? self::COMP_INVOICE_RATE : 1);
-        $jfHsBracket = $october2026
-            ? ($jfDaysCount + $hsHoursTotal) * $brutRate / self::STANDARD_WORKDAY_HOURS / $totalDays
-            : ($jfDaysCount * $brutRate + $hsHoursTotal * $brutRate / self::STANDARD_WORKDAY_HOURS) / $totalDays;
+        $jfHsBracket = match (true) {
+            $december2026 => ($jfDaysCount * (round($standardNetJ, 2) + $complement)
+                + $hsHoursTotal * round($standardNetJ / self::STANDARD_WORKDAY_HOURS, 2) * self::COMP_INVOICE_RATE) / $totalDays,
+            $october2026 => ($jfDaysCount + $hsHoursTotal) * $brutRate / self::STANDARD_WORKDAY_HOURS / $totalDays,
+            default => ($jfDaysCount * $brutRate + $hsHoursTotal * $brutRate / self::STANDARD_WORKDAY_HOURS) / $totalDays,
+        };
 
         $netFacturJ = ($baseBracket + $jfHsBracket) * self::TAX_ADJUSTMENT * self::SERVICE_TAX;
         $totalTtc = $netFacturJ * $totalDays
@@ -231,6 +252,13 @@ class PayrollService
     {
         return $periodStart !== null
             && \Carbon\Carbon::parse($periodStart)->toDateString() >= self::OCTOBER_2026_INVOICING_FROM;
+    }
+
+    /** Whether a quinzaine starting on $periodStart is invoiced with the December 2026 formula. */
+    public function usesDecember2026Invoicing($periodStart): bool
+    {
+        return $periodStart !== null
+            && \Carbon\Carbon::parse($periodStart)->toDateString() >= self::DECEMBER_2026_INVOICING_FROM;
     }
 
     /**

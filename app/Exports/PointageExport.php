@@ -32,7 +32,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * (NET FACTUR J / TOTAL TTC, MARGE); the others get the declared-workforce one (RIB, COMP,
  * SAL BRUT) or, when Enterprise::mo_declaree is false, the "A LA TACHE" one (the farm's former "MO NON DECLARE") (no RIB, footer
  * with a 4% margin). The fiche formulas mirror PayrollService (net per day, H.S. at net/8, a JF
- * day paid NET/J on top, NET FACTUR J dated by OCTOBER_2026_INVOICING_FROM) with the fiches' own
+ * day paid NET/J on top, NET FACTUR J dated by OCTOBER_2026_INVOICING_FROM and DECEMBER_2026_INVOICING_FROM) with the fiches' own
  * rounding (90.87 and 11.36 per hour for a 97.44 brut), so a total can differ from the payslip
  * by a few centimes on H.S. What the formula can't express (piece-rate days, a NET/J that changed
  * during the period) is added to TOTAL NET as a constant, so TOTAL NET is what the worker is paid.
@@ -529,7 +529,7 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
 
     /**
      * NET FACTUR J / TOTAL TTC as the fiche writes them — the same formula PayrollService::
-     * calculateInvoicing() uses for this quinzaine (October 2026 or the earlier one).
+     * calculateInvoicing() uses for this quinzaine (December 2026, October 2026 or the earlier one).
      */
     private function invoicingFormulas(\Closure $L): array
     {
@@ -541,6 +541,16 @@ class PointageExport implements WithEvents, WithPreCalculateFormulas, WithTitle
         // No day worked bills nothing, as in calculateInvoicing() — a worker on a fixed salary
         // with no day pointed is on the fiche for the salary, and the formula divides by TOTAL.
         $none = "{$L('total')}<=0";
+
+        if ($this->payroll->usesDecember2026Invoicing($this->start)) {
+            // A J.F. day billed at the worker's SAL NET/J, an H.S. hour at the fiche's 11.36 * 1.0674.
+            $comp = $this->num($p::COMP_INVOICE_RATE);
+
+            return [
+                "=IF({$none},0,({$base}+{$L('comp')}*{$comp}+({$L('jf')}*{$L('net_j')}+{$L('hs')}*{$this->num($this->hsRate)}*{$comp})/{$L('total')})*{$tax}*{$service})",
+                "=+{$L('factur')}*{$L('total')}",
+            ];
+        }
 
         if ($this->payroll->usesOctober2026Invoicing($this->start)) {
             return [
