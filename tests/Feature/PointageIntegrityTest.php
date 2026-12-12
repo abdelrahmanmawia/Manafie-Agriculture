@@ -305,7 +305,10 @@ class PointageIntegrityTest extends TestCase
         $service->generateSnapshot($october->fresh());
 
         // TOTAL J = 2, JF = 2, comp 10 (*1.0674), no separate JF bonus in TTC.
-        $nf = ((100 * 1.2109 + 5.62 + 3.22 + 10 * 1.0674) * 1.04 + ((2 + 0) * 100 / 8 / 2) * 1.04) * 1.2;
+        // From October 2026 a JF day bills the day's net salary without the complement
+        // (round(brut * (1 - 0.0674), 2) = 93.26), H.S (none here) still at brut / 8.
+        $netJ = round(100 * (1 - 0.0674), 2);
+        $nf = ((100 * 1.2109 + 5.62 + 3.22 + 10 * 1.0674) + (2 * $netJ + 0 * 100 / 8) / 2) * 1.04 * 1.2;
         $this->assertEqualsWithDelta($nf * 2, QuinzaineSummary::where('quinzaine_id', $october->id)->sole()->total_ttc, 0.01);
     }
 
