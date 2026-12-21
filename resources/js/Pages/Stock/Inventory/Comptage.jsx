@@ -97,7 +97,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Comptage d'inventaire</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Comptage d'inventaire</h2>
                             <p className="text-sm text-gray-500 mt-1">Saisissez les quantités comptées : les écarts deviennent des ajustements datés du jour du comptage.</p>
                         </div>
                     </div>

@@ -21,6 +21,7 @@ import {
 } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
 
+import { dateCourte as formatDate } from '@/utils/date';
 export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuelTypes, employees }) {
     const types = vehicleTypes.map((t) => t.key);
     const vehicleTypeLabelMap = Object.fromEntries(vehicleTypes.map((t) => [t.key, t.label]));
@@ -168,11 +169,6 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
         router.post(route('stock.vehicles.toggle-active', vehicle.id), {}, { preserveScroll: true });
     };
 
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        return new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-
     const fuelTransactions = vehicle.fuel_transactions ?? [];
     const manualStockEntries = vehicle.manual_stock_entries ?? [];
     const locationUsages = vehicle.usages ?? [];
@@ -227,7 +223,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">
                                 {vehicle.asset_type === 'equipment' ? "Détails de l'Équipement" : 'Détails du Véhicule'}
                             </h2>
                             <p className="text-sm text-gray-500 mt-1">Informations et historique d'utilisation</p>

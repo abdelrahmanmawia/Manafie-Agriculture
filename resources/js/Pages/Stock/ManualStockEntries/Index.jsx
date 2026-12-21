@@ -15,6 +15,7 @@ import useListFilters from '@/utils/useListFilters';
 import { peutSaisir } from '@/utils/acces';
 import { ENTRY_TYPE_LABELS, UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
 
+import { dateCourte as formatDate } from '@/utils/date';
 export default function Index({ auth, manualStockEntries, filters = {}, products, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
     const [isCreating, setIsCreating] = useState(false);
     const { values, set, reset: resetFilters, active } = useListFilters('stock.manual-entries.index', filters);
@@ -94,12 +95,6 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
     const removeLine = (index) => setData((prev) => ({ ...prev, lignes: prev.lignes.filter((_, i) => i !== index) }));
     const chosenIds = data.lignes.map((l) => String(l.product_id)).filter(Boolean);
 
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-
     const getEntryTypeColor = (type) => {
         const colors = {
             'consumption': 'bg-red-100 text-red-800',
@@ -143,7 +138,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Sorties de Stock</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Sorties de stock</h2>
                         <p className="text-sm text-gray-500 mt-1">Enregistrez les consommations, transferts et ajustements de stock</p>
                     </div>
                     {canWrite && (

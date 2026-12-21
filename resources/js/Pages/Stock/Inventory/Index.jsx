@@ -11,6 +11,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import { peutSaisir } from '@/utils/acces';
 
+import { dateCourte as formatDate } from '@/utils/date';
 function getStockStatus(currentStock, minStock) {
     if (currentStock <= 0) return { status: 'Épuisé', color: 'bg-red-500', textColor: 'text-red-600' };
     // Without a configured threshold there's no basis to call this stock "Bon" — a product
@@ -26,11 +27,6 @@ export default function Index({ auth, stockInventory, categories }) {
     const [selectedCategory, setSelectedCategory] = useState('');
     const [countingItem, setCountingItem] = useState(null);
     const countForm = useForm({ product_id: '', counted_quantity: '' });
-
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        return new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
 
     const openCount = (item) => {
         countForm.setData({ product_id: item.product.id, counted_quantity: item.quantity_on_hand });
@@ -77,7 +73,7 @@ export default function Index({ auth, stockInventory, categories }) {
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Gestion des Stocks</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Inventaire</h2>
                         <p className="text-sm text-gray-500 mt-1">Niveaux d'inventaire actuels par produit</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">

@@ -71,7 +71,7 @@ export default function Index({ auth }) {
                         </svg>
                     </Link>
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Rapports et Analyses de Stock</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Rapports de stock</h2>
                         <p className="text-sm text-gray-500 mt-1">Visualisez et analysez vos données de stock</p>
                     </div>
                 </div>

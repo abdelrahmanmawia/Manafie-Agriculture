@@ -2,7 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { formatNumber } from '@/Helpers/formatNumber';
 
-const dateFr = (d) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '');
+import { dateFr } from '@/utils/date';
 const n = (v, dec = 2) => (v === null || v === undefined ? '—' : formatNumber(v, dec));
 
 function Tuile({ label, value, hint }) {
@@ -36,7 +36,7 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-3">
-                    <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">Rapport irrigation</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Rapport irrigation</h2>
                     <div className="flex flex-wrap gap-2">
                         <Link href={route('technique.irrigation.index')} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Feuilles du jour</Link>
                         <a href={route('technique.irrigation.export', Object.fromEntries(Object.entries(filters).filter(([, v]) => v)))} className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md">Exporter en Excel</a>

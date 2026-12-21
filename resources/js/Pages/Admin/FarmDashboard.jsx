@@ -43,7 +43,7 @@ export default function FarmDashboard({
         return (
             <AuthenticatedLayout
                 user={auth.user}
-                header={<DashboardHeader title="Dashboard" />}
+                header={<DashboardHeader title="Tableau de bord" />}
             >
                 <Head title="Tableau de Bord Ferme" />
                 <div className="py-12">
@@ -66,7 +66,7 @@ export default function FarmDashboard({
             user={auth.user}
             header={
                 <DashboardHeader
-                    title={`${farm.name} - Dashboard`}
+                    title={`Tableau de bord — ${farm.name}`}
                     actions={
                         <>
                             {isSuperAdmin && (

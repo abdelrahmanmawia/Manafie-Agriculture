@@ -47,7 +47,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
             header={
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Grille Transport</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Grille transport</h2>
                         <p className="text-sm text-gray-500 mt-1">{quinzaine.label} — {quinzaine.enterprise?.name}</p>
                     </div>
                     {quinzaine.is_closed ? (

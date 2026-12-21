@@ -60,7 +60,7 @@ export default function CostPerVehicle({ auth, costPerVehicleData, period }) {
                         </svg>
                     </Link>
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Coût par Véhicule</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Coût par véhicule</h2>
                         <p className="text-sm text-gray-500 mt-1">Carburant, pièces sorties du stock et maintenance cumulés par véhicule et matériel</p>
                     </div>
                 </div>

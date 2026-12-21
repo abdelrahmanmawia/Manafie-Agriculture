@@ -166,7 +166,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Véhicules & Matériel</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Véhicules & Matériel</h2>
                         <p className="text-sm text-gray-500 mt-1">Parc de véhicules et équipement agricole de la ferme</p>
                     </div>
                     {canManageTypes && (

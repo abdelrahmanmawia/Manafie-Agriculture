@@ -233,7 +233,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Gestion des Produits</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Produits</h2>
                         <p className="text-sm text-gray-500 mt-1">Gérez votre catalogue de produits et niveaux de stock</p>
                     </div>
                     {peutSaisir(auth.user, 'stock') && (

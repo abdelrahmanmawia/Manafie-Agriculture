@@ -5,7 +5,7 @@ import ReportPeriodPicker from '@/Components/ReportPeriodPicker';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutConsulter } from '@/utils/acces';
 
-const dh = (v) => `${formatNumber(v)} DH`;
+import { formatMAD as dh } from '@/utils/number';
 const COULEURS = { main_oeuvre: 'bg-blue-500', intrants: 'bg-emerald-500', factures: 'bg-amber-500', investissements: 'bg-violet-500' };
 const TEINTES = { main_oeuvre: 'border-blue-200 bg-blue-50 text-blue-900', intrants: 'border-emerald-200 bg-emerald-50 text-emerald-900', factures: 'border-amber-200 bg-amber-50 text-amber-900', investissements: 'border-violet-200 bg-violet-50 text-violet-900' };
 const MAIN_OEUVRE = ['mo_directe', 'interim', 'salaires_fixes', 'transport'];
@@ -64,7 +64,7 @@ export default function ChargesFerme({ auth, donnees, period, blocs, groupes, cl
         <AuthenticatedLayout user={auth.user} header={
             <div className="flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Charges de la ferme</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Charges de la ferme</h2>
                     <p className="text-sm text-gray-500 mt-1">Tout ce que la ferme a dépensé, et ce que chaque Bloc a coûté</p>
                 </div>
                 <a href={exportHref} className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Exporter en Excel</a>

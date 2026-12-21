@@ -8,6 +8,7 @@ import { formatNumber } from '@/utils/number';
 import { ENTRY_TYPE_LABELS as ENTRY_TYPE_TEXT, UNIT_TYPE_LABELS, meterUnit } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
 
+import { dateCourte as formatDate } from '@/utils/date';
 const ENTRY_TYPE_CLASSNAMES = {
     consumption: 'bg-red-100 text-red-800',
     transfer: 'bg-primary-100 text-primary-800',
@@ -41,11 +42,6 @@ export default function Show({ auth, manualStockEntry }) {
         setConfirmingEntryDeletion(false);
     };
 
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        return new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-
     const entryType = ENTRY_TYPE_LABELS[manualStockEntry.entry_type] ?? { label: manualStockEntry.entry_type, className: 'bg-gray-100 text-gray-800' };
     const hasVehicleContext = !!manualStockEntry.vehicle;
 
@@ -61,7 +57,7 @@ export default function Show({ auth, manualStockEntry }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails de la Sortie de Stock</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Détails de la sortie de stock</h2>
                             <p className="text-sm text-gray-500 mt-1">Sortie #{manualStockEntry.id}</p>
                         </div>
                     </div>

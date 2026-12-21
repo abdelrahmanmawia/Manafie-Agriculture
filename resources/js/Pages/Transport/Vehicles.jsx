@@ -110,7 +110,7 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Véhicules de Transport</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Véhicules de transport</h2>
                     <p className="text-sm text-gray-500 mt-1">Véhicules (matricule), chauffeur et société associée</p>
                 </div>
             }

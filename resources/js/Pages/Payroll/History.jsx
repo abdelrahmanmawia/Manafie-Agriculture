@@ -58,7 +58,7 @@ export default function History({ auth, employees, periods, history, selectedEnt
             header={
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="flex flex-col">
-                        <h2 className="font-black text-2xl text-gray-800 leading-tight tracking-tight">Historique de Paie</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Historique de paie</h2>
                         <p className="text-sm text-gray-500 font-medium mt-1">Le net de chaque salarié, période par période</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">

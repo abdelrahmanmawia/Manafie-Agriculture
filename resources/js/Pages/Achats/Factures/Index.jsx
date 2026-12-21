@@ -10,8 +10,8 @@ import FactureFichier from '@/Components/Achats/FactureFichier';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutSaisir } from '@/utils/acces';
 
-const dh = (v) => `${formatNumber(v)} DH`;
-const dateFr = (d) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '');
+import { dateFr } from '@/utils/date';
+import { formatMAD as dh } from '@/utils/number';
 const STATUT_CLASSES = { non_recue: 'bg-gray-200 text-gray-700', a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
 // What a bill tied to the pointage does there.
 const POINTAGE = { ajoutee: ['→ coût pointage', 'bg-blue-50 text-blue-700'], controlee: ['contrôlée', 'bg-violet-50 text-violet-700'] };
@@ -110,7 +110,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
         <AuthenticatedLayout user={auth.user} header={
             <div className="flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Factures</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Factures</h2>
                     <p className="text-sm text-gray-500 mt-1">Électricité, eau, téléphone, entretien… : chaque facture et son montant</p>
                 </div>
                 <div className="flex flex-wrap gap-2">

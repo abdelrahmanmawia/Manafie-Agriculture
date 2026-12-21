@@ -5,7 +5,7 @@
 export default function DashboardHeader({ title, actions }) {
     return (
         <div className="flex justify-between items-center w-full">
-            <h2 className="font-semibold text-xl text-gray-800 leading-tight uppercase tracking-widest">{title}</h2>
+            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{title}</h2>
             {actions && <div className="flex gap-2">{actions}</div>}
         </div>
     );

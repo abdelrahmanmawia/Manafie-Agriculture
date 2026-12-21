@@ -52,7 +52,7 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Alertes de Stock</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Alertes de stock</h2>
                     <p className="text-sm text-gray-500 mt-1">Suivi des seuils de stock, expirations et anomalies</p>
                 </div>
             }

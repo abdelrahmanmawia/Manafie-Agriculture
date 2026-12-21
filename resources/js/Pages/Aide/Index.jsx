@@ -33,7 +33,7 @@ export default function Aide({ auth, role, niveaux, sections, division, applicat
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-xl text-gray-800 uppercase tracking-tighter">Guide d'utilisation</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Guide d'utilisation</h2>
                     <p className="text-sm font-bold text-gray-500">Ce que votre compte permet de faire, et comment.</p>
                 </div>
             }

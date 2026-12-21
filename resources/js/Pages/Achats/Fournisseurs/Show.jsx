@@ -69,7 +69,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails du Fournisseur</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Détails du fournisseur</h2>
                             <p className="text-sm text-gray-500 mt-1">{factures ? 'Factures et réceptions' : 'Historique des réceptions'}</p>
                         </div>
                     </div>

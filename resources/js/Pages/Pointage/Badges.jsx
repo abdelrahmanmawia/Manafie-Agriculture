@@ -30,8 +30,8 @@ export default function Badges({ auth, employees, enterprises }) {
             user={auth.user}
             header={
                 <div className="flex flex-col gap-1">
-                    <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">
-                        Badges de Pointage
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">
+                        Badges de pointage
                     </h2>
                     <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest">
                         {employees.length} employés actifs

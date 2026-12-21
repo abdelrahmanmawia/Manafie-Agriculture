@@ -58,7 +58,7 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
-                    <h2 className="font-black text-xl text-gray-800 uppercase tracking-tighter leading-tight">Modifier la Sortie de Stock</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Modifier la sortie de stock</h2>
                     <Link
                         href={route('stock.manual-entries.index')}
                         className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"

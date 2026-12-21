@@ -42,7 +42,7 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [] }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<DashboardHeader title="Tableau de Bord - Fermes" />}
+            header={<DashboardHeader title="Fermes" />}
         >
             <Head title="Fermes" />
 

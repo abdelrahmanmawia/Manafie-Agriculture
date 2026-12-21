@@ -121,7 +121,7 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Équipes</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Équipes</h2>
                     <p className="text-sm text-gray-500 mt-1">
                         Une équipe = un chef d'équipe et ses ouvriers (toutes divisions). Le pointage « Par équipe » se fait depuis la grille de pointage.
                     </p>

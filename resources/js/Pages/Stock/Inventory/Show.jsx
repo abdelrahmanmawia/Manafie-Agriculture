@@ -11,6 +11,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import { peutSaisir } from '@/utils/acces';
 
+import { dateCourte as formatDate } from '@/utils/date';
 function destinationOf(movement) {
     const ref = movement.reference;
     if (!ref) return 'N/A';
@@ -27,11 +28,6 @@ function observationsOf(movement, exitTypes) {
 }
 
 export default function Show({ auth, stockInventory, exitTypes = [] }) {
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        return new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-
     const [isCounting, setIsCounting] = useState(false);
     const countForm = useForm({
         product_id: stockInventory.product.id,
@@ -83,7 +79,7 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails de l'Inventaire</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Détails de l'inventaire</h2>
                             <p className="text-sm text-gray-500 mt-1">{stockInventory.product.name}</p>
                         </div>
                     </div>

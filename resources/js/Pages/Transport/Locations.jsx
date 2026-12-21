@@ -68,7 +68,7 @@ export default function Locations({ auth, locations }) {
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Emplacements Transport</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Emplacements transport</h2>
                     <p className="text-sm text-gray-500 mt-1">Prix de transport par personne selon le lieu de résidence</p>
                 </div>
             }

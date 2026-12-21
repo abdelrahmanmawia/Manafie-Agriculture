@@ -75,8 +75,8 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                 <div className="flex flex-col gap-3">
                     <div className="flex justify-between items-center">
                         <div className="flex flex-col">
-                            <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">
-                                Location / Utilisation des Véhicules
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">
+                                Location / utilisation des véhicules
                             </h2>
                             <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest">
                                 {startDate} au {endDate}

@@ -15,6 +15,7 @@ import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir } from '@/utils/acces';
 
+import { dateCourte as formatDate } from '@/utils/date';
 export default function Show({ auth, product, categories, unitTypes }) {
     const [confirmingProductDeletion, setConfirmingProductDeletion] = useState(false);
     const [showImagePreview, setShowImagePreview] = useState(false);
@@ -115,12 +116,6 @@ export default function Show({ auth, product, categories, unitTypes }) {
 
     const stockStatus = getStockStatus();
 
-
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
 
     // Compact "who took it / where it went" line for a movement, built from its manual
     // entry reference — empty for movements with no reference (e.g. a plain réception).
@@ -576,7 +571,10 @@ export default function Show({ auth, product, categories, unitTypes }) {
 
             {product.image_url && showImagePreview && (
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+                    role="dialog" aria-modal="true" aria-label="Photo du produit" tabIndex={-1}
+                    ref={el => el?.focus()}
+                    onKeyDown={e => e.key === 'Escape' && setShowImagePreview(false)}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 outline-none"
                     onClick={() => setShowImagePreview(false)}
                 >
                     <button

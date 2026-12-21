@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, LineChart, Line, LabelList } from 'recharts';
 
+import { formatMAD as dh } from '@/utils/number';
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#6366f1'];
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const AXE = { fontSize: 11, fill: '#6b7280' };
@@ -14,7 +15,6 @@ const nomPeriode = (startDate) => {
     const [annee, mois, jour] = String(startDate).slice(0, 10).split('-').map(Number);
     return `${jour <= 15 ? 1 : 2}QZ ${MOIS[mois - 1]} ${annee}`;
 };
-const dh = (value) => `${formatNumber(value)} DH`;
 const compact = (value) => (Math.abs(value) >= 1000 ? `${formatNumber(value / 1000, 0)} k` : formatNumber(value, 0));
 
 function Carte({ titre, children }) {
@@ -140,7 +140,7 @@ export default function Analytics({
             header={
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-wrap justify-between items-center gap-3">
-                        <h2 className="font-black text-2xl text-gray-800 leading-tight tracking-tight">Analyses &amp; Statistiques</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Analyses &amp; Statistiques</h2>
                         <a href={route('analytics.export', params())} target="_blank" rel="noreferrer"
                             className="inline-flex items-center px-4 py-2 rounded-lg border border-green-300 bg-green-50 text-green-800 text-sm font-bold hover:bg-green-100">
                             Exporter en Excel

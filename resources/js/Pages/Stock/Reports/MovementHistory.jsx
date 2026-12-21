@@ -5,6 +5,7 @@ import ReportPeriodPicker from '@/Components/ReportPeriodPicker';
 import { formatNumber, formatInt, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 
+import { dateCourte as formatDate } from '@/utils/date';
 const TYPES = [['', 'Tous'], ['in', 'Entrées'], ['out', 'Sorties'], ['adjustment', 'Ajustements']];
 
 export default function MovementHistory({ auth, movementHistory: paginator, stats = {}, movementType = null, period }) {
@@ -13,12 +14,6 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
     const totalCount = Object.values(stats).reduce((sum, s) => sum + s.count, 0);
     const { label, ...periodParams } = period;
     const filterType = (type) => router.get(route('stock.reports.movement-history'), { ...periodParams, ...(type ? { movement_type: type } : {}) }, { preserveState: true, preserveScroll: true, replace: true });
-
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
 
     const getMovementTypeColor = (type) => {
         switch (type) {

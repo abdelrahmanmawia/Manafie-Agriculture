@@ -269,7 +269,7 @@ export default function Irrigation({ auth, journaux, filters, blocs, secteurs, e
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-3">
-                    <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">Irrigation</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Irrigation</h2>
                     <div className="flex flex-wrap gap-2">
                         <Link href={route('technique.irrigation.rapport')} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Rapport</Link>
                         {peutEcrire && (

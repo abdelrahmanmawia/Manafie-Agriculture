@@ -12,8 +12,8 @@ import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
 import useListFilters from '@/utils/useListFilters';
 
-const dh = (v) => `${formatNumber(v)} DH`;
-const dateFr = (d) => (d ? d.slice(0, 10).split('-').reverse().join('/') : '');
+import { dateFr } from '@/utils/date';
+import { formatMAD as dh } from '@/utils/number';
 const today = () => new Date().toISOString().slice(0, 10);
 const unite = (u) => UNIT_TYPE_LABELS[u] || u || '';
 const STATUT_CLASSES = { prevu: 'bg-amber-100 text-amber-800', execute: 'bg-green-100 text-green-800', annule: 'bg-gray-200 text-gray-600' };
@@ -385,7 +385,7 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-3">
-                    <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">Ordres de traitement</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Ordres de traitement</h2>
                     <div className="flex flex-wrap gap-2">
                         <a href={registreUrl} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Registre des traitements (Excel)</a>
                         {technicien && (

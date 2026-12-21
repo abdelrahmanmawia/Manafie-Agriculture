@@ -65,7 +65,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Fournisseurs</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Fournisseurs</h2>
                         <p className="text-sm text-gray-500 mt-1">Une seule liste pour les factures et les réceptions de stock</p>
                     </div>
                     {peutSaisir(auth.user, 'achats') && (

@@ -3,12 +3,8 @@ import { Head, Link } from '@inertiajs/react';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { FUEL_TRANSACTION_TYPE_LABELS, meterUnit } from '@/utils/stockLabels';
 
+import { dateCourte as formatDate } from '@/utils/date';
 export default function Show({ auth, fuelTransaction }) {
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        return new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
-
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -21,7 +17,7 @@ export default function Show({ auth, fuelTransaction }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Transaction de Carburant</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Plein de carburant</h2>
                             <p className="text-sm text-gray-500 mt-1">Historique en lecture seule</p>
                         </div>
                     </div>

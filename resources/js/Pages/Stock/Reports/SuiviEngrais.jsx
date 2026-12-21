@@ -59,7 +59,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Suivi des Engrais</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Suivi des engrais</h2>
                             <p className="text-sm text-gray-500 mt-1">Les sorties d'engrais par jour et par bloc, la dose par hectare et le coût</p>
                         </div>
                     </div>

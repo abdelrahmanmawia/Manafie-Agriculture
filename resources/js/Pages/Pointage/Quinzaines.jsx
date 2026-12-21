@@ -234,7 +234,7 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
-                    <h2 className="font-semibold text-xl text-gray-800 leading-tight">Quinzaines</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Quinzaines</h2>
                     {canManage && (
                         <button onClick={openCreate} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow transition-all flex items-center gap-2">
                             <span>+</span> Ouvrir une Période

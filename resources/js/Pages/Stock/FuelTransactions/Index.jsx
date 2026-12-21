@@ -9,6 +9,7 @@ import { formatNumber, formatMAD } from '@/utils/number';
 import { FUEL_TRANSACTION_TYPE_LABELS } from '@/utils/stockLabels';
 import useListFilters from '@/utils/useListFilters';
 
+import { dateCourte as formatDate } from '@/utils/date';
 export default function Index({ auth, fuelTransactions, vehicles, filters = {}, totals, canDeleteAny = false, consommation = {}, anomaliesCount = 0 }) {
     const { values, set, reset, active } = useListFilters('stock.fuel-transactions.index', filters);
     const [deleting, setDeleting] = useState(null);
@@ -20,12 +21,6 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
         preserveScroll: true,
         onFinish: () => setDeleting(null),
     });
-
-    const formatDate = (dateString) => {
-        if (!dateString) return 'N/A';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-    };
 
     const getTransactionTypeColor = (type) => {
         const colors = {
@@ -43,7 +38,7 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Transactions de Carburant</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Carburant</h2>
                     <p className="text-sm text-gray-500 mt-1">
                         Les pleins des véhicules et du matériel. Pour en enregistrer un, faites une sortie de carburant (Consommation) dans{' '}
                         <Link href={route('stock.manual-entries.index')} className="text-orange-600 hover:underline font-medium">

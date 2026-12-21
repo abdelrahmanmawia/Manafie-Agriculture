@@ -12,7 +12,7 @@ export default function Index({ auth, notifications, types, push }) {
     const nonLues = notifications.data.some((n) => !n.lue);
 
     return (
-        <AuthenticatedLayout user={auth.user} header={<h2 className="font-black text-xl text-gray-800 uppercase tracking-tighter">Notifications</h2>}>
+        <AuthenticatedLayout user={auth.user} header={<h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Notifications</h2>}>
             <Head title="Notifications" />
             <div className="py-6 sm:py-8">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-6 lg:grid-cols-[1fr_22rem] items-start">

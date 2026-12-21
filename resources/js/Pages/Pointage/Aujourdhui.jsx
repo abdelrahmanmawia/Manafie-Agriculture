@@ -33,7 +33,7 @@ export default function Aujourdhui({ auth, date, today, reference, equipes, divi
             header={
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="font-black text-xl text-gray-800 uppercase tracking-tighter">{date === today ? "Aujourd'hui" : 'Pointage du jour'}</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{date === today ? "Aujourd'hui" : 'Pointage du jour'}</h2>
                         <p className="text-sm font-bold text-gray-500 first-letter:uppercase">{longDate(date)}</p>
                     </div>
                     <div className="flex items-center gap-2">

@@ -156,7 +156,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
             user={auth.user}
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
-                    <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">
                         {t('harvests')}
                     </h2>
                 </div>
@@ -567,9 +567,9 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                     </div>
 
                     {/* Bulk Weigh Modal */}
-                    {showWeighModal && (
-                        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
+                    {/* The shared Modal: Escape and a click outside close it, focus stays inside. */}
+                    <Modal show={showWeighModal} onClose={() => setShowWeighModal(false)} maxWidth="lg">
+                            <div className="p-6">
                                 <h3 className="text-lg font-black text-gray-800 uppercase mb-4">
                                     Peser {selectedHarvests.length} récolte(s)
                                 </h3>
@@ -669,8 +669,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                     </form>
                                 )}
                             </div>
-                        </div>
-                    )}
+                    </Modal>
                 </div>
             </div>
 

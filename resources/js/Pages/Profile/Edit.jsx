@@ -9,7 +9,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">{t('profile')}</h2>}
+            header={<h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('profile')}</h2>}
         >
             <Head title={t('profile')} />
 

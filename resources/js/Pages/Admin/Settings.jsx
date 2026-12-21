@@ -46,7 +46,7 @@ export default function Settings({ auth, enterprise }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">{t('settings')} - {enterprise.name}</h2>}
+            header={<h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('settings')} - {enterprise.name}</h2>}
         >
             <Head title={t('settings')} />
 

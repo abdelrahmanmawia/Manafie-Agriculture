@@ -10,6 +10,7 @@ import { peutSaisir } from '@/utils/acces';
 import OperationPicker from '@/Components/OperationPicker';
 import { useConfirm } from '@/Components/ConfirmDialog';
 
+import { dateFr as formatDate } from '@/utils/date';
 export default function Grid({ auth, quinzaine, employees, operations, blocs, days, existingRecords, ailleurs = {}, mode = 'division', equipeId = null, equipes = [], salairesFixes = {}, divisions = [], autresSites = [] }) {
     const [selectedCell, setSelectedCell] = useState(null);
     // Jour férié: the day whose header was clicked (action modal), and the per-division result
@@ -595,12 +596,6 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
         });
     };
 
-    const formatDate = (dateString) => {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    };
-
     useEffect(() => {
         fetchSummary();
     }, []);
@@ -628,7 +623,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                 header={
                     <div className="flex flex-col gap-2">
                         <div className="flex justify-between items-center">
-                            <h2 className="font-black text-xl text-gray-800 uppercase tracking-tighter">Mode Terrain</h2>
+                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Mode Terrain</h2>
                             <span className="text-[10px] bg-primary-600 text-white px-2 py-0.5 rounded-full font-bold uppercase">{mode === 'equipe' ? equipeName : quinzaine.enterprise.name}</span>
                         </div>
                         <div className="flex gap-2">

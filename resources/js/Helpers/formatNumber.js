@@ -1,9 +1,2 @@
-export function formatNumber(value, decimals = 2) {
-    const number = Number(value ?? 0);
-    const formatter = new Intl.NumberFormat('fr-FR', {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-    });
-
-    return Number.isNaN(number) ? formatter.format(0) : formatter.format(number);
-}
+// Kept for the pages that import it from here: the one implementation is utils/number.js.
+export { formatNumber, formatInt, formatMAD } from '@/utils/number';

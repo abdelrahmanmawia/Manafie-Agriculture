@@ -115,7 +115,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
             header={
                 <div className="flex justify-between items-center w-full">
                     <div className="flex flex-col">
-                        <h2 className="font-semibold text-xl text-gray-800 leading-tight">{t('settings')} - {farm.name}</h2>
+                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('settings')} - {farm.name}</h2>
                         {auth.user.role === 'super_admin' && <button
                             type="button"
                             onClick={() => confirmDelete({

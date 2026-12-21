@@ -26,7 +26,7 @@ export default function Summary({ auth, periods, selectedPeriodKey, breakdown, i
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Résumé Transport</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Résumé transport</h2>
                     <p className="text-sm text-gray-500 mt-1">Coût de transport par société et véhicule</p>
                 </div>
             }

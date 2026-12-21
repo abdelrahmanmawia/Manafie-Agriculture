@@ -21,7 +21,7 @@ export default function Dashboard({ auth, stats, recentMovements, lowStockList =
             user={auth.user}
             header={
                 <DashboardHeader
-                    title="Tableau de Bord de Gestion de Stock"
+                    title="Tableau de bord du stock"
                     actions={
                         <span className="flex items-center gap-1 text-sm text-gray-500 normal-case tracking-normal font-normal">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

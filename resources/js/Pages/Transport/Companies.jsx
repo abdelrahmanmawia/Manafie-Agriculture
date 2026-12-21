@@ -68,7 +68,7 @@ export default function Companies({ auth, companies }) {
             user={auth.user}
             header={
                 <div>
-                    <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Sociétés de Transport</h2>
+                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Sociétés de transport</h2>
                     <p className="text-sm text-gray-500 mt-1">Entreprises de transport à payer, avec leur RIB</p>
                 </div>
             }
