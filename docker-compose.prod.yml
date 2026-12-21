@@ -1,5 +1,8 @@
 # Production stack. On the server: .env next to this file, then
 #   docker compose -f docker-compose.prod.yml up -d --build
+# Always build and start ferme-app and ferme-web together, never one alone: each image
+# carries its own copy of the Vite build, and a lone rebuild gives the page (rendered by
+# ferme-app) asset names the web container (which serves them) doesn't have — a blank page.
 # The web container speaks plain http; a proxy in front of it (here, the Caddy of the
 # server's other site, reaching it as ferme-web:80 on the "proxy" network) does HTTPS.
 name: ferme
