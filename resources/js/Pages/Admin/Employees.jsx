@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { t } from '@/Helpers/i18n';
 import EmployeeFormModal from '@/Pages/Admin/Employees/EmployeeFormModal';
@@ -80,6 +80,12 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
             ? collator.compare(a.matricule, b.matricule)
             : collator.compare(a.full_name, b.full_name));
     }, [employees, filters, incompleteOnly, sortBy, equipeFilter]);
+
+    // On a phone the cards come 30 at a time: 380 cards made a page tens of thousands of pixels
+    // long. The count above and the filters still cover everyone; a filter change starts over.
+    const PAR_PAGE_MOBILE = 30;
+    const [mobileLimit, setMobileLimit] = useState(PAR_PAGE_MOBILE);
+    useEffect(() => setMobileLimit(PAR_PAGE_MOBILE), [filters, incompleteOnly, sortBy, equipeFilter, employees]);
 
     const activeFilterCount = FILTERS.filter(f => filters[f.key] !== 'all').length + (incompleteOnly ? 1 : 0) + (equipeFilter !== '' ? 1 : 0);
     const resetFilters = () => { setFilters(emptyFilters); setIncompleteOnly(false); setEquipeFilter(''); };
@@ -228,7 +234,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                             horizontal scroll, so screens below md get a stacked card per employee
                             showing the essentials instead, with the full table reserved for md+. */}
                         <div className="md:hidden space-y-3">
-                            {filtered.map(emp => {
+                            {filtered.slice(0, mobileLimit).map(emp => {
                                 const salNetJ = emp.enterprise?.contract_type === 'avec_contrat'
                                     ? (parseFloat(emp.base_rate) * (1 - 0.0674)) + parseFloat(emp.complement || 0)
                                     : parseFloat(emp.base_rate);
@@ -308,6 +314,15 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                     </div>
                                 );
                             })}
+                            {filtered.length > mobileLimit && (
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileLimit((n) => n + PAR_PAGE_MOBILE)}
+                                    className="w-full py-3.5 rounded-2xl border-2 border-primary-200 bg-white text-sm font-bold text-primary-700 active:bg-primary-50"
+                                >
+                                    Afficher plus ({Math.min(PAR_PAGE_MOBILE, filtered.length - mobileLimit)} sur {filtered.length - mobileLimit} restants)
+                                </button>
+                            )}
                             {filtered.length === 0 && (
                                 <div className="py-12 text-center text-gray-400 italic">{t('no_employee_found')}</div>
                             )}

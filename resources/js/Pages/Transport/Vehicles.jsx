@@ -134,7 +134,7 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                 <div key={vehicle.id} className={`border rounded-xl p-4 ${vehicle.is_active ? 'border-gray-200' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
                                     {editingId === vehicle.id ? (
                                         <form onSubmit={(e) => submitEdit(e, vehicle.id)} className="space-y-3">
-                                            <div className="grid grid-cols-2 gap-3">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div>
                                                     <InputLabel value="Code / Matricule" />
                                                     <TextInput className="block w-full" value={editForm.data.code} onChange={(e) => editForm.setData('code', e.target.value)} required autoFocus />
@@ -162,7 +162,7 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                                     <TextInput type="number" step="0.01" min="0" className="block w-full" value={editForm.data.price_per_person} onChange={(e) => editForm.setData('price_per_person', e.target.value)} placeholder="ex. 30" />
                                                     <InputError message={editForm.errors.price_per_person} className="mt-1" />
                                                 </div>
-                                                <div className="col-span-2">
+                                                <div className="sm:col-span-2">
                                                     <InputLabel value="Forfait / jour (optionnel)" />
                                                     <TextInput type="number" step="0.01" min="0" className="block w-full" value={editForm.data.fixed_net_per_day} onChange={(e) => editForm.setData('fixed_net_per_day', e.target.value)} placeholder="Vide = ouvriers présents × prix par personne" />
                                                     <p className="text-xs text-gray-400 mt-1">Si rempli, ce montant fixe remplace le calcul par personne, chaque jour où au moins un ouvrier de ses équipes a travaillé.</p>
@@ -175,9 +175,10 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                             </div>
                                         </form>
                                     ) : (
-                                        <div className="flex items-center justify-between gap-3">
+                                        // Stacked on a phone (details, then the équipes and the switch), one line from sm.
+                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                             <div className="min-w-0">
-                                                <p className="font-bold text-gray-800 truncate">
+                                                <p className="font-bold text-gray-800 break-words">
                                                     {vehicle.code}
                                                     <span className="text-gray-400 font-normal"> — {vehicle.transport_company?.name || '—'}</span>
                                                 </p>
@@ -192,13 +193,13 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                                 </p>
                                             </div>
                                             {confirmingDeleteId === vehicle.id ? (
-                                                <div className="flex items-center gap-2 shrink-0">
+                                                <div className="flex items-center justify-end gap-2 shrink-0">
                                                     <span className="text-xs text-gray-500">Supprimer ?</span>
                                                     <DangerButton type="button" disabled={deleteForm.processing} onClick={() => confirmDelete(vehicle.id)}>Oui</DangerButton>
                                                     <SecondaryButton type="button" onClick={() => { setConfirmingDeleteId(null); deleteForm.clearErrors(); }}>Non</SecondaryButton>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-3 shrink-0">
+                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0 pt-2 sm:pt-0 border-t border-gray-100 sm:border-0">
                                                     <Link href={route('equipes.index')} title={equipesOf(vehicle).map(e => e.name).join(', ') || 'Aucune équipe'} className="text-xs font-bold text-primary-600 hover:text-primary-700 uppercase tracking-wide">
                                                         {equipesOf(vehicle).length} équipe(s) · {equipesOf(vehicle).reduce((n, e) => n + e.employees_count, 0)} ouvrier(s)
                                                     </Link>

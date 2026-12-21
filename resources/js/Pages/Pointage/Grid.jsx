@@ -614,6 +614,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
 
     // 📱 MOBILE VIEW (Field Mode)
     if (isMobile) {
+        const sansEquipeChoisie = mode === 'equipe' && !equipeId;
         const dailyRecords = {};
         Object.keys(existingRecords).forEach(empId => {
             if (existingRecords[empId][currentDate]) {
@@ -652,7 +653,36 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                 <Head title="Mode Terrain" />
                 <div className="py-4 bg-gray-50 min-h-screen pb-32">
                     <div className="max-w-7xl mx-auto px-4">
-                        <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 sticky top-4 z-30">
+                        {/* Phone order: first whom (division, équipe, search), then what a tap records. */}
+                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 mb-3 space-y-2">
+                            {modeBar}
+                            {noQuinzaineNote}
+                            {pageErrors.date && !selectedCell && (
+                                <div role="alert" className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-[11px] font-bold text-red-700">{pageErrors.date}</div>
+                            )}
+                            {sansEquipeChoisie ? null : <>
+                            <input
+                                type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Rechercher un ouvrier..."
+                                className="w-full text-xs font-bold rounded-lg border-gray-200 bg-gray-50"
+                            />
+                            <select
+                                value={dayFilter}
+                                onChange={(e) => setDayFilter(e.target.value)}
+                                className="w-full text-xs font-bold rounded-lg border-gray-200 bg-gray-50"
+                            >
+                                <option value="all">Tous les ouvriers</option>
+                                <option value="zero">Non pointés (0 jour)</option>
+                                <option value="worked">Déjà pointés</option>
+                            </select>
+                            </>}
+                        </div>
+
+                        {/* What a tap records: below the top bar while the list scrolls. */}
+                        {!sansEquipeChoisie && !consultation && employees.length > 0 && (
+                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 mb-4 sticky top-[4.5rem] z-20">
                             <div className="grid grid-cols-2 gap-3">
                                 <select value={globalOperation} onChange={(e) => setGlobalOperation(e.target.value)} className="text-xs font-bold rounded-lg border-gray-100 bg-gray-50">
                                     <option value="">-- Opération --</option>
@@ -673,33 +703,12 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                 </p>
                             )}
                         </div>
-
-                        <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 mb-4 sticky top-[92px] z-20 space-y-2">
-                            {modeBar}
-                            {noQuinzaineNote}
-                            {pageErrors.date && !selectedCell && (
-                                <div role="alert" className="bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-[11px] font-bold text-red-700">{pageErrors.date}</div>
-                            )}
-                            <input
-                                type="text"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                placeholder="Rechercher un ouvrier..."
-                                className="w-full text-xs font-bold rounded-lg border-gray-200 bg-gray-50"
-                            />
-                            <select
-                                value={dayFilter}
-                                onChange={(e) => setDayFilter(e.target.value)}
-                                className="w-full text-xs font-bold rounded-lg border-gray-200 bg-gray-50"
-                            >
-                                <option value="all">Tous les ouvriers</option>
-                                <option value="zero">Non pointés (0 jour)</option>
-                                <option value="worked">Déjà pointés</option>
-                            </select>
-                        </div>
+                        )}
 
                         <div className="space-y-3">
-                            {filteredEmployees.length === 0 && (
+                            {sansEquipeChoisie ? (
+                                <p className="text-center text-sm font-bold text-gray-500 py-8">Choisissez une équipe ci-dessus pour pointer ses ouvriers.</p>
+                            ) : filteredEmployees.length === 0 && (
                                 <p className="text-center text-xs font-bold text-gray-400 uppercase py-8">Aucun ouvrier trouvé</p>
                             )}
                             {filteredEmployees.map(emp => {

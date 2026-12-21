@@ -11,10 +11,22 @@ export default function BienvenueCard() {
     if (!bienvenue || route().current('aide')) return null;
 
     const fermer = () => router.post(route('aide.vu'), {}, { preserveScroll: true, preserveState: true });
+    // On a phone the whole card shows on the home page only; elsewhere it is one line, so the
+    // page itself starts on the first screen.
+    const accueil = route().current('dashboard');
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-            <div className="bg-white border-2 border-primary-200 rounded-2xl shadow-sm p-4 sm:p-5 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-6">
+            {!accueil && (
+                <div className="sm:hidden flex items-center gap-2 bg-white border border-primary-200 rounded-xl pl-3 pr-1 py-1">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-primary-600 shrink-0">Bienvenue</span>
+                    <Link href={route('aide')} className="flex-1 min-w-0 truncate text-sm font-bold text-gray-700 py-1.5">Voir le guide de votre compte →</Link>
+                    <button type="button" onClick={fermer} className="p-2 text-gray-300 hover:text-gray-500 shrink-0" aria-label="Ne plus afficher">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            )}
+            <div className={`bg-white border-2 border-primary-200 rounded-2xl shadow-sm p-4 sm:p-5 relative ${accueil ? '' : 'hidden sm:block'}`}>
                 <button type="button" onClick={fermer} className="absolute top-3 right-3 text-gray-300 hover:text-gray-500" aria-label="Fermer">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
