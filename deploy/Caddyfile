@@ -2,6 +2,11 @@
 {
 	admin off
 	auto_https off
+	# Keep the visitor's address the proxy in front of it forwards (it reaches us over Docker's
+	# private network); without this Caddy replaces X-Forwarded-For with the proxy's own address.
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 :80 {
