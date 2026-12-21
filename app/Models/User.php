@@ -48,6 +48,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'guide_vu_at' => 'datetime',
     ];
 
     /** Access to a domain (pointage, stock, technique, irrigation): none, read and export, or everything. */

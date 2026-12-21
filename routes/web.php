@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AideController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\PointageScanController;
@@ -55,6 +56,10 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [EnterpriseController::class, 'index'])->name('dashboard');
+
+    // The guide, for every account (its own sections only), and closing the Bienvenue card.
+    Route::get('/aide', [AideController::class, 'index'])->name('aide');
+    Route::post('/aide/vu', [AideController::class, 'vu'])->name('aide.vu');
 
     // Farm & Enterprise Management
     Route::post('/farms', [FarmController::class, 'store'])->name('farms.store');

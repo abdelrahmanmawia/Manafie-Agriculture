@@ -47,7 +47,7 @@ function NavIcon({ item, active, activeTextClass }) {
 // visible for every domain the user has access to, with the one matching the current page open
 // by default. Sections are independent (not an accordion): opening Stock while Pointage is
 // already open is fine, so a multi-domain user can see both at once.
-export default function AppSidebar({ homeItem, sections }) {
+export default function AppSidebar({ homeItem, sections, footerItem }) {
     const [openIds, setOpenIds] = useState(() => {
         const ids = sections.filter((s) => s.defaultOpen).map((s) => s.id);
         // A nested sub-group (item.children — e.g. "Gestion Transport" bundling several links
@@ -175,6 +175,20 @@ export default function AppSidebar({ homeItem, sections }) {
                         </div>
                     );
                 })}
+
+                {footerItem && (
+                    <Link
+                        href={route(footerItem.href, footerItem.params)}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors border-t border-primary-100 mt-2 pt-4 ${
+                            isItemActive(footerItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:bg-white/70 hover:text-gray-900'
+                        }`}
+                    >
+                        <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d={footerItem.icon} />
+                        </svg>
+                        {footerItem.label}
+                    </Link>
+                )}
             </div>
         </aside>
     );

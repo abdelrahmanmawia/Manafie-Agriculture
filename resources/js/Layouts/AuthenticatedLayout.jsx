@@ -4,6 +4,7 @@ import Dropdown from '@/Components/Dropdown';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import AppSidebar from '@/Components/AppSidebar';
 import FlashToast from '@/Components/FlashToast';
+import BienvenueCard from '@/Components/BienvenueCard';
 import { Link, usePage } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
 import { acces, peutConsulter } from '@/utils/acces';
@@ -92,6 +93,7 @@ export default function Authenticated({ user, header, children }) {
         flask: 'M9 3h6m-5 0v6.2L4.6 18.4A1.75 1.75 0 006.1 21h11.8a1.75 1.75 0 001.5-2.6L14 9.2V3M7.5 15h9',
         drop: 'M12 3.5c-3 4-6 7.4-6 10.5a6 6 0 0012 0c0-3.1-3-6.5-6-10.5z',
         receipt: 'M9 14l2 2 4-4M7 3h10a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 012-2z',
+        help: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
     };
 
     // Farm structure is Pointage's: hidden from an account that has no Pointage access.
@@ -100,6 +102,8 @@ export default function Authenticated({ user, header, children }) {
         : null;
 
     const homeItem = { label: t('dashboard') || 'Accueil', href: 'dashboard', match: 'dashboard', icon: ICONS.home };
+    // The guide of this account (Aide/Index.jsx), for everyone, at the bottom of the sidebar.
+    const aideItem = { label: 'Aide', href: 'aide', match: 'aide', icon: ICONS.help };
 
     // In the order of the work: the day, the period, the people, transport, pay and reports,
     // then setup (divisions, badges).
@@ -246,6 +250,7 @@ export default function Authenticated({ user, header, children }) {
                                         <p className="text-xs font-bold text-primary-600 truncate">{user.email}</p>
                                     </div>
                                     <Dropdown.Link href={route('profile.edit')}>{t('profile')}</Dropdown.Link>
+                                    <Dropdown.Link href={route('aide')}>Aide</Dropdown.Link>
                                     {user.role === 'super_admin' && activeFarm && (
                                         <Dropdown.Link href={route('farms.deactivate')} method="post" as="button">
                                             Changer de Ferme
@@ -337,6 +342,7 @@ export default function Authenticated({ user, header, children }) {
 
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('profile.edit')}>Profile</ResponsiveNavLink>
+                            <ResponsiveNavLink href={route('aide')} active={route().current('aide')}>Aide</ResponsiveNavLink>
                             <ResponsiveNavLink method="post" href={route('logout')} as="button">
                                 Log Out
                             </ResponsiveNavLink>
@@ -346,7 +352,7 @@ export default function Authenticated({ user, header, children }) {
             </nav>
 
             <div className="flex">
-                <AppSidebar homeItem={!isSingleDomainDataEntry ? homeItem : null} sections={sections} />
+                <AppSidebar homeItem={!isSingleDomainDataEntry ? homeItem : null} sections={sections} footerItem={aideItem} />
 
                 <div className="flex-1 min-w-0">
                     {header && (
@@ -362,6 +368,8 @@ export default function Authenticated({ user, header, children }) {
                             </div>
                         </div>
                     )}
+
+                    <BienvenueCard />
 
                     <main>{children}</main>
                 </div>

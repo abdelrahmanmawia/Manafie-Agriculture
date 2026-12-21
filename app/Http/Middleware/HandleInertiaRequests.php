@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Farm;
+use App\Services\GuideService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -18,7 +19,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Determine the current asset version.
      */
-    public function version(Request $request): string|null
+    public function version(Request $request): ?string
     {
         return parent::version($request);
     }
@@ -43,6 +44,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? $user->load(['farm', 'enterprise']) : null,
             ],
             'activeFarm' => $activeFarm,
+            // First steps of a new account (GuideService), until it closes the card.
+            'bienvenue' => fn () => $user && $user->guide_vu_at === null
+                ? app(GuideService::class)->bienvenue($user, $user->role === 'super_admin' ? $activeFarm?->id : $user->farm_id)
+                : null,
             // Every controller already does redirect()->back()->with('success'/'error', ...)
             // for non-validation notices (a delete succeeded, "select a farm first", etc.) —
             // nothing previously read this, so those messages silently never reached the
