@@ -18,6 +18,7 @@ class AideController extends Controller
             'niveaux' => $guide->niveaux($user),
             'sections' => $guide->sections($user, $this->scopedFarmId($request)),
             'division' => $user->enterprise?->name,
+            'application' => $guide->application($user),
         ]);
     }
 

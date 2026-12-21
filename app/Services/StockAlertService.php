@@ -31,13 +31,20 @@ class StockAlertService
                     'current_value' => $currentStock,
                 ]);
             } else {
-                StockAlert::create([
+                $alert = StockAlert::create([
                     'product_id' => $product->id,
                     'alert_type' => 'low_stock',
                     'threshold_value' => $minStock,
                     'current_value' => $currentStock,
                     'is_resolved' => false,
                 ]);
+                // Told once, when it goes under: the alert stays open until the stock is back up.
+                if ($product->farm_id) {
+                    $unite = $product->unit_type ?? '';
+                    NotificationService::diffuser('stock_faible', $product->farm_id, 'Stock faible : '.$product->name,
+                        'Il reste '.rtrim(rtrim(number_format($currentStock, 2, ',', ' '), '0'), ',').' '.$unite.' (minimum '.rtrim(rtrim(number_format($minStock, 2, ',', ' '), '0'), ',').' '.$unite.').',
+                        route('stock.inventory.index', ['low_stock' => 1], false), 'stock_faible:'.$alert->id);
+                }
             }
         } elseif ($existing) {
             // Stock recovered above the threshold — the condition that raised this alert no

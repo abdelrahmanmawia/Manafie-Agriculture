@@ -10,6 +10,11 @@
 
 	@build path /build/*
 	header @build Cache-Control "public, max-age=31536000, immutable"
+	# The installable app: its manifest with its type, its worker always fresh (public/sw.js).
+	@manifest path /manifest.webmanifest
+	header @manifest Content-Type "application/manifest+json"
+	@sw path /sw.js
+	header @sw Cache-Control "no-cache"
 
 	php_fastcgi ferme-app:9000 {
 		env HTTPS on

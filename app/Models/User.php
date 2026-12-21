@@ -47,6 +47,7 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
+        'notifications_push_off' => 'array',
         'email_verified_at' => 'datetime',
         'guide_vu_at' => 'datetime',
     ];

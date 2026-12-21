@@ -53,6 +53,11 @@ class HandleInertiaRequests extends Middleware
             // nothing previously read this, so those messages silently never reached the
             // user. Sharing it here (read once by AuthenticatedLayout's toast) is what makes
             // those existing calls actually work, rather than rewriting ~20 call sites.
+            // The bell's count; its list is fetched when it opens (NotificationController::recentes).
+            'notificationsNonLues' => fn () => $user
+                ? $user->unreadNotifications()->where(fn ($q) => $q->whereNull('farm_id')
+                    ->when($user->role === 'super_admin' ? session('active_farm_id') : $user->farm_id, fn ($q, $id) => $q->orWhere('farm_id', $id)))->count()
+                : 0,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

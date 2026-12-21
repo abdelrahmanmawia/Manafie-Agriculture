@@ -95,6 +95,24 @@ class GuideService
     }
 
     /**
+     * The app on a phone and its notifications (NotificationService): the same for every account,
+     * with what this one receives.
+     */
+    public function application(User $user): array
+    {
+        $types = collect(NotificationService::typesPour($user));
+
+        return [
+            'etapes' => [
+                ['texte' => 'Installez l\'application : sur Android ou un ordinateur, « Installer l\'application » sur la page Notifications ; sur iPhone, dans Safari, Partager puis « Sur l\'écran d\'accueil ».', 'lien' => ['route' => 'notifications.index', 'params' => null, 'label' => 'Notifications']],
+                ['texte' => 'Sur chaque téléphone, touchez « Activer les notifications » et acceptez : elles arrivent même application fermée. « Envoyer une notification de test » vérifie qu\'elles passent.'],
+                ['texte' => 'La cloche en haut garde toutes vos notifications ; une notification ouvre la page qu\'elle concerne. Sur la page Notifications, décochez ce que vous ne voulez pas sur le téléphone.'],
+            ],
+            'recoit' => $types->map(fn ($t) => $t['label'].($t['heure'] ? ' (chaque jour à '.str_replace(':', 'h', $t['heure']).')' : ' (dès que ça arrive)'))->all(),
+        ];
+    }
+
+    /**
      * The first-login card: who the account is, what it can open, and its first steps (those of
      * the first domain it writes in, else the first it reads). Null once the card was closed.
      */

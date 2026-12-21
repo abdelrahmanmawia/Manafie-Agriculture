@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AideController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PointageController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\PointageScanController;
@@ -60,6 +61,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // The guide, for every account (its own sections only), and closing the Bienvenue card.
     Route::get('/aide', [AideController::class, 'index'])->name('aide');
     Route::post('/aide/vu', [AideController::class, 'vu'])->name('aide.vu');
+
+    // Notifications (NotificationService): the bell, its page, and phone notifications.
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/recentes', [NotificationController::class, 'recentes'])->name('notifications.recentes');
+    Route::post('/notifications/tout-lu', [NotificationController::class, 'toutLu'])->name('notifications.tout-lu');
+    Route::put('/notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+    Route::post('/notifications/push', [NotificationController::class, 'abonner'])->name('notifications.push.abonner');
+    Route::delete('/notifications/push', [NotificationController::class, 'desabonner'])->name('notifications.push.desabonner');
+    Route::post('/notifications/test', [NotificationController::class, 'test'])->name('notifications.test')->middleware('throttle:6,1');
+    Route::post('/notifications/{id}/lue', [NotificationController::class, 'lue'])->name('notifications.lue');
 
     // Farm & Enterprise Management
     Route::post('/farms', [FarmController::class, 'store'])->name('farms.store');

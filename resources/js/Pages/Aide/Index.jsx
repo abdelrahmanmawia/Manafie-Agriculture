@@ -27,7 +27,7 @@ function Liste({ titre, items, tone }) {
     );
 }
 
-export default function Aide({ auth, role, niveaux, sections, division }) {
+export default function Aide({ auth, role, niveaux, sections, division, application }) {
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -108,6 +108,21 @@ export default function Aide({ auth, role, niveaux, sections, division }) {
                         )}
                     </section>
                 ))}
+
+                {application && (
+                    <section id="application" className="scroll-mt-20 bg-white rounded-2xl border-l-4 border-gray-300 border-y border-r border-gray-100 shadow-sm p-5 sm:p-6 space-y-5">
+                        <h3 className="text-lg font-black text-gray-800 uppercase tracking-tight">Sur votre téléphone</h3>
+                        <ol className="space-y-2.5">
+                            {application.etapes.map((e, i) => (
+                                <li key={i} className="flex gap-3">
+                                    <span className="shrink-0 w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-xs font-black flex items-center justify-center">{i + 1}</span>
+                                    <div className="text-sm text-gray-700 pt-0.5">{e.texte} <EtapeLien lien={e.lien} className="ml-1" /></div>
+                                </li>
+                            ))}
+                        </ol>
+                        {application.recoit.length > 0 && <Liste titre="Vos notifications" items={application.recoit} tone="text-primary-600" />}
+                    </section>
+                )}
             </div>
         </AuthenticatedLayout>
     );

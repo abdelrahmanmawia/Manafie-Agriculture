@@ -286,6 +286,23 @@ class ManualStockEntryController extends Controller
         ]);
         $inventory->quantity_on_hand -= $quantity;
         $inventory->save();
+        $this->signalerPlein($transaction, $request->user()->id);
+    }
+
+    /** A fill-up its vehicle's history flags (meter back or still, over the tank, rate too high) is told to the magasin. */
+    private function signalerPlein(FuelTransaction $transaction, int $auteur): void
+    {
+        $alertes = \App\Services\FuelConsumptionService::analyse(
+            FuelTransaction::with('vehicle:id,type,capacity_liters,name')->where('vehicle_id', $transaction->vehicle_id)->where('transaction_type', 'fueling')
+                ->get(['id', 'vehicle_id', 'transaction_type', 'date', 'quantity_liters', 'odometer_km'])
+        )[$transaction->id]['alertes'] ?? [];
+        if ($alertes) {
+            $vehicule = $transaction->vehicle()->first();
+            \App\Services\NotificationService::diffuser('stock_carburant', $transaction->farm_id,
+                'Plein à vérifier : '.($vehicule?->name ?? 'véhicule'),
+                rtrim(rtrim(number_format((float) $transaction->quantity_liters, 2, ',', ' '), '0'), ',').' L le '.$transaction->date->format('d/m').' — '.implode(' ; ', $alertes).'.',
+                route('stock.fuel-transactions.index', ['anomalies' => 1], false), 'plein:'.$transaction->id, $auteur);
+        }
     }
 
     public function show(Request $request, ManualStockEntry $manualStockEntry)

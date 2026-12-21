@@ -5,6 +5,7 @@ import AppSidebar from '@/Components/AppSidebar';
 import FlashToast from '@/Components/FlashToast';
 import BienvenueCard from '@/Components/BienvenueCard';
 import MobileDrawer from '@/Components/MobileDrawer';
+import NotificationBell from '@/Components/NotificationBell';
 import { Link, usePage } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
 import { acces, peutConsulter } from '@/utils/acces';
@@ -224,6 +225,8 @@ export default function Authenticated({ user, header, children }) {
                                 </span>
                             )}
 
+                            <NotificationBell />
+
                             <Dropdown>
                                 <Dropdown.Trigger>
                                     <span className="inline-flex rounded-md">
@@ -261,6 +264,7 @@ export default function Authenticated({ user, header, children }) {
                                         <p className="text-xs font-bold text-primary-600 truncate">{user.email}</p>
                                     </div>
                                     <Dropdown.Link href={route('profile.edit')}>{t('profile')}</Dropdown.Link>
+                                    <Dropdown.Link href={route('notifications.index')}>Notifications</Dropdown.Link>
                                     <Dropdown.Link href={route('aide')}>Aide</Dropdown.Link>
                                     {user.role === 'super_admin' && activeFarm && (
                                         <Dropdown.Link href={route('farms.deactivate')} method="post" as="button">
@@ -274,19 +278,22 @@ export default function Authenticated({ user, header, children }) {
                             </Dropdown>
                         </div>
 
-                        {/* Phones: who is connected, on which farm — tapping it opens the menu too. */}
+                        {/* Phones: the bell, then who is connected, on which farm — tapping it opens the menu too. */}
+                        <div className="sm:hidden flex items-center gap-1 min-w-0">
+                        <NotificationBell />
                         <button
                             type="button"
                             onClick={() => setShowingNavigationDropdown(true)}
-                            className="sm:hidden flex items-center gap-2 min-w-0 pl-2"
+                            className="flex items-center gap-2 min-w-0 pl-1"
                             aria-label="Ouvrir le menu"
                         >
                             <span className="min-w-0 text-right">
-                                <span className="block text-[10px] font-black text-primary-600 uppercase tracking-widest truncate max-w-[9rem]">{farmName}</span>
-                                <span className="block text-[11px] font-bold text-gray-500 truncate max-w-[9rem]">{user.name}</span>
+                                <span className="block text-[10px] font-black text-primary-600 uppercase tracking-widest truncate max-w-[7rem]">{farmName}</span>
+                                <span className="block text-[11px] font-bold text-gray-500 truncate max-w-[7rem]">{user.name}</span>
                             </span>
                             <span className="shrink-0 w-9 h-9 rounded-full bg-primary-600 text-white text-xs font-black flex items-center justify-center">{initials}</span>
                         </button>
+                        </div>
                     </div>
                 </div>
 

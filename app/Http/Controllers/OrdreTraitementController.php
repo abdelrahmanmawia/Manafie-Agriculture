@@ -155,6 +155,11 @@ class OrdreTraitementController extends Controller
 
             return $ordre;
         });
+        $ordre->load('bloc', 'secteurs');
+        \App\Services\NotificationService::diffuser('stock_ordre_a_servir', $farmId,
+            'Ordre '.Ot::numero($ordre).' à servir',
+            (Ot::TYPES[$ordre->type] ?? $ordre->type).' sur '.Ot::zone($ordre).' le '.$ordre->date_prevue->format('d/m').' : '.count($lignes).' produit(s).',
+            route('technique.traitements.index', [], false), 'ordre_cree:'.$ordre->id, $request->user()->id);
 
         return redirect()->back()->with('success', 'Ordre '.Ot::numero($ordre).' enregistré.');
     }
@@ -274,6 +279,11 @@ class OrdreTraitementController extends Controller
 
             return $sorties;
         });
+        $ordre->refresh()->load('bloc', 'secteurs');
+        \App\Services\NotificationService::diffuser('technique_ordre_execute', $ordre->farm_id,
+            'Ordre '.Ot::numero($ordre).' exécuté',
+            Ot::zone($ordre).' le '.$ordre->date_execution->format('d/m').' : '.$sorties.' produit(s) sorti(s) du magasin.',
+            route('technique.traitements.index', [], false), null, $request->user()->id);
 
         return redirect()->back()->with('success', 'Ordre '.Ot::numero($ordre)." exécuté : {$sorties} produit(s) sorti(s) du magasin.");
     }
@@ -299,6 +309,11 @@ class OrdreTraitementController extends Controller
             $ordre->produits()->update(['quantite_reelle' => null]);
             $ordre->update(['statut' => 'prevu', 'date_execution' => null, 'execute_par' => null]);
         });
+        $ordre->load('bloc', 'secteurs');
+        \App\Services\NotificationService::diffuser('technique_ordre_execute', $ordre->farm_id,
+            'Exécution de '.Ot::numero($ordre).' annulée',
+            Ot::zone($ordre).' : les produits sont revenus au magasin, l\'ordre est de nouveau prévu.',
+            route('technique.traitements.index', [], false), null, $request->user()->id);
 
         return redirect()->back()->with('success', 'Exécution de '.Ot::numero($ordre).' annulée : les produits sont revenus au magasin.');
     }
