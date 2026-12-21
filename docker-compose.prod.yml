@@ -1,0 +1,80 @@
+# Production stack. On the server: .env next to this file, then
+#   docker compose -f docker-compose.prod.yml up -d --build
+# The web container speaks plain http; a proxy in front of it (here, the Caddy of the
+# server's other site, reaching it as ferme-web:80 on the "proxy" network) does HTTPS.
+name: ferme
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+    target: app
+  image: ferme-app
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    DB_HOST: ferme-mysql
+    DB_PORT: 3306
+    BACKUP_PATH: /var/www/html/storage/backups
+  volumes:
+    - storage:/var/www/html/storage
+  depends_on:
+    ferme-mysql:
+      condition: service_healthy
+
+services:
+  ferme-app:
+    <<: *app
+    environment:
+      DB_HOST: ferme-mysql
+      DB_PORT: 3306
+      BACKUP_PATH: /var/www/html/storage/backups
+      RUN_MIGRATIONS: "true"
+
+  ferme-scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      ferme-app:
+        condition: service_started
+
+  ferme-web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: web
+    image: ferme-web
+    restart: unless-stopped
+    volumes:
+      - storage:/var/www/html/storage:ro
+    networks:
+      - default
+      - proxy
+    depends_on:
+      - ferme-app
+
+  ferme-mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-rihla_default}
+    external: true
+
+volumes:
+  storage:
+  mysql-data:
