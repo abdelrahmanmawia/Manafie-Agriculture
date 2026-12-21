@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,5 +70,33 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_an_unknown_address_gets_the_same_answer_as_a_known_one(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHas('status', PasswordResetLinkController::MESSAGE_ENVOYE);
+        $this->post('/forgot-password', ['email' => 'personne@example.com'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkController::MESSAGE_ENVOYE);
+        // Asked again at once: throttled, which only a real account can be — same answer.
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', PasswordResetLinkController::MESSAGE_ENVOYE);
+    }
+
+    public function test_without_an_smtp_account_it_sends_to_the_administrator(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp.username' => null]);
+        $user = User::factory()->create();
+
+        $this->get('/forgot-password')->assertInertia(fn ($page) => $page->where('emailDisponible', false));
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHasErrors(['email' => PasswordResetLinkController::MESSAGE_SANS_EMAIL]);
+        Notification::assertNothingSent();
     }
 }

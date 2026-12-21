@@ -17,11 +17,12 @@ class Kernel extends ConsoleKernel
         // Daily database backup (config/backup.php). On the office PC a Windows scheduled task
         // runs `php artisan db:backup` itself, since nothing runs schedule:run there.
         $schedule->command('db:backup')->dailyAt('13:00');
-        // Notification reminders (NotificationService::TYPES), each at its hour on the farm's clock.
+        // Notification reminders (NotificationService::TYPES), each at its hour on the app's clock
+        // (config app.timezone). Not 'Africa/Casablanca': PHP's time zone data still puts Morocco
+        // at UTC+1, while the farm's clocks (Windows' Morocco Standard Time) read UTC.
         foreach (\App\Services\RappelsService::RAPPELS as $type => $methode) {
             $schedule->command('notifications:rappels '.$type)
                 ->dailyAt(\App\Services\NotificationService::TYPES[$type]['heure'])
-                ->timezone('Africa/Casablanca')
                 ->withoutOverlapping();
         }
     }

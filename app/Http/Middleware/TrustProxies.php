@@ -25,4 +25,14 @@ class TrustProxies extends Middleware
         Request::HEADER_X_FORWARDED_PORT |
         Request::HEADER_X_FORWARDED_PROTO |
         Request::HEADER_X_FORWARDED_AWS_ELB;
+
+    /**
+     * The proxies in front of the app (config app.trusted_proxies, `TRUSTED_PROXIES`: comma-separated
+     * IPs or ranges). Behind one — the server's Caddy — every request would otherwise come from its
+     * address: the login lock (email + IP) and the throttles would be shared by everyone.
+     */
+    protected function proxies()
+    {
+        return config('app.trusted_proxies') ?: $this->proxies;
+    }
 }

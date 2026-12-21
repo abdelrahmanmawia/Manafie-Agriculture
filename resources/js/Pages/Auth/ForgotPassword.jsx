@@ -5,7 +5,7 @@ import TextInput from '@/Components/TextInput';
 import { Head, useForm } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
 
-export default function ForgotPassword({ status }) {
+export default function ForgotPassword({ status, emailDisponible = true }) {
     const { data, setData, post, processing, errors } = useForm({
         email: '',
     });
@@ -20,13 +20,20 @@ export default function ForgotPassword({ status }) {
         <GuestLayout>
             <Head title={t('forgot_password')} />
 
-            <div className="mb-4 text-sm text-gray-600">
-                {t('forgot_password_msg')}
-            </div>
+            {emailDisponible ? (
+                <div className="mb-4 text-sm text-gray-600">
+                    {t('forgot_password_msg')}
+                </div>
+            ) : (
+                <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                    La réinitialisation par e-mail n'est pas disponible. Demandez à l'administrateur de
+                    réinitialiser votre mot de passe depuis la page Utilisateurs.
+                </div>
+            )}
 
             {status && <div className="mb-4 font-medium text-sm text-green-600">{status}</div>}
 
-            <form onSubmit={submit}>
+            {emailDisponible && <form onSubmit={submit}>
                 <TextInput
                     id="email"
                     type="email"
@@ -44,7 +51,7 @@ export default function ForgotPassword({ status }) {
                         {t('email_password_reset_link')}
                     </PrimaryButton>
                 </div>
-            </form>
+            </form>}
         </GuestLayout>
     );
 }

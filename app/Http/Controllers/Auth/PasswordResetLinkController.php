@@ -13,6 +13,25 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PasswordResetLinkController extends Controller
 {
+    /** The same answer whether or not the address has an account, so the form can't be used to find them. */
+    public const MESSAGE_ENVOYE = 'Si un compte correspond à cette adresse, un lien de réinitialisation vient de lui être envoyé par e-mail.';
+
+    public const MESSAGE_SANS_EMAIL = "La réinitialisation par e-mail n'est pas disponible. Demandez à l'administrateur de réinitialiser votre mot de passe (page Utilisateurs).";
+
+    /**
+     * Whether the app can send e-mail at all: an SMTP mailer needs its host and account
+     * (the server has none, and every attempt failed with "Authentication required").
+     */
+    public static function emailDisponible(): bool
+    {
+        $mailer = config('mail.default');
+        if (config("mail.mailers.$mailer.transport") !== 'smtp') {
+            return true;
+        }
+
+        return filled(config("mail.mailers.$mailer.host")) && filled(config("mail.mailers.$mailer.username"));
+    }
+
     /**
      * Display the password reset link request view.
      */
@@ -20,6 +39,7 @@ class PasswordResetLinkController extends Controller
     {
         return Inertia::render('Auth/ForgotPassword', [
             'status' => session('status'),
+            'emailDisponible' => self::emailDisponible(),
         ]);
     }
 
@@ -34,8 +54,12 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ], [
             'email.required' => "L'adresse e-mail est requise.",
-            'email.email' => "Veuillez saisir une adresse e-mail valide.",
+            'email.email' => 'Veuillez saisir une adresse e-mail valide.',
         ]);
+
+        if (! self::emailDisponible()) {
+            throw ValidationException::withMessages(['email' => [self::MESSAGE_SANS_EMAIL]]);
+        }
 
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we
@@ -54,22 +78,12 @@ class PasswordResetLinkController extends Controller
             ]);
         }
 
-        // Password::sendResetLink() returns a framework status key (translated to English by
-        // default, since this app doesn't publish/localize Laravel's own lang files) — mapped
-        // here to French rather than switching the app's global locale, which would also touch
-        // every other controller's plain $request->validate() messages app-wide.
-        $messages = [
-            Password::RESET_LINK_SENT => 'Nous vous avons envoyé par e-mail votre lien de réinitialisation de mot de passe.',
-            Password::INVALID_USER => 'Aucun compte associé à cette adresse e-mail.',
-            Password::RESET_THROTTLED => 'Veuillez patienter avant de réessayer.',
-        ];
-
-        if ($status == Password::RESET_LINK_SENT) {
-            return back()->with('status', $messages[$status] ?? __($status));
+        // Sent, unknown address or asked again too soon (which only happens for a real account):
+        // one answer for all three, so nobody learns which addresses have an account.
+        if (in_array($status, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
+            return back()->with('status', self::MESSAGE_ENVOYE);
         }
 
-        throw ValidationException::withMessages([
-            'email' => [$messages[$status] ?? trans($status)],
-        ]);
+        throw ValidationException::withMessages(['email' => [trans($status)]]);
     }
 }

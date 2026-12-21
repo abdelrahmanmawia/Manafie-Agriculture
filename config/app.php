@@ -69,7 +69,11 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // UTC is the farm's own clock (Morocco reads UTC; PHP's Africa/Casablanca data says UTC+1).
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
+
+    // The proxies in front of the app (TrustProxies), e.g. 172.16.0.0/12 for Docker's networks.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
 
     /*
     |--------------------------------------------------------------------------
