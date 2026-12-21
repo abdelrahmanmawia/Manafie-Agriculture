@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import EtapeLien from '@/Components/EtapeLien';
 
 // The guide of this account (GuideService): its level on each domain, then one section per
 // domain it can open — what it can and can't do, its day's steps (each opening its page) and
@@ -13,18 +14,6 @@ const TONS = {
     admin: 'border-gray-300', pointage: 'border-primary-300', stock: 'border-teal-300',
     technique: 'border-lime-300', irrigation: 'border-sky-300', achats: 'border-orange-300',
 };
-
-export function EtapeLien({ lien, className = '' }) {
-    if (!lien) return null;
-    return (
-        <Link
-            href={route(lien.route, lien.params ?? undefined)}
-            className={`inline-flex items-center gap-1 text-xs font-bold text-primary-700 hover:text-primary-900 hover:underline ${className}`}
-        >
-            {lien.label} →
-        </Link>
-    );
-}
 
 function Liste({ titre, items, tone }) {
     if (!items?.length) return null;

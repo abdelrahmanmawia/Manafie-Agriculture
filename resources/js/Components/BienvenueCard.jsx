@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { EtapeLien } from '@/Pages/Aide/Index';
+import EtapeLien from '@/Components/EtapeLien';
 
 // First steps of a new account (GuideService::bienvenue(), shared as `bienvenue` until closed):
 // who it is, what it can open, the first steps of its main domain, and the link to the guide.
