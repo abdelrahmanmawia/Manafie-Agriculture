@@ -46,8 +46,10 @@ function NavIcon({ item, active, activeTextClass }) {
 // One persistent sidebar for the whole app instead of three that swap wholesale — sections stay
 // visible for every domain the user has access to, with the one matching the current page open
 // by default. Sections are independent (not an accordion): opening Stock while Pointage is
-// already open is fine, so a multi-domain user can see both at once.
-export default function AppSidebar({ homeItem, sections, footerItem }) {
+// already open is fine, so a multi-domain user can see both at once. The same tree fills the
+// desktop aside (AppSidebar) and the phone's slide-in drawer (MobileDrawer, in the layout);
+// `large` gives the drawer finger-sized rows.
+export function SidebarNav({ homeItem, sections, footerItem, large = false }) {
     const [openIds, setOpenIds] = useState(() => {
         const ids = sections.filter((s) => s.defaultOpen).map((s) => s.id);
         // A nested sub-group (item.children — e.g. "Gestion Transport" bundling several links
@@ -67,128 +69,142 @@ export default function AppSidebar({ homeItem, sections, footerItem }) {
         });
     };
 
+    const rowY = large ? 'py-3' : 'py-2.5';
+    const childY = large ? 'py-2.5' : 'py-2';
+
+    return (
+        <div className="flex flex-col gap-4">
+            {homeItem && (
+                <Link
+                    href={route(homeItem.href, homeItem.params)}
+                    className={`flex items-center gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors ${
+                        isItemActive(homeItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:bg-white/70 hover:text-gray-900'
+                    }`}
+                >
+                    <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d={homeItem.icon} />
+                    </svg>
+                    {homeItem.label}
+                </Link>
+            )}
+
+            {sections.map((section) => {
+                const palette = COLORS[section.color] || COLORS.gray;
+                const isOpen = openIds.has(section.id);
+                return (
+                    <div key={section.id} className="flex flex-col gap-0.5">
+                        <button
+                            type="button"
+                            onClick={() => toggle(section.id)}
+                            aria-expanded={isOpen}
+                            className={`flex items-center justify-between px-2.5 ${large ? 'py-2.5' : 'py-2'} rounded-lg transition-colors ${isOpen ? palette.headerBg : palette.hoverBg}`}
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className={`w-1.5 h-1.5 rounded-full ${palette.dot}`} />
+                                <span className={`text-[10px] font-black uppercase tracking-widest ${palette.text}`}>{section.label}</span>
+                            </span>
+                            <svg
+                                className={`w-3 h-3 transition-transform ${palette.text} ${isOpen ? 'rotate-180' : ''}`}
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"
+                            >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        {isOpen && (
+                            <nav className="flex flex-col gap-0.5 pl-1 pt-0.5 pb-1">
+                                {section.items.map((item) => {
+                                    if (item.children) {
+                                        const groupId = `${section.id}:${item.id}`;
+                                        const groupOpen = openIds.has(groupId);
+                                        const groupActive = item.children.some(isItemActive);
+                                        return (
+                                            <div key={groupId} className="flex flex-col">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggle(groupId)}
+                                                    aria-expanded={groupOpen}
+                                                    className={`group flex items-center justify-between gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors ${
+                                                        groupActive && !groupOpen ? `${palette.activeBg} text-white shadow-sm` : `text-gray-600 ${palette.hoverBg} hover:text-gray-900`
+                                                    }`}
+                                                >
+                                                    <span className="flex items-center gap-3">
+                                                        {item.icon && <NavIcon item={item} active={groupActive && !groupOpen} activeTextClass={palette.text} />}
+                                                        {item.label}
+                                                    </span>
+                                                    <svg
+                                                        className={`w-3 h-3 shrink-0 transition-transform ${groupActive && !groupOpen ? 'text-white' : 'text-gray-400'} ${groupOpen ? 'rotate-180' : ''}`}
+                                                        fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"
+                                                    >
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                                    </svg>
+                                                </button>
+                                                {groupOpen && (
+                                                    <nav className="flex flex-col gap-0.5 pl-4 pt-0.5 pb-1">
+                                                        {item.children.map((child) => {
+                                                            const active = isItemActive(child);
+                                                            return (
+                                                                <Link
+                                                                    key={child.href}
+                                                                    href={route(child.href, child.params)}
+                                                                    className={`group flex items-center gap-3 px-3 ${childY} rounded-xl text-sm font-semibold transition-colors ${
+                                                                        active ? `${palette.activeBg} text-white shadow-sm` : `text-gray-500 ${palette.hoverBg} hover:text-gray-900`
+                                                                    }`}
+                                                                >
+                                                                    {child.icon && <NavIcon item={child} active={active} activeTextClass={palette.text} />}
+                                                                    {child.label}
+                                                                </Link>
+                                                            );
+                                                        })}
+                                                    </nav>
+                                                )}
+                                            </div>
+                                        );
+                                    }
+
+                                    const active = isItemActive(item);
+                                    return (
+                                        <Link
+                                            key={item.href}
+                                            href={route(item.href, item.params)}
+                                            className={`group flex items-center gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors ${
+                                                active ? `${palette.activeBg} text-white shadow-sm` : `text-gray-600 ${palette.hoverBg} hover:text-gray-900`
+                                            }`}
+                                        >
+                                            {item.icon && <NavIcon item={item} active={active} activeTextClass={palette.text} />}
+                                            {item.label}
+                                        </Link>
+                                    );
+                                })}
+                            </nav>
+                        )}
+                    </div>
+                );
+            })}
+
+            {footerItem && (
+                <Link
+                    href={route(footerItem.href, footerItem.params)}
+                    className={`flex items-center gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors border-t border-primary-100 mt-2 pt-4 ${
+                        isItemActive(footerItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:bg-white/70 hover:text-gray-900'
+                    }`}
+                >
+                    <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d={footerItem.icon} />
+                    </svg>
+                    {footerItem.label}
+                </Link>
+            )}
+        </div>
+    );
+}
+
+// The desktop sidebar (lg and up); phones and tablets get the same tree in the drawer.
+export default function AppSidebar(props) {
     return (
         <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-primary-50 border-r border-primary-100 min-h-[calc(100vh-4rem)]">
-            <div className="p-3.5 sticky top-16 flex flex-col gap-4">
-                {homeItem && (
-                    <Link
-                        href={route(homeItem.href, homeItem.params)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
-                            isItemActive(homeItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:bg-white/70 hover:text-gray-900'
-                        }`}
-                    >
-                        <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d={homeItem.icon} />
-                        </svg>
-                        {homeItem.label}
-                    </Link>
-                )}
-
-                {sections.map((section) => {
-                    const palette = COLORS[section.color] || COLORS.gray;
-                    const isOpen = openIds.has(section.id);
-                    return (
-                        <div key={section.id} className="flex flex-col gap-0.5">
-                            <button
-                                type="button"
-                                onClick={() => toggle(section.id)}
-                                className={`flex items-center justify-between px-2.5 py-2 rounded-lg transition-colors ${isOpen ? palette.headerBg : palette.hoverBg}`}
-                            >
-                                <span className="flex items-center gap-2">
-                                    <span className={`w-1.5 h-1.5 rounded-full ${palette.dot}`} />
-                                    <span className={`text-[10px] font-black uppercase tracking-widest ${palette.text}`}>{section.label}</span>
-                                </span>
-                                <svg
-                                    className={`w-3 h-3 transition-transform ${palette.text} ${isOpen ? 'rotate-180' : ''}`}
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"
-                                >
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-
-                            {isOpen && (
-                                <nav className="flex flex-col gap-0.5 pl-1 pt-0.5 pb-1">
-                                    {section.items.map((item) => {
-                                        if (item.children) {
-                                            const groupId = `${section.id}:${item.id}`;
-                                            const groupOpen = openIds.has(groupId);
-                                            const groupActive = item.children.some(isItemActive);
-                                            return (
-                                                <div key={groupId} className="flex flex-col">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => toggle(groupId)}
-                                                        className={`group flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
-                                                            groupActive && !groupOpen ? `${palette.activeBg} text-white shadow-sm` : `text-gray-600 ${palette.hoverBg} hover:text-gray-900`
-                                                        }`}
-                                                    >
-                                                        <span className="flex items-center gap-3">
-                                                            {item.icon && <NavIcon item={item} active={groupActive && !groupOpen} activeTextClass={palette.text} />}
-                                                            {item.label}
-                                                        </span>
-                                                        <svg
-                                                            className={`w-3 h-3 shrink-0 transition-transform ${groupActive && !groupOpen ? 'text-white' : 'text-gray-400'} ${groupOpen ? 'rotate-180' : ''}`}
-                                                            fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.5"
-                                                        >
-                                                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                                                        </svg>
-                                                    </button>
-                                                    {groupOpen && (
-                                                        <nav className="flex flex-col gap-0.5 pl-4 pt-0.5 pb-1">
-                                                            {item.children.map((child) => {
-                                                                const active = isItemActive(child);
-                                                                return (
-                                                                    <Link
-                                                                        key={child.href}
-                                                                        href={route(child.href, child.params)}
-                                                                        className={`group flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
-                                                                            active ? `${palette.activeBg} text-white shadow-sm` : `text-gray-500 ${palette.hoverBg} hover:text-gray-900`
-                                                                        }`}
-                                                                    >
-                                                                        {child.icon && <NavIcon item={child} active={active} activeTextClass={palette.text} />}
-                                                                        {child.label}
-                                                                    </Link>
-                                                                );
-                                                            })}
-                                                        </nav>
-                                                    )}
-                                                </div>
-                                            );
-                                        }
-
-                                        const active = isItemActive(item);
-                                        return (
-                                            <Link
-                                                key={item.href}
-                                                href={route(item.href, item.params)}
-                                                className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
-                                                    active ? `${palette.activeBg} text-white shadow-sm` : `text-gray-600 ${palette.hoverBg} hover:text-gray-900`
-                                                }`}
-                                            >
-                                                {item.icon && <NavIcon item={item} active={active} activeTextClass={palette.text} />}
-                                                {item.label}
-                                            </Link>
-                                        );
-                                    })}
-                                </nav>
-                            )}
-                        </div>
-                    );
-                })}
-
-                {footerItem && (
-                    <Link
-                        href={route(footerItem.href, footerItem.params)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors border-t border-primary-100 mt-2 pt-4 ${
-                            isItemActive(footerItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:bg-white/70 hover:text-gray-900'
-                        }`}
-                    >
-                        <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d={footerItem.icon} />
-                        </svg>
-                        {footerItem.label}
-                    </Link>
-                )}
+            <div className="p-3.5 sticky top-16">
+                <SidebarNav {...props} />
             </div>
         </aside>
     );

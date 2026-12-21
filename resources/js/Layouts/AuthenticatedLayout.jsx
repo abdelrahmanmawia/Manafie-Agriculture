@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Logo from '@/Components/Logo';
 import Dropdown from '@/Components/Dropdown';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import AppSidebar from '@/Components/AppSidebar';
 import FlashToast from '@/Components/FlashToast';
 import BienvenueCard from '@/Components/BienvenueCard';
+import MobileDrawer from '@/Components/MobileDrawer';
 import { Link, usePage } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
 import { acces, peutConsulter } from '@/utils/acces';
@@ -18,6 +18,8 @@ export default function Authenticated({ user, header, children }) {
     // back here via the farm.selected middleware or, for Employés, silently show data across
     // every farm at once. Hiding those entry points until a farm is active avoids both.
     const needsFarmSelection = user.role === 'super_admin' && !activeFarm;
+    const farmName = user.role === 'super_admin' ? (activeFarm?.name || 'Aucune Ferme') : (user.farm?.name || 'Globale');
+    const initials = (user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
     // Only data_entry accounts are ever restricted — super_admin/farm_manager always see both
     // domains (see User::canAccessPointage()/canAccessStock() on the backend, mirrored here so
@@ -62,7 +64,6 @@ export default function Authenticated({ user, header, children }) {
         (!canAccessAchats && route().current('achats.main-oeuvre.*'))
     );
     const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && !isAchatsZone && (route().current('farms.settings') || route().current('users.*'));
-    const isHubZone = !isStockZone && !isPointageZone && !isAdminZone && !isTechniqueZone && !isAchatsZone;
     // In a domain this account only consults: say so once, above every page of it (an Achats page
     // reached from Stock or Pointage is read-only for them: the page itself hides its buttons).
     const zoneDomain = isAchatsZone ? 'achats' : isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
@@ -198,7 +199,17 @@ export default function Authenticated({ user, header, children }) {
             <nav className="sticky top-0 z-30 bg-primary-50 border-b border-primary-100">
                 <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between h-16">
-                        <div className="flex items-center">
+                        <div className="flex items-center gap-2 min-w-0">
+                            {/* Phones and tablets: the sidebar slides in from here (MobileDrawer). */}
+                            <button
+                                type="button"
+                                onClick={() => setShowingNavigationDropdown(true)}
+                                className="lg:hidden -ml-2 p-2.5 rounded-xl text-gray-500 hover:text-primary-700 hover:bg-white focus:outline-none"
+                                aria-label="Ouvrir le menu"
+                                aria-expanded={showingNavigationDropdown}
+                            >
+                                <svg className="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                            </button>
                             <Link href="/" className="shrink-0 flex items-center gap-2.5">
                                 <Logo icon className="block h-8 w-auto" />
                                 <span className="hidden sm:block font-black text-sm uppercase tracking-tight text-gray-800">Manafie Agriculture</span>
@@ -222,7 +233,7 @@ export default function Authenticated({ user, header, children }) {
                                         >
                                             <div className="flex flex-col items-start mr-3 border-r pr-3 border-gray-100 hidden md:flex">
                                                 <span className="text-[10px] font-black text-primary-600 uppercase tracking-widest leading-none">
-                                                    {user.role === 'super_admin' ? (activeFarm?.name || 'Aucune Ferme') : (user.farm?.name || 'Globale')}
+                                                    {farmName}
                                                 </span>
                                                 <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter mt-1">{user.enterprise?.name || 'Accès Manager'}</span>
                                             </div>
@@ -263,93 +274,36 @@ export default function Authenticated({ user, header, children }) {
                             </Dropdown>
                         </div>
 
-                        {/* Must hide at the same breakpoint (lg) the desktop sidebar appears at, not sm —
-                            otherwise there's a dead zone between 640px and 1023px (tablets, landscape
-                            phones) where neither the sidebar nor this hamburger is visible. */}
-                        <div className="-me-2 flex items-center lg:hidden">
-                            <button
-                                onClick={() => setShowingNavigationDropdown((previousState) => !previousState)}
-                                className="inline-flex items-center justify-center p-3 rounded-xl text-gray-400 hover:text-primary-600 hover:bg-primary-50 focus:outline-none transition duration-150 ease-in-out border-2 border-transparent hover:border-primary-100"
-                            >
-                                <svg className="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                    <path
-                                        className={!showingNavigationDropdown ? 'block' : 'hidden'}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                    <path
-                                        className={showingNavigationDropdown ? 'block' : 'hidden'}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M6 18L18 6M6 6l12 12"
-                                    />
-                                </svg>
-                            </button>
-                        </div>
+                        {/* Phones: who is connected, on which farm — tapping it opens the menu too. */}
+                        <button
+                            type="button"
+                            onClick={() => setShowingNavigationDropdown(true)}
+                            className="sm:hidden flex items-center gap-2 min-w-0 pl-2"
+                            aria-label="Ouvrir le menu"
+                        >
+                            <span className="min-w-0 text-right">
+                                <span className="block text-[10px] font-black text-primary-600 uppercase tracking-widest truncate max-w-[9rem]">{farmName}</span>
+                                <span className="block text-[11px] font-bold text-gray-500 truncate max-w-[9rem]">{user.name}</span>
+                            </span>
+                            <span className="shrink-0 w-9 h-9 rounded-full bg-primary-600 text-white text-xs font-black flex items-center justify-center">{initials}</span>
+                        </button>
                     </div>
                 </div>
 
-                {/* Mobile menu — the same homeItem/sections the desktop sidebar renders, flattened
-                    (no expand/collapse: a hamburger menu is already a deliberate open, so there's
-                    no reason to hide a domain's items behind a second tap). */}
-                <div className={(showingNavigationDropdown ? 'block' : 'hidden') + ' lg:hidden bg-primary-50 border-t border-primary-100 shadow-2xl'}>
-                    <div className="pt-2 pb-3">
-                        {!isSingleDomainDataEntry && (
-                            <ResponsiveNavLink href={route(homeItem.href, homeItem.params)} active={isHubZone} onClick={() => setShowingNavigationDropdown(false)}>
-                                <div className="flex items-center">
-                                    <svg className="w-5 h-5 mr-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={homeItem.icon} /></svg>
-                                    {homeItem.label}
-                                </div>
-                            </ResponsiveNavLink>
-                        )}
-
-                        {needsFarmSelection && (
-                            <div className="mx-4 my-2 flex items-center text-xs font-bold text-amber-600 uppercase tracking-wide bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                                <svg className="w-4 h-4 mr-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                Sélectionnez une ferme pour continuer
-                            </div>
-                        )}
-
-                        {sections.map((section) => (
-                            <div key={section.id} className="border-t border-gray-100 mt-2 pt-2">
-                                <p className="px-4 pb-1 text-[10px] font-black uppercase tracking-widest text-gray-400">{section.label}</p>
-                                {/* This simple mobile menu has no nested-group support (unlike
-                                    AppSidebar's desktop tree) — a grouped item (item.children,
-                                    e.g. "Gestion Transport") is flattened back into its plain
-                                    links here instead. */}
-                                {section.items.flatMap((item) => item.children || [item]).map((item) => (
-                                    <ResponsiveNavLink
-                                        key={item.href}
-                                        href={route(item.href, item.params)}
-                                        active={route().current(Array.isArray(item.match) ? item.match[0] : item.match)}
-                                        onClick={() => setShowingNavigationDropdown(false)}
-                                    >
-                                        {item.label}
-                                    </ResponsiveNavLink>
-                                ))}
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="pt-4 pb-1 border-t border-gray-200 bg-gray-50/50">
-                        <div className="px-4">
-                            <div className="font-medium text-base text-gray-800">{user.name}</div>
-                            <div className="font-medium text-sm text-gray-500">{user.email}</div>
-                        </div>
-
-                        <div className="mt-3 space-y-1">
-                            <ResponsiveNavLink href={route('profile.edit')}>Profile</ResponsiveNavLink>
-                            <ResponsiveNavLink href={route('aide')} active={route().current('aide')}>Aide</ResponsiveNavLink>
-                            <ResponsiveNavLink method="post" href={route('logout')} as="button">
-                                Log Out
-                            </ResponsiveNavLink>
-                        </div>
-                    </div>
-                </div>
             </nav>
+
+            <MobileDrawer
+                open={showingNavigationDropdown}
+                onClose={() => setShowingNavigationDropdown(false)}
+                user={user}
+                farmName={farmName}
+                divisionName={user.enterprise?.name}
+                needsFarmSelection={needsFarmSelection}
+                homeItem={!isSingleDomainDataEntry ? homeItem : null}
+                sections={sections}
+                footerItem={aideItem}
+                canChangeFarm={user.role === 'super_admin' && !!activeFarm}
+            />
 
             <div className="flex">
                 <AppSidebar homeItem={!isSingleDomainDataEntry ? homeItem : null} sections={sections} footerItem={aideItem} />
