@@ -16,7 +16,8 @@ const FILTERS = [
     { key: 'cinPhoto', label: 'Photo CIN', has: e => !!e.cin_photo_path, yes: 'Avec', no: 'Sans' },
     { key: 'active', label: 'Statut', has: e => !!e.is_active, yes: 'Actifs', no: 'Inactifs' },
 ];
-const emptyFilters = { cin: 'all', rib: 'all', phone: 'all', cnss: 'all', cinPhoto: 'all', active: 'all' };
+// Active workers by default: the inactive ones (a third of the list) are one click away.
+const emptyFilters = { cin: 'all', rib: 'all', phone: 'all', cnss: 'all', cinPhoto: 'all', active: 'yes' };
 
 // Three-way toggle: everyone / only those who have the field / only those who don't.
 // Each option shows how many employees it would leave, so the counts double as a quick audit.
@@ -59,8 +60,9 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
     const [sortBy, setSortBy] = useState('name');
     const [showFilters, setShowFilters] = useState(false);
 
-    // An employee's file is "incomplete" when the essentials for paying them are missing.
-    const isIncomplete = (e) => !e.cin || !e.rib || !e.phone;
+    // An active worker's file is "incomplete" when what paying them needs is missing: CIN or RIB.
+    // (Not the phone: the farm doesn't keep them, so every file read as incomplete.)
+    const isIncomplete = (e) => e.is_active && (!e.cin || !e.rib);
 
     const passes = (e, skipKey = null) => FILTERS.every(f => {
         if (f.key === skipKey || filters[f.key] === 'all') return true;
@@ -87,7 +89,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
     const [mobileLimit, setMobileLimit] = useState(PAR_PAGE_MOBILE);
     useEffect(() => setMobileLimit(PAR_PAGE_MOBILE), [filters, incompleteOnly, sortBy, equipeFilter, employees]);
 
-    const activeFilterCount = FILTERS.filter(f => filters[f.key] !== 'all').length + (incompleteOnly ? 1 : 0) + (equipeFilter !== '' ? 1 : 0);
+    const activeFilterCount = FILTERS.filter(f => filters[f.key] !== emptyFilters[f.key]).length + (incompleteOnly ? 1 : 0) + (equipeFilter !== '' ? 1 : 0);
     const resetFilters = () => { setFilters(emptyFilters); setIncompleteOnly(false); setEquipeFilter(''); };
     const equipeCount = (id) => employees.filter(e => id === 'none' ? !e.equipe_id : e.equipe_id === id).length;
     const incompleteCount = employees.filter(isIncomplete).length;
@@ -205,6 +207,11 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                 <button type="button" onClick={() => setIncompleteOnly(v => !v)}
                                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${incompleteOnly ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-amber-300'}`}>
                                     Dossier incomplet <span className="opacity-70">({incompleteCount})</span>
+                                </button>
+                                <button type="button" onClick={() => setFilters(f => ({ ...f, active: f.active === 'yes' ? 'all' : 'yes' }))}
+                                    title="Les ouvriers désactivés sont masqués par défaut"
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${filters.active !== 'yes' ? 'bg-gray-700 border-gray-700 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'}`}>
+                                    {filters.active !== 'yes' ? 'Masquer les inactifs' : 'Afficher les inactifs'} <span className="opacity-70">({employees.filter(e => !e.is_active).length})</span>
                                 </button>
                                 <div className="ml-auto flex items-center gap-2">
                                     <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="rounded-xl border-gray-200 bg-white text-xs font-bold py-1.5 pl-3 pr-8">

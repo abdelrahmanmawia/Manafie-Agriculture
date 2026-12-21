@@ -9,6 +9,14 @@ import AttentionList from '@/Components/AttentionList';
 import { formatInt, formatNumber, formatMAD } from '@/utils/number';
 import { peutConsulter } from '@/utils/acces';
 
+// The chart's axis: "1ère déc." rather than the period's full label, and "260 k" rather than 260000.
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+function periodeCourte(debut) {
+    const [, m, j] = String(debut).slice(0, 10).split('-').map(Number);
+    return `${j < 16 ? '1ère' : '2ème'} ${MOIS_COURTS[m - 1] ?? ''}`;
+}
+const milliers = (v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 1000)} k` : String(v));
+
 export default function FarmDashboard({
     auth,
     farm,
@@ -243,11 +251,11 @@ export default function FarmDashboard({
                                 ) : (
                                     <div className="h-64 sm:h-80 w-full">
                                         <ResponsiveContainer width="100%" height="100%">
-                                            <LineChart data={payrollTrend}>
+                                            <LineChart data={payrollTrend.map(p => ({ ...p, court: periodeCourte(p.start_date) }))} margin={{ left: 4, right: 28 }}>
                                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                                                <XAxis dataKey="label" tick={{ fontSize: 8, fontWeight: 'bold' }} />
-                                                <YAxis tick={{ fontSize: 10 }} />
-                                                <Tooltip formatter={(value) => formatMAD(value)} />
+                                                <XAxis dataKey="court" tick={{ fontSize: 11, fontWeight: 600 }} interval={0} />
+                                                <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={milliers} />
+                                                <Tooltip formatter={(value) => [formatMAD(value), 'Net']} labelFormatter={(court, items) => items?.[0]?.payload?.label || court} />
                                                 <Line type="monotone" dataKey="total_net" stroke="#10b981" strokeWidth={4} dot={{ r: 6 }} />
                                             </LineChart>
                                         </ResponsiveContainer>

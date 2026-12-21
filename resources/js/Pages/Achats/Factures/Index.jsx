@@ -91,6 +91,9 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
     const [form, setForm] = useState(null); // { ligne } or { initial }
     const [supprimer, setSupprimer] = useState(null);
     const [busy, setBusy] = useState(false);
+    // On a phone the type / supplier / status filters fold behind one button (they took half the screen).
+    const [filtresOuverts, setFiltresOuverts] = useState(false);
+    const nbFiltres = ['type', 'supplier_id', 'statut'].filter(k => filtres[k]).length;
 
     const actifs = Object.fromEntries(Object.entries({ annee: suivi.annee, ...filtres }).filter(([, v]) => v));
     const filtrer = (changes) => router.get(route('achats.factures.index'), Object.fromEntries(Object.entries({ ...actifs, ...changes }).filter(([, v]) => v)), { preserveScroll: true, preserveState: true });
@@ -130,6 +133,11 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                         <select aria-label="Année" className="rounded-lg border-gray-300 text-sm" value={suivi.annee} onChange={e => filtrer({ annee: e.target.value })}>
                             {suivi.annees.map(a => <option key={a} value={a}>{a}</option>)}
                         </select>
+                        <button type="button" onClick={() => setFiltresOuverts(o => !o)} aria-expanded={filtresOuverts}
+                            className={`sm:hidden px-3 py-2 rounded-lg text-sm font-bold border ${nbFiltres > 0 ? 'bg-primary-50 border-primary-300 text-primary-800' : 'bg-white border-gray-300 text-gray-700'}`}>
+                            Filtres{nbFiltres > 0 ? ` (${nbFiltres})` : ''} {filtresOuverts ? '▴' : '▾'}
+                        </button>
+                        <div className={`${filtresOuverts ? 'flex' : 'hidden'} w-full flex-col gap-2 sm:contents`}>
                         <select aria-label="Type" className="rounded-lg border-gray-300 text-sm" value={filtres.type || ''} onChange={e => filtrer({ type: e.target.value })}>
                             <option value="">Tous les types</option>
                             {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -147,6 +155,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                             className={`px-3 py-2 rounded-lg text-sm font-bold border ${filtres.statut === 'impayees' ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'}`}>
                             Non payées seulement
                         </button>
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

@@ -5,6 +5,7 @@ import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
+import ExportMenu from '@/Components/ExportMenu';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { peutSaisir } from '@/utils/acces';
 
@@ -330,30 +331,13 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
                                             className="inline-flex items-center px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-black hover:bg-primary-700 shadow-sm">
                                             Pointage par équipe
                                         </Link>
-                                        {/* The whole farm's: not for a division-locked user. */}
-                                        {canExportAllDivisions && (
-                                            <>
-                                                <a href={route('pointage.exportAllDivisions', ref.id)} target="_blank" onClick={() => triggerDownload(`all-${period.key}`)}
-                                                    className="inline-flex items-center px-4 py-2 rounded-lg border border-green-300 bg-green-50 text-green-800 text-sm font-bold hover:bg-green-100">
-                                                    {downloadingKey === `all-${period.key}` ? 'Génération…' : 'Excel toutes divisions'}
-                                                </a>
-                                                {/* The global export's TRANSPORT sheet alone (TransportSheetExport). */}
-                                                <a href={route('pointage.exportTransport', ref.id)} target="_blank" onClick={() => triggerDownload(`transport-${period.key}`)}
-                                                    className="inline-flex items-center px-4 py-2 rounded-lg border border-green-300 bg-green-50 text-green-800 text-sm font-bold hover:bg-green-100">
-                                                    {downloadingKey === `transport-${period.key}` ? 'Génération…' : 'Excel transport'}
-                                                </a>
-                                            </>
-                                        )}
-                                        {/* Same period, workers grouped by équipe with how each is paid (PaiementEquipesExport); a division-locked user gets their division's. */}
-                                        <a href={route('pointage.paiementEquipes', ref.id)} target="_blank" onClick={() => triggerDownload(`pay-${period.key}`)}
-                                            className="inline-flex items-center px-4 py-2 rounded-lg border border-primary-300 bg-white text-primary-700 text-sm font-bold hover:bg-primary-50">
-                                            {downloadingKey === `pay-${period.key}` ? 'Génération…' : 'Paiement par équipe'}
-                                        </a>
-                                        {/* Days, H.S. and J.F. per transport, in one workbook to sign (FicheJoursExport). */}
-                                        <a href={route('pointage.ficheJours', ref.id)} target="_blank" onClick={() => triggerDownload(`jours-${period.key}`)}
-                                            className="inline-flex items-center px-4 py-2 rounded-lg border border-primary-300 bg-white text-primary-700 text-sm font-bold hover:bg-primary-50">
-                                            {downloadingKey === `jours-${period.key}` ? 'Génération…' : 'Fiche des jours'}
-                                        </a>
+                                        {/* The period's files in one menu; the whole farm's ones not for a division-locked user. */}
+                                        <ExportMenu busyKey={downloadingKey} onDownload={triggerDownload} items={[
+                                            canExportAllDivisions && { key: `all-${period.key}`, label: 'Excel toutes divisions', hint: 'Les fiches de pointage + la feuille TRANSPORT', href: route('pointage.exportAllDivisions', ref.id) },
+                                            canExportAllDivisions && { key: `transport-${period.key}`, label: 'Excel transport', hint: 'La feuille TRANSPORT seule', href: route('pointage.exportTransport', ref.id) },
+                                            { key: `pay-${period.key}`, label: 'Paiement par équipe', hint: 'Virement / espèces, par équipe', href: route('pointage.paiementEquipes', ref.id) },
+                                            { key: `jours-${period.key}`, label: 'Fiche des jours', hint: 'Jours, H.S et J.F à signer, par transport', href: route('pointage.ficheJours', ref.id) },
+                                        ]} />
                                         {canManage && open.length > 1 && (
                                             <button type="button" onClick={() => openClose(setClosingPeriod, { ...period, open })}
                                                 className="inline-flex items-center px-4 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-sm font-bold hover:bg-amber-100">
@@ -393,16 +377,10 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
                                                     className={`inline-flex items-center min-h-[40px] px-3 py-2 rounded-lg text-xs font-black ${q.is_closed ? 'bg-gray-800 text-white hover:bg-black' : 'bg-primary-50 text-primary-700 border border-primary-200 hover:bg-primary-100'}`}>
                                                     {q.is_closed ? 'Voir' : q.stats.a_preciser > 0 ? 'Préciser les opérations' : 'Grille'}
                                                 </Link>
-                                                <a href={route('pointage.export', q.id)} target="_blank" onClick={() => triggerDownload(`excel-${q.id}`)}
-                                                    title="Fiche de pointage de la division"
-                                                    className="inline-flex items-center min-h-[40px] px-3 py-2 bg-green-50 text-green-800 rounded-lg text-xs font-bold border border-green-200 hover:bg-green-100">
-                                                    {downloadingKey === `excel-${q.id}` ? 'Génération…' : 'Fiche Excel'}
-                                                </a>
-                                                <a href={route('payroll.general-payslip', q.id)} target="_blank" onClick={() => triggerDownload(`pdf-${q.id}`)}
-                                                    title="État global des salaires, à signer"
-                                                    className="inline-flex items-center min-h-[40px] px-3 py-2 bg-red-50 text-red-800 rounded-lg text-xs font-bold border border-red-200 hover:bg-red-100">
-                                                    {downloadingKey === `pdf-${q.id}` ? 'Génération…' : 'État global PDF'}
-                                                </a>
+                                                <ExportMenu size="sm" busyKey={downloadingKey} onDownload={triggerDownload} items={[
+                                                    { key: `excel-${q.id}`, label: 'Fiche Excel', hint: 'Fiche de pointage de la division', href: route('pointage.export', q.id) },
+                                                    { key: `pdf-${q.id}`, label: 'État global PDF', hint: 'État global des salaires, à signer', href: route('payroll.general-payslip', q.id) },
+                                                ]} />
                                                 {!q.is_closed && canManage && (
                                                     <>
                                                         <button type="button" onClick={() => openClose(setClosing, q)}
