@@ -6,7 +6,9 @@ import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// The app's name as the server wrote it in the page's <title> (config app.name), read before the
+// first page sets its own: no build-time variable to forget, so a tab never reads "… - Laravel".
+const appName = import.meta.env.VITE_APP_NAME || document.title || 'Manafie Agriculture';
 
 // One-time cleanup for browsers that already installed the scan-station service worker before
 // it was scoped to /pointage/scan-station — with the old site-wide scope, it kept intercepting
@@ -24,7 +26,7 @@ if ('serviceWorker' in navigator) {
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => (title ? `${title} · ${appName}` : appName),
     resolve: (name) => resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx')),
     setup({ el, App, props }) {
         const root = createRoot(el);

@@ -44,7 +44,7 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [] }) {
             user={auth.user}
             header={<DashboardHeader title="Tableau de Bord - Fermes" />}
         >
-            <Head title="Super Admin Dashboard" />
+            <Head title="Fermes" />
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">

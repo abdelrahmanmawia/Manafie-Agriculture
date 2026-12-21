@@ -808,7 +808,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                 </div>
             }
         >
-            <Head title="Pointage Grid" />
+            <Head title={mode === 'equipe' ? 'Pointage par équipe' : `Pointage · ${quinzaine.enterprise?.name ?? ''}`} />
 
             <div className="py-6">
                 <div className="max-w-full mx-auto sm:px-4 lg:px-8 space-y-10">
@@ -879,9 +879,11 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M9 5l7 7-7 7" /></svg>
                             </button>
                         </div>
-                        <div ref={gridScrollRef} className="overflow-x-auto p-4">
-                            <table className="min-w-full border-collapse border border-gray-200 text-[10px]">
-                                <thead>
+                        {/* Scrolls in both directions inside its own box (as tall as the screen allows), so the header
+                            row with the days stays in view while going down a long list. */}
+                        <div ref={gridScrollRef} className="overflow-auto max-h-[calc(100vh-7rem)] mx-4 my-4 border border-gray-200 rounded-lg">
+                            <table className="min-w-full border-collapse border border-gray-200 text-xs">
+                                <thead className="sticky top-0 z-30 shadow-sm">
                                     <tr className="bg-gray-100">
                                         <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[180px] shadow-md uppercase tracking-tighter">Personnel</th>
                                         {days.map(day => (
@@ -892,7 +894,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 className={`border border-gray-300 p-1 min-w-[38px] ${dayIsJf(day) ? 'bg-purple-100 text-purple-700' : 'text-gray-600'} ${verrouille ? '' : 'cursor-pointer hover:bg-purple-50'}`}
                                             >
                                                 {day.split('-')[2]}
-                                                {dayIsJf(day) && <div className="text-[6px] uppercase font-black">JF</div>}
+                                                {dayIsJf(day) && <div className="text-[8px] uppercase font-black">JF</div>}
                                             </th>
                                         ))}
                                         <th className="border border-gray-300 p-2 bg-primary-50 sticky right-[225px] z-20 text-primary-800 font-black shadow-md w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">NET/J</th>
@@ -902,7 +904,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                     </tr>
                                     {!verrouille && (
                                         <tr className="bg-gray-50">
-                                            <th className="border border-gray-300 px-2 py-1 sticky left-0 z-20 bg-gray-50 text-[8px] font-black text-gray-400 uppercase tracking-widest text-left">
+                                            <th className="border border-gray-300 px-2 py-1 sticky left-0 z-20 bg-gray-50 text-[10px] font-black text-gray-400 uppercase tracking-widest text-left">
                                                 ✓ Présents · ≡ Répartir
                                             </th>
                                             {days.map(day => (
@@ -911,12 +913,12 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                         {/* Not on the whole farm: one click would mark everyone present. */}
                                                         {!toutes && (
                                                             <button type="button" onClick={() => markAllPresent(day)} title="Tous présents (opération à préciser)"
-                                                                className="w-4 h-4 rounded bg-green-100 hover:bg-green-200 text-green-700 text-[9px] font-black leading-none">✓</button>
+                                                                className="w-4 h-4 rounded bg-green-100 hover:bg-green-200 text-green-700 text-[11px] font-black leading-none">✓</button>
                                                         )}
                                                         <button type="button" onClick={() => openRepartition(day)} title={toutes ? 'Répartir toutes les divisions par effectif' : mode === 'equipe' ? "Répartir l'équipe par effectif" : 'Répartir par effectif'}
-                                                            className="w-4 h-4 rounded bg-primary-100 hover:bg-primary-200 text-primary-700 text-[9px] font-black leading-none">≡</button>
+                                                            className="w-4 h-4 rounded bg-primary-100 hover:bg-primary-200 text-primary-700 text-[11px] font-black leading-none">≡</button>
                                                     </div>
-                                                    {dayAPreciser(day) > 0 && <div className="text-[7px] font-black text-amber-700">{dayAPreciser(day)} P</div>}
+                                                    {dayAPreciser(day) > 0 && <div className="text-[9px] font-black text-amber-700">{dayAPreciser(day)} P</div>}
                                                 </th>
                                             ))}
                                             <th className="border border-gray-300 bg-gray-50 sticky right-[225px] z-20 w-[70px] min-w-[70px] max-w-[70px]"></th>
@@ -951,9 +953,9 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                         <div className="flex flex-col">
                                                             <span className="text-gray-900 leading-none mb-1 uppercase tracking-tighter">
                                                                 {emp.full_name}
-                                                                {emp.id === chefId && <span className="ml-1 px-1 rounded bg-amber-100 text-amber-700 text-[7px] font-black align-middle">CHEF</span>}
+                                                                {emp.id === chefId && <span className="ml-1 px-1 rounded bg-amber-100 text-amber-700 text-[9px] font-black align-middle">CHEF</span>}
                                                             </span>
-                                                            <span className="text-[7px] text-gray-400 font-black tracking-widest">{emp.matricule}{toutes && ` · ${emp.enterprise?.name ?? ''}`}</span>
+                                                            <span className="text-[9px] text-gray-400 font-black tracking-widest">{emp.matricule}{toutes && ` · ${emp.enterprise?.name ?? ''}`}</span>
                                                         </div>
                                                         {clipboard && (
                                                             <button
@@ -981,8 +983,8 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                                 className="border border-gray-200 p-1 text-center bg-slate-100 bg-[repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(148,163,184,0.18)_4px,rgba(148,163,184,0.18)_8px)] cursor-not-allowed select-none"
                                                             >
                                                                 <div className="font-black leading-tight text-slate-500">
-                                                                    <span className="text-[8px]">{autre.operation || (autre.present ? 'P' : '·')}</span>
-                                                                    <div className="text-[6px] uppercase leading-none mt-0.5 line-clamp-2">↗ {autre.division}</div>
+                                                                    <span className="text-[10px]">{autre.operation || (autre.present ? 'P' : '·')}</span>
+                                                                    <div className="text-[8px] uppercase leading-none mt-0.5 line-clamp-2">↗ {autre.division}</div>
                                                                 </div>
                                                             </td>
                                                         );
@@ -1000,19 +1002,19 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                         >
                                                             {record ? (
                                                                 <div className="font-black leading-tight">
-                                                                    {record.is_jf && <div className="text-[6px] text-purple-700 uppercase mb-0.5">JF</div>}
+                                                                    {record.is_jf && <div className="text-[8px] text-purple-700 uppercase mb-0.5">JF</div>}
                                                                     {isAPreciser(record) ? (
-                                                                        <span className="text-amber-700 text-[9px]" title="Présent — opération à préciser">P</span>
+                                                                        <span className="text-amber-700 text-[11px]" title="Présent — opération à préciser">P</span>
                                                                     ) : (
-                                                                        <span className="text-gray-700 text-[8px] uppercase">
+                                                                        <span className="text-gray-700 text-[10px] uppercase">
                                                                             {operations.find(o => o.id === record.operation_id)?.abbreviation || record.operation_id}
                                                                         </span>
                                                                     )}
-                                                                    <div className="text-[7px] text-gray-400">
+                                                                    <div className="text-[9px] text-gray-400">
                                                                         {blocs.find(b => b.id === record.bloc_id)?.name}
                                                                     </div>
-                                                                    {record.quantity > 0 && <div className="text-emerald-600 text-[8px]">{record.quantity}u</div>}
-                                                                    {record.hours > 0 && <div className="text-primary-600 text-[8px]">+{record.hours}h</div>}
+                                                                    {record.quantity > 0 && <div className="text-emerald-600 text-[10px]">{record.quantity}u</div>}
+                                                                    {record.hours > 0 && <div className="text-primary-600 text-[10px]">+{record.hours}h</div>}
                                                                 </div>
                                                             ) : '-'}
                                                             {canCopy && !clipboard && (
@@ -1033,7 +1035,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 <td className="border border-gray-200 p-2 text-center font-black text-primary-600 bg-primary-50 sticky right-[100px] z-10 shadow-sm w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">{totalHs > 0 ? formatNumber(totalHs, 2) : '-'}</td>
                                                 <td className="border border-gray-200 p-2 text-right font-black text-primary-900 bg-primary-100 sticky right-0 z-10 shadow-sm w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap overflow-hidden">
                                                     {formatNumber(totalNet)}
-                                                    {salaireFixe > 0 && <div className="text-[7px] font-black text-amber-700 uppercase" title="Salaire mensuel fixe">dont fixe {formatNumber(salaireFixe)}</div>}
+                                                    {salaireFixe > 0 && <div className="text-[9px] font-black text-amber-700 uppercase" title="Salaire mensuel fixe">dont fixe {formatNumber(salaireFixe)}</div>}
                                             </td>
                                             </tr>
                                         );
@@ -1041,15 +1043,15 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                 </tbody>
                                 <tfoot>
                                     <tr className="bg-yellow-50 font-black">
-                                        <td className="p-3 border border-gray-300 sticky left-0 z-10 bg-yellow-50 text-right uppercase text-[8px] tracking-widest text-orange-900">Net par jour</td>
+                                        <td className="p-3 border border-gray-300 sticky left-0 z-10 bg-yellow-50 text-right uppercase text-[10px] tracking-widest text-orange-900">Net par jour</td>
                                         {days.map(day => (
-                                            <td key={day} className="border border-gray-300 p-1 text-center text-orange-800 text-[8px] shadow-inner">
+                                            <td key={day} className="border border-gray-300 p-1 text-center text-orange-800 text-[10px] shadow-inner">
                                                 {summaryData.daily_totals[day] > 0 ? formatNumber(summaryData.daily_totals[day]) : '-'}
                                             </td>
                                         ))}
                                         <td colSpan="4" className="border border-gray-300 bg-green-700 text-white text-right px-4 py-3 uppercase tracking-widest text-xs">
                                             TOTAL NET : {formatNumber(Object.values(summaryData.daily_totals).reduce((a, b) => a + b, 0) + (summaryData.salaires || 0))} DH
-                                            {summaryData.salaires > 0 && <span className="block text-[9px] opacity-80">dont salaires fixes {formatNumber(summaryData.salaires)}</span>}
+                                            {summaryData.salaires > 0 && <span className="block text-[11px] opacity-80">dont salaires fixes {formatNumber(summaryData.salaires)}</span>}
                                         </td>
                                     </tr>
                                 </tfoot>
