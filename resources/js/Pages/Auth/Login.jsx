@@ -12,7 +12,9 @@ export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
-        remember: false,
+        // Checked by default: the session ends after SESSION_LIFETIME minutes without activity,
+        // and the phone app should stay signed in. A shared device unticks it.
+        remember: true,
     });
 
     useEffect(() => {
