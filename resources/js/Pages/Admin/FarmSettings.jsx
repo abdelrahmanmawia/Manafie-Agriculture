@@ -113,8 +113,8 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <div className="flex justify-between items-center w-full">
-                    <div className="flex flex-col">
+                <div className="flex justify-between items-center gap-3 w-full">
+                    <div className="flex flex-col min-w-0">
                         <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('settings')} - {farm.name}</h2>
                         {auth.user.role === 'super_admin' && <button
                             type="button"
@@ -131,7 +131,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                     </div>
                     <Link
                         href={route('dashboard', { farm_id: farm.id })}
-                        className="text-xs bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded font-bold transition-colors"
+                        className="shrink-0 text-center text-xs bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded font-bold transition-colors"
                     >
                         {t('back')} {t('dashboard')}
                     </Link>
@@ -140,11 +140,11 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
         >
             <Head title={`${t('settings')} ${farm.name}`} />
 
-            <div className="py-12">
+            <div className="py-6 sm:py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     {/* TABS */}
                     <div className="bg-white rounded-t-2xl shadow-sm border border-b-0 border-gray-100">
-                        <div className="flex space-x-1 px-4">
+                        <div className="flex sm:space-x-1 px-1 sm:px-4 overflow-x-auto">
                             {[
                                 { id: 'general', label: 'Général', icon: TAB_ICONS.general },
                                 { id: 'operations', label: 'Opérations', icon: TAB_ICONS.operations },
@@ -153,13 +153,13 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                 <button
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`px-4 py-3 text-sm font-bold uppercase tracking-wider border-b-2 transition-colors flex items-center ${
+                                    className={`px-2.5 sm:px-4 py-3 text-xs sm:text-sm font-bold uppercase tracking-wide sm:tracking-wider border-b-2 transition-colors flex items-center whitespace-nowrap shrink-0 ${
                                         activeTab === tab.id
                                             ? 'border-primary-600 text-primary-600'
                                             : 'border-transparent text-gray-500 hover:text-gray-700'
                                     }`}
                                 >
-                                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 mr-1.5 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={tab.icon} />
                                     </svg>
                                     {tab.label}
@@ -169,7 +169,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                     </div>
 
                     {/* TAB CONTENT */}
-                    <div className="bg-white rounded-b-2xl shadow-sm border border-t-0 border-gray-100 p-6">
+                    <div className="bg-white rounded-b-2xl shadow-sm border border-t-0 border-gray-100 p-3 sm:p-6">
                         {activeTab === 'general' && (
                             <div>
                                 <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Paramètres Généraux</h3>
@@ -234,11 +234,11 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                             <div>
                                 <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Gérer les Opérations</h3>
                                 {canWrite && (
-                                    <form onSubmit={submitOp} className="flex gap-2 mb-6 max-w-2xl">
+                                    <form onSubmit={submitOp} className="grid grid-cols-2 gap-2 sm:flex mb-6 max-w-2xl">
                                         <input
                                             type="text"
                                             placeholder="Ex: Récolte, Taille..."
-                                            className="flex-1 rounded-lg border-gray-300 text-sm"
+                                            className="col-span-2 sm:flex-1 rounded-lg border-gray-300 text-sm"
                                             value={opForm.data.name}
                                             onChange={e => opForm.setData('name', e.target.value)}
                                             required
@@ -246,7 +246,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                         <input
                                             type="text"
                                             placeholder="Abréviation (ex: REC)"
-                                            className="w-32 rounded-lg border-gray-300 text-sm"
+                                            className="min-w-0 sm:w-32 rounded-lg border-gray-300 text-sm"
                                             value={opForm.data.abbreviation}
                                             onChange={e => opForm.setData('abbreviation', e.target.value)}
                                         />
@@ -255,11 +255,11 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                             step="0.01"
                                             min="0"
                                             placeholder="Prix/unité (DH)"
-                                            className="w-36 rounded-lg border-gray-300 text-sm"
+                                            className="min-w-0 sm:w-36 rounded-lg border-gray-300 text-sm"
                                             value={opForm.data.unit_rate}
                                             onChange={e => opForm.setData('unit_rate', e.target.value)}
                                         />
-                                        <button type="submit" className="bg-primary-600 text-white px-4 py-2 rounded-lg font-bold" disabled={opForm.processing}>Ajouter</button>
+                                        <button type="submit" className="col-span-2 sm:col-auto bg-primary-600 text-white px-4 py-2 rounded-lg font-bold" disabled={opForm.processing}>Ajouter</button>
                                     </form>
                                 )}
                                 {Object.keys(opForm.errors).length > 0 && (
@@ -272,10 +272,10 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                     <table className="w-full text-sm">
                                         <thead className="bg-gray-100">
                                             <tr>
-                                                <th className="px-4 py-2 text-left font-bold text-gray-600">Opération</th>
-                                                <th className="px-4 py-2 text-left font-bold text-gray-600">Abréviation</th>
-                                                <th className="px-4 py-2 text-left font-bold text-gray-600">Prix/unité</th>
-                                                <th className="px-4 py-2 text-right font-bold text-gray-600">Actions</th>
+                                                <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600">Opération</th>
+                                                <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600">Abréviation</th>
+                                                <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600"><span className="sm:hidden">Prix</span><span className="hidden sm:inline">Prix/unité</span></th>
+                                                <th className="px-2 sm:px-4 py-2 text-right font-bold text-gray-600"><span className="hidden sm:inline">Actions</span></th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-200">
@@ -288,7 +288,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                         </tr>
                                                     )}
                                                     <tr className="bg-primary-50">
-                                                        <td className="px-4 py-2">
+                                                        <td className="px-2 sm:px-4 py-2">
                                                             <input
                                                                 type="text"
                                                                 className="w-full rounded-lg border-gray-300 text-sm"
@@ -297,7 +297,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                 required
                                                             />
                                                         </td>
-                                                        <td className="px-4 py-2">
+                                                        <td className="px-2 sm:px-4 py-2">
                                                             <input
                                                                 type="text"
                                                                 className="w-full rounded-lg border-gray-300 text-sm"
@@ -305,7 +305,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                 onChange={e => editOpForm.setData('abbreviation', e.target.value)}
                                                             />
                                                         </td>
-                                                        <td className="px-4 py-2">
+                                                        <td className="px-2 sm:px-4 py-2">
                                                             <input
                                                                 type="number"
                                                                 step="0.01"
@@ -316,17 +316,17 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                 onChange={e => editOpForm.setData('unit_rate', e.target.value)}
                                                             />
                                                         </td>
-                                                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                                                        <td className="px-2 sm:px-4 py-3 text-right sm:whitespace-nowrap">
                                                             <button
                                                                 onClick={submitEditOp}
-                                                                className="text-green-600 hover:text-green-800 text-xs font-bold mr-3"
+                                                                className="block sm:inline ml-auto text-green-600 hover:text-green-800 text-xs font-bold mb-2 sm:mb-0 sm:mr-3"
                                                                 disabled={editOpForm.processing}
                                                             >
                                                                 Enregistrer
                                                             </button>
                                                             <button
                                                                 onClick={() => setEditingOpId(null)}
-                                                                className="text-gray-500 hover:text-gray-700 text-xs font-bold"
+                                                                className="block sm:inline ml-auto text-gray-500 hover:text-gray-700 text-xs font-bold"
                                                             >
                                                                 Annuler
                                                             </button>
@@ -335,13 +335,13 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                     </Fragment>
                                                 ) : (
                                                     <tr key={op.id} className="hover:bg-gray-50">
-                                                        <td className="px-4 py-3 font-medium text-gray-700">{op.name}</td>
-                                                        <td className="px-4 py-3 text-xs text-gray-500 font-mono">{op.abbreviation || '-'}</td>
-                                                        <td className="px-4 py-3 text-xs text-gray-600">
-                                                            {op.unit_rate ? `${Number(op.unit_rate).toFixed(2)} DH/unité` : 'Journalier'}
+                                                        <td className="px-2 sm:px-4 py-3 font-medium text-gray-700">{op.name}</td>
+                                                        <td className="px-2 sm:px-4 py-3 text-xs text-gray-500 font-mono">{op.abbreviation || '-'}</td>
+                                                        <td className="px-2 sm:px-4 py-3 text-xs text-gray-600">
+                                                            {op.unit_rate ? <>{Number(op.unit_rate).toFixed(2)} DH<span className="hidden sm:inline">/unité</span></> : 'Journalier'}
                                                         </td>
-                                                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                                                            <div className="flex items-center justify-end gap-3">
+                                                        <td className="px-2 sm:px-4 py-3 text-right whitespace-nowrap">
+                                                            <div className="flex items-center justify-end gap-2 sm:gap-3">
                                                                 {canWrite && <button
                                                                     type="button"
                                                                     onClick={() => startEditOp(op)}
@@ -374,7 +374,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                             ))}
                                             {operations.length === 0 && (
                                                 <tr>
-                                                    <td colSpan="4" className="px-4 py-8 text-center text-gray-400 italic">Aucune opération</td>
+                                                    <td colSpan="4" className="px-2 sm:px-4 py-8 text-center text-gray-400 italic">Aucune opération</td>
                                                 </tr>
                                             )}
                                         </tbody>
@@ -526,11 +526,15 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                         <svg className={`w-4 h-4 text-purple-600 transition-transform ${isSectorExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                                                                                         </svg>
-                                                                                        <span className="font-bold text-purple-900 text-sm">{sector.name}</span>
-                                                                                        <span className="text-xs text-purple-600">({sectorParcelles.length} parcelle{sectorParcelles.length !== 1 ? 's' : ''})</span>
+                                                                                        <div className="min-w-0">
+                                                                                            <span className="font-bold text-purple-900 text-sm">{sector.name}</span>
+                                                                                            <span className="ml-2 text-xs text-purple-600 whitespace-nowrap">({sectorParcelles.length} parcelle{sectorParcelles.length !== 1 ? 's' : ''})</span>
+                                                                                            {/* On a phone the area and trees go under the name. */}
+                                                                                            <span className="block sm:hidden text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} arbres</span>
+                                                                                        </div>
                                                                                     </div>
                                                                                     <div className="flex items-center gap-2">
-                                                                                        <span className="text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} arbres</span>
+                                                                                        <span className="hidden sm:inline text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} arbres</span>
                                                                                         {canWrite && <button
                                                                                             type="button"
                                                                                             onClick={() => confirmDelete({
