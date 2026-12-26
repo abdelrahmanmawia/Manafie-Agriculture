@@ -86,29 +86,29 @@ export default function ConsumptionByOperation({ auth, consumptionByOperation, p
                                                     <table className="min-w-full divide-y divide-gray-200">
                                                         <thead className="bg-gray-50">
                                                             <tr>
-                                                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                                                <th scope="col" className="px-2 sm:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                                     Produit
                                                                 </th>
-                                                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                                                <th scope="col" className="px-2 sm:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                                     Quantité
                                                                 </th>
-                                                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                                                    Pourcentage
+                                                                <th scope="col" className="px-2 sm:px-6 py-2 sm:py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                                                    <span className="sm:hidden">%</span><span className="hidden sm:inline">Pourcentage</span>
                                                                 </th>
                                                             </tr>
                                                         </thead>
                                                         <tbody className="bg-white divide-y divide-gray-200">
                                                             {operationData.products_consumed.map((product, pIndex) => (
                                                                 <tr key={pIndex} className="hover:bg-gray-50 transition-colors">
-                                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                                                    <td className="px-2 sm:px-6 py-2 sm:py-4 sm:whitespace-nowrap text-[13px] sm:text-sm font-medium text-gray-900">
                                                                         {product.product_name}
                                                                     </td>
-                                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                                    <td className="px-2 sm:px-6 py-2 sm:py-4 whitespace-nowrap text-sm text-gray-600">
                                                                         <span className="inline-flex items-center px-2 py-1 rounded-md bg-purple-50 text-purple-700 text-xs font-medium">
                                                                             {formatNumber(product.quantity)} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                                    <td className="px-2 sm:px-6 py-2 sm:py-4 whitespace-nowrap text-sm text-gray-600">
                                                                         {formatNumber((product.quantity / operationData.total_quantity_consumed) * 100, 1)}%
                                                                     </td>
                                                                 </tr>

@@ -155,7 +155,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                             <thead className="bg-gray-50">
                                 <tr>
                                     {['Produit', 'Stock système', 'Compté', 'Écart', 'Valeur écart'].map((h, i) => (
-                                        <th key={h} className={`px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-right'}`}>{h}</th>
+                                        <th key={h} className={`px-2 sm:px-4 py-3 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-right'} ${i === 4 ? 'hidden sm:table-cell' : ''}`}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -166,22 +166,22 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                                 {Object.entries(groups).map(([category, items]) => (
                                     <Fragment key={category}>
                                         <tr className="bg-slate-800">
-                                            <td colSpan={5} className="px-4 py-2 text-xs font-bold text-white uppercase tracking-wider">{category}</td>
+                                            <td colSpan={5} className="px-2 sm:px-4 py-2 text-xs font-bold text-white uppercase tracking-wider">{category}</td>
                                         </tr>
                                         {items.map((row) => (
                                             <tr key={row.product_id} className={row.counted !== undefined ? 'bg-green-50/40' : ''}>
-                                                <td className="px-4 py-2">
-                                                    <div className="font-medium text-gray-900">{row.name}</div>
+                                                <td className="px-2 sm:px-4 py-2">
+                                                    <div className="font-medium text-gray-900 text-[13px] sm:text-sm leading-tight">{row.name}</div>
                                                     {row.last_count_date && (
                                                         <div className="text-xs text-gray-400">Compté le {new Date(`${row.last_count_date}T00:00:00`).toLocaleDateString('fr-FR')}</div>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-2 text-right whitespace-nowrap text-gray-600">
+                                                <td className="px-2 sm:px-4 py-2 text-right whitespace-nowrap text-gray-600 text-xs sm:text-sm">
                                                     <button type="button" onClick={() => setCount(row.product_id, String(row.quantity))} className="hover:text-green-700 hover:underline" title="Compté = stock système">
                                                         {formatNumber(row.quantity)} {unit(row.unit_type)}
                                                     </button>
                                                 </td>
-                                                <td className="px-4 py-2 text-right">
+                                                <td className="px-1 sm:px-4 py-2 text-right">
                                                     <input
                                                         type="number"
                                                         min="0"
@@ -189,13 +189,13 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                                                         inputMode="decimal"
                                                         value={row.counted ?? ''}
                                                         onChange={(e) => setCount(row.product_id, e.target.value)}
-                                                        className="w-28 border border-gray-300 rounded-lg text-sm px-2 py-1.5 text-right focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                                        className="w-[4.5rem] sm:w-28 border border-gray-300 rounded-lg text-sm px-2 py-1.5 text-right focus:ring-2 focus:ring-green-500 focus:border-green-500"
                                                     />
                                                 </td>
-                                                <td className={`px-4 py-2 text-right whitespace-nowrap font-semibold ${row.ecart === null || Math.abs(row.ecart) < 0.001 ? 'text-gray-400' : row.ecart > 0 ? 'text-green-700' : 'text-red-700'}`}>
+                                                <td className={`px-2 sm:px-4 py-2 text-right whitespace-nowrap text-xs sm:text-sm font-semibold ${row.ecart === null || Math.abs(row.ecart) < 0.001 ? 'text-gray-400' : row.ecart > 0 ? 'text-green-700' : 'text-red-700'}`}>
                                                     {row.ecart === null ? '—' : `${row.ecart > 0 ? '+' : ''}${formatNumber(row.ecart)}`}
                                                 </td>
-                                                <td className="px-4 py-2 text-right whitespace-nowrap text-gray-600">
+                                                <td className="hidden sm:table-cell px-4 py-2 text-right whitespace-nowrap text-gray-600">
                                                     {row.valeur === null || Math.abs(row.ecart) < 0.001 ? '—' : formatMAD(row.valeur)}
                                                 </td>
                                             </tr>
