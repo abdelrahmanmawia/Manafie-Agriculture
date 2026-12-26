@@ -36,23 +36,23 @@ export default function Index({ auth, enterprises, farm }) {
         >
             <Head title="Divisions" />
 
-            <div className="py-12">
+            <div className="py-6 sm:py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-10">
 
                     {/* Divisions de la Ferme — the actual division picker + management, the one
                         thing this page is for. */}
                     <div className="space-y-6">
-                        <div className="flex justify-between items-center">
+                        <div className="flex flex-wrap justify-between items-center gap-3 px-4 sm:px-0">
                             <div>
-                                <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Divisions de la Ferme</h3>
-                                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">
+                                <h3 className="text-lg sm:text-2xl font-black text-gray-900 uppercase tracking-tight">Divisions de la Ferme</h3>
+                                <p className="text-xs text-gray-500 mt-1">
                                     Choisissez une division pour gérer ses quinzaines de pointage.
                                 </p>
                             </div>
                             {farm && (peutSaisir(auth.user, 'pointage') && !auth.user.enterprise_id) && (
                                 <button
                                     onClick={() => setShowEntForm(!showEntForm)}
-                                    className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-full font-bold text-sm uppercase tracking-widest transition-all shadow-md"
+                                    className="bg-primary-600 hover:bg-primary-700 text-white px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest whitespace-nowrap transition-all shadow-md"
                                 >
                                     {showEntForm ? 'Annuler' : '+ Nouvelle Division'}
                                 </button>

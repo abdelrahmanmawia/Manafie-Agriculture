@@ -73,7 +73,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
             user={auth.user}
             header={
                 <div className="flex flex-col gap-3">
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
                         <div className="flex flex-col">
                             <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">
                                 Location / utilisation des véhicules
@@ -83,10 +83,10 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                             </span>
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={() => shiftPeriod(-1)} className="bg-gray-100 hover:bg-gray-200 px-4 py-1.5 rounded-full font-bold text-xs">
+                            <button onClick={() => shiftPeriod(-1)} className="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap">
                                 ← Période préc.
                             </button>
-                            <button onClick={() => shiftPeriod(1)} className="bg-gray-100 hover:bg-gray-200 px-4 py-1.5 rounded-full font-bold text-xs">
+                            <button onClick={() => shiftPeriod(1)} className="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-full font-bold text-xs whitespace-nowrap">
                                 Période suiv. →
                             </button>
                         </div>
@@ -138,7 +138,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                         </div>
                     )}
 
-                    <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">
+                    <p className="px-4 sm:px-0 text-xs text-gray-500">
                         Cliquez sur une case pour marquer/démarquer l'utilisation ce jour-là (au tarif journalier par défaut du véhicule).
                         Les jours grisés 🔒 appartiennent à une quinzaine clôturée et ne peuvent plus être modifiés.
                     </p>

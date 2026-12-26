@@ -48,7 +48,7 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
 
             <div className="py-6 sm:py-8">
                 <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 space-y-5">
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-end gap-3">
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-end gap-3 barre-filtres">
                         <div>
                             <label htmlFor="r_from" className="block text-xs font-bold text-gray-500 uppercase mb-1">Du</label>
                             <input id="r_from" type="date" className="rounded-lg border-gray-300 text-sm" value={filters.from} onChange={(e) => e.target.value && go({ from: e.target.value })} />

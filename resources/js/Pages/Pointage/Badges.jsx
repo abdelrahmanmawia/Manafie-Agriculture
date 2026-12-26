@@ -72,7 +72,7 @@ export default function Badges({ auth, employees, enterprises }) {
 
                     <section className="bg-white shadow-2xl sm:rounded-2xl border-t-8 border-primary-600 overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm">
+                            <table className="table-cartes min-w-full text-sm">
                                 <thead className="bg-gray-50">
                                     <tr className="text-left text-xs font-bold uppercase tracking-wider text-gray-500">
                                         <th className="px-4 py-3">

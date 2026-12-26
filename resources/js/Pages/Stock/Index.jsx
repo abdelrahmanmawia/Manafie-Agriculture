@@ -237,10 +237,10 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                         <p className="text-sm text-gray-500 mt-1">Gérez votre catalogue de produits et niveaux de stock</p>
                     </div>
                     {peutSaisir(auth.user, 'stock') && (
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <button
                                 onClick={() => setIsManagingCategories(true)}
-                                className="bg-white hover:bg-gray-50 text-gray-700 px-5 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm border border-gray-200 transition-all flex items-center gap-2"
+                                className="bg-white hover:bg-gray-50 text-gray-700 px-3 py-2.5 sm:px-5 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm border border-gray-200 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
@@ -249,7 +249,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                             </button>
                             <Link
                                 href={route('achats.fournisseurs.index')}
-                                className="bg-white hover:bg-gray-50 text-gray-700 px-5 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm border border-gray-200 transition-all flex items-center gap-2"
+                                className="bg-white hover:bg-gray-50 text-gray-700 px-3 py-2.5 sm:px-5 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm border border-gray-200 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -258,7 +258,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                             </Link>
                             <button
                                 onClick={openCreate}
-                                className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                                className="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -334,7 +334,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -900,8 +900,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                 <InputError message={sortieForm.errors.operation_id} className="mt-2" />
                                             </div>
 
-                                            <div className="grid grid-cols-3 gap-4 md:col-span-2">
-                                                <div>
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:col-span-2">
+                                                <div className="col-span-2 sm:col-span-1">
                                                     <InputLabel htmlFor="sortie_bloc_id" value="Bloc" />
                                                     <select
                                                         id="sortie_bloc_id"

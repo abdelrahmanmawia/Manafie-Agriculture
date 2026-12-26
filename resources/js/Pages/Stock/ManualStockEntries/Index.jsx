@@ -142,10 +142,10 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                         <p className="text-sm text-gray-500 mt-1">Enregistrez les consommations, transferts et ajustements de stock</p>
                     </div>
                     {canWrite && (
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <button
                                 onClick={() => setIsManagingTypes(true)}
-                                className="text-gray-500 hover:text-gray-700 px-4 py-3 rounded-xl font-bold uppercase tracking-widest text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
+                                className="text-gray-500 hover:text-gray-700 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-bold uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -155,7 +155,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                             </button>
                             <button
                                 onClick={() => setIsCreating(true)}
-                                className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                                className="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -173,8 +173,8 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Filters */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                            <div className="md:col-span-2">
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
+                            <div className="col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
                                 <div className="relative">
                                     <input
@@ -189,7 +189,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                     </svg>
                                 </div>
                             </div>
-                            <div>
+                            <div className="col-span-2 md:col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Type de Sortie</label>
                                 <select
                                     value={values.entry_type || ''}
@@ -253,7 +253,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -402,10 +402,10 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                         const over = product && Number(ligne.quantity) > Number(product.quantity_on_hand ?? 0);
                                         return (
                                             <div key={index}>
-                                                <div className="flex items-start gap-2">
+                                                <div className="flex flex-wrap sm:flex-nowrap items-start gap-2">
                                                     <select
                                                         aria-label={`Produit ${index + 1}`}
-                                                        className="flex-1 min-w-0 border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm text-sm"
+                                                        className="w-full sm:w-auto sm:flex-1 min-w-0 border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm text-sm"
                                                         value={ligne.product_id}
                                                         onChange={(e) => setLine(index, 'product_id', e.target.value)}
                                                         required
@@ -417,7 +417,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                                             </option>
                                                         ))}
                                                     </select>
-                                                    <div className="w-36 shrink-0">
+                                                    <div className="flex-1 sm:flex-none sm:w-36 shrink-0">
                                                         <div className="relative">
                                                             <input
                                                                 aria-label={`Quantité ${index + 1}`}
@@ -613,8 +613,8 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                         <InputError message={errors.operation_id} className="mt-2" />
                                     </div>
 
-                                    <div className="grid grid-cols-3 gap-4 md:col-span-2">
-                                        <div>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:col-span-2">
+                                        <div className="col-span-2 sm:col-span-1">
                                             <InputLabel htmlFor="bloc_id" value="Bloc" />
                                             <select
                                                 id="bloc_id"

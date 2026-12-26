@@ -206,7 +206,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                         {movements.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucune réception enregistrée pour ce fournisseur.</p>
                         ) : (
-                            <div className="overflow-x-auto"><table className="w-full text-sm">
+                            <div className="overflow-x-auto"><table className="table-cartes w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                         <th className="px-6 py-3 font-semibold">Date</th>

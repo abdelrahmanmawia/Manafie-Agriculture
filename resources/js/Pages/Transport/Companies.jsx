@@ -86,7 +86,7 @@ export default function Companies({ auth, companies }) {
                                 <div key={company.id} className={`border rounded-xl p-4 ${company.is_active ? 'border-gray-200' : 'border-gray-100 bg-gray-50 opacity-60'}`}>
                                     {editingId === company.id ? (
                                         <form onSubmit={(e) => submitEdit(e, company.id)} className="space-y-3">
-                                            <div className="flex gap-3">
+                                            <div className="flex flex-col sm:flex-row gap-3">
                                                 <div className="flex-1">
                                                     <InputLabel value="Nom" />
                                                     <TextInput
@@ -98,7 +98,7 @@ export default function Companies({ auth, companies }) {
                                                     />
                                                     <InputError message={editForm.errors.name} className="mt-1" />
                                                 </div>
-                                                <div className="w-56">
+                                                <div className="w-full sm:w-56">
                                                     <InputLabel value="RIB" />
                                                     <TextInput
                                                         className="block w-full"
@@ -158,7 +158,7 @@ export default function Companies({ auth, companies }) {
                         {canWrite && (
                             <form onSubmit={submitCreate} className="border-t mt-6 pt-6 space-y-3">
                                 <InputLabel value="Nouvelle Société" />
-                                <div className="flex gap-2">
+                                <div className="flex flex-col sm:flex-row gap-2">
                                     <TextInput
                                         className="block w-full"
                                         value={createForm.data.name}
@@ -167,7 +167,7 @@ export default function Companies({ auth, companies }) {
                                         required
                                     />
                                     <TextInput
-                                        className="block w-56"
+                                        className="block w-full sm:w-56"
                                         value={createForm.data.rib}
                                         onChange={(e) => createForm.setData('rib', e.target.value)}
                                         placeholder="RIB (optionnel)"

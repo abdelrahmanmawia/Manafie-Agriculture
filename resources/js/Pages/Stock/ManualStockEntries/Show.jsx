@@ -109,25 +109,25 @@ export default function Show({ auth, manualStockEntry }) {
                     </div>
 
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Quantité</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(manualStockEntry.quantity)} {UNIT_TYPE_LABELS[manualStockEntry.product?.unit_type] || manualStockEntry.product?.unit_type || ''}</p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Quantité</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(manualStockEntry.quantity)} {UNIT_TYPE_LABELS[manualStockEntry.product?.unit_type] || manualStockEntry.product?.unit_type || ''}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Qui a pris le produit</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Qui a pris le produit</p>
                             <p className="text-lg font-semibold text-gray-900 mt-1">
                                 {manualStockEntry.employee?.full_name || (manualStockEntry.employee_name ? (
                                     <>{manualStockEntry.employee_name} <span className="text-xs font-bold text-amber-600 uppercase">(externe)</span></>
                                 ) : 'N/A')}
                             </p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Véhicule</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Véhicule</p>
                             <p className="text-lg font-semibold text-gray-900 mt-1">{manualStockEntry.vehicle?.name || 'N/A'}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Opération</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Opération</p>
                             <p className="text-lg font-semibold text-gray-900 mt-1">{manualStockEntry.operation?.name || 'N/A'}</p>
                         </div>
                     </div>

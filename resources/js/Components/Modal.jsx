@@ -44,7 +44,7 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
                     hard-locks out any content above the vertical midpoint once the panel is
                     taller than the viewport, with no way to scroll up to it. */}
                 <div className="fixed inset-0 overflow-y-auto">
-                    <div className="flex min-h-full items-center justify-center px-4 py-6 sm:px-0">
+                    <div className="flex min-h-full items-center justify-center px-3 py-4 sm:px-0 sm:py-6">
                         <Transition.Child
                             as={Fragment}
                             enter="ease-out duration-300"
@@ -55,7 +55,7 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
                             <Dialog.Panel
-                                className={`bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full sm:mx-auto ${maxWidthClass}`}
+                                className={`w-full bg-white rounded-2xl sm:rounded-lg overflow-hidden shadow-xl transform transition-all sm:mx-auto ${maxWidthClass}`}
                             >
                                 {children}
                             </Dialog.Panel>

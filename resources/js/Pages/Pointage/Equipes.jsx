@@ -152,9 +152,9 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
                                             </div>
                                         </form>
                                     ) : (
-                                        <div className="flex items-center justify-between gap-3">
+                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                             <div className="min-w-0">
-                                                <p className="font-bold text-gray-800 truncate">
+                                                <p className="font-bold text-gray-800 sm:truncate">
                                                     {equipe.name}
                                                     {!equipe.is_active && <span className="ml-2 align-middle text-[10px] font-black uppercase tracking-wide bg-gray-200 text-gray-600 rounded px-1.5 py-0.5">Inactive</span>}
                                                 </p>
@@ -166,13 +166,13 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
                                                 </p>
                                             </div>
                                             {confirmingDeleteId === equipe.id ? (
-                                                <div className="flex items-center gap-2 shrink-0">
+                                                <div className="flex flex-wrap items-center gap-2 shrink-0">
                                                     <span className="text-xs text-gray-500">Supprimer ?</span>
                                                     <DangerButton type="button" disabled={deleteForm.processing} onClick={() => confirmDelete(equipe.id)}>Oui</DangerButton>
                                                     <SecondaryButton type="button" onClick={() => { setConfirmingDeleteId(null); deleteForm.clearErrors(); }}>Non</SecondaryButton>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-3 shrink-0">
+                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 shrink-0">
                                                     <button type="button" onClick={() => canManage && openMembers(equipe)} disabled={!canManage} className="text-xs font-bold text-primary-600 hover:text-primary-700 uppercase tracking-wide disabled:text-gray-400">
                                                         {equipe.employees_count} ouvrier(s)
                                                     </button>
@@ -182,10 +182,10 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
                                                                 <span className={`text-xs font-semibold ${equipe.is_active ? 'text-green-700' : 'text-gray-400'}`}>{equipe.is_active ? 'Active' : 'Inactive'}</span>
                                                                 <ToggleSwitch checked={equipe.is_active} onChange={() => toggleActive(equipe)} />
                                                             </span>
-                                                            <button type="button" onClick={() => startEdit(equipe)} className="text-gray-400 hover:text-gray-700" title="Modifier">
+                                                            <button type="button" onClick={() => startEdit(equipe)} className="p-1.5 -m-1.5 text-gray-400 hover:text-gray-700" title="Modifier">
                                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                             </button>
-                                                            <button type="button" onClick={() => setConfirmingDeleteId(equipe.id)} className="text-gray-400 hover:text-red-600" title="Supprimer">
+                                                            <button type="button" onClick={() => setConfirmingDeleteId(equipe.id)} className="p-1.5 -m-1.5 text-gray-400 hover:text-red-600" title="Supprimer">
                                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                             </button>
                                                         </>

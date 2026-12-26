@@ -1,6 +1,7 @@
 import './bootstrap';
 import '../css/app.css';
 import './utils/pwa'; // registers the app's service worker and keeps the install prompt
+import './utils/tableCartes'; // list tables read as cards on a phone (class table-cartes)
 
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';

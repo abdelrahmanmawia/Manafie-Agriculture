@@ -227,7 +227,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
 
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm">
+                            <table className="table-cartes min-w-full text-sm">
                                 <thead className="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-600">
                                     <tr>
                                         <th className="px-4 py-3">Période</th>
@@ -312,7 +312,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                         )}
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                             <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm">
+                                <table className="table-cartes min-w-full text-sm">
                                     <thead className="bg-gray-50 text-left text-xs font-bold uppercase tracking-wide text-gray-600">
                                         <tr>
                                             <th className="px-4 py-3">Période</th>

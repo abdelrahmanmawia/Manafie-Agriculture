@@ -116,7 +116,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 flex flex-wrap items-end gap-4">
+                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 flex flex-wrap items-end gap-4 barre-filtres">
                         <div>
                             <label className="block text-xs font-medium text-gray-600 mb-1">Date du comptage</label>
                             <input type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => e.target.value && visit({ date: e.target.value })} className={input} />

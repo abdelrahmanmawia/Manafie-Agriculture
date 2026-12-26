@@ -140,6 +140,7 @@ export default {
     account_role: 'Rôle du compte',
     ferme_admin: 'Admin de Ferme',
     data_entry_personnel: 'Personnel de Saisie',
+    super_admin: 'Super administrateur',
     global_enterprise: 'Global (Toutes les Fermes)',
     login: 'Connexion',
     remember_me: 'Se souvenir de moi',

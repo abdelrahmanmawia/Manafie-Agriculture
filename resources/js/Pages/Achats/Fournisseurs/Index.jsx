@@ -71,7 +71,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                     {peutSaisir(auth.user, 'achats') && (
                         <button
                             onClick={() => { createForm.reset(); createForm.clearErrors(); setIsCreating(true); }}
-                            className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                            className="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -111,7 +111,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                         {filtered.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucun fournisseur trouvé.</p>
                         ) : (
-                            <div className="overflow-x-auto"><table className="w-full text-sm">
+                            <div className="overflow-x-auto"><table className="table-cartes w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                         <th className="px-6 py-3 font-semibold">Nom</th>

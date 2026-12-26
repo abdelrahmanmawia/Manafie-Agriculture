@@ -170,10 +170,10 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                         <p className="text-sm text-gray-500 mt-1">Parc de véhicules et équipement agricole de la ferme</p>
                     </div>
                     {canManageTypes && (
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             <button
                                 onClick={() => setIsManagingTypes(true)}
-                                className="text-gray-500 hover:text-gray-700 px-4 py-3 rounded-xl font-bold uppercase tracking-widest text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
+                                className="text-gray-500 hover:text-gray-700 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-bold uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -183,7 +183,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                             </button>
                             <button
                                 onClick={() => setIsManagingEquipmentTypes(true)}
-                                className="text-gray-500 hover:text-gray-700 px-4 py-3 rounded-xl font-bold uppercase tracking-widest text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
+                                className="text-gray-500 hover:text-gray-700 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-bold uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center gap-2"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -193,7 +193,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                             </button>
                             <button
                                 onClick={openCreate}
-                                className="bg-gray-700 hover:bg-gray-800 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                                className="bg-gray-700 hover:bg-gray-800 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -210,38 +210,38 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Total Actifs</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(vehicles.length)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Total Actifs</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(vehicles.length)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-gray-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-gray-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">{TYPE_ICON.other}</svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Actifs</p>
-                                    <p className="text-2xl font-bold text-green-600 mt-1">{formatInt(activeCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Actifs</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-green-600 mt-1">{formatInt(activeCount)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-green-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Équipement</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(equipmentCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Équipement</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(equipmentCount)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-amber-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">{EQUIPMENT_ICON}</svg>
                                 </div>
                             </div>
@@ -315,7 +315,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Véhicule</th>

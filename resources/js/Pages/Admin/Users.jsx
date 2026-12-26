@@ -242,7 +242,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     <div className="bg-white p-6 shadow-sm sm:rounded-2xl border border-gray-100 overflow-x-auto">
                         <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-4">{t('application_users')}</h3>
-                        <table className="min-w-full divide-y divide-gray-200 text-sm">
+                        <table className="table-cartes min-w-full divide-y divide-gray-200 text-sm">
                             <thead className="bg-gray-50">
                                 <tr className="text-left text-xs font-bold uppercase tracking-wider text-gray-500">
                                     <th className="px-4 py-3">{t('name')}</th>

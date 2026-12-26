@@ -290,7 +290,7 @@ export default function Irrigation({ auth, journaux, filters, blocs, secteurs, e
                         <p className="text-xs text-gray-500">Vous pouvez saisir et corriger les feuilles d'aujourd'hui et d'hier. Pour un jour plus ancien, voyez le technicien.</p>
                     )}
 
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 flex flex-wrap items-end gap-3">
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 sm:p-4 flex flex-wrap items-end gap-3 barre-filtres">
                         <div>
                             <label htmlFor="f_from" className="block text-xs font-bold text-gray-500 uppercase mb-1">Du</label>
                             <input id="f_from" type="date" className="rounded-lg border-gray-300 text-sm" value={values.from || ''} onChange={(e) => set('from', e.target.value)} />

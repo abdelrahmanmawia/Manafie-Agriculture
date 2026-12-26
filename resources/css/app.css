@@ -1,3 +1,83 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* A list table marked `table-cartes` reads as cards on a phone: each row a card, each cell a
+   line "COLUMN  value" (the column's name is copied onto the cell by utils/tableCartes.js).
+   The first cell is the card's title; a cell whose column is "Actions" (no label) sits at
+   the bottom of the card, its buttons in a row. From 640px up it is the ordinary table. */
+@media (max-width: 639px) {
+    table.table-cartes,
+    table.table-cartes tbody,
+    table.table-cartes tfoot,
+    table.table-cartes tr,
+    table.table-cartes td {
+        display: block;
+        width: 100%;
+    }
+    table.table-cartes { min-width: 0 !important; }
+    table.table-cartes thead { display: none; }
+    table.table-cartes tbody { border-top: 0; }
+    table.table-cartes tfoot tr { background: rgb(249 250 251); }
+    table.table-cartes tr {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgb(229 231 235);
+    }
+    table.table-cartes td {
+        padding: 0.2rem 0 !important;
+        white-space: normal !important;
+        text-align: right !important;
+        font-size: 0.8125rem;
+        border: 0 !important;
+    }
+    table.table-cartes td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+    }
+    table.table-cartes td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        text-align: left;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: rgb(156 163 175);
+    }
+    table.table-cartes td:first-child {
+        display: block;
+        text-align: left !important;
+        font-size: 0.9375rem;
+        font-weight: 700;
+        padding-bottom: 0.35rem !important;
+    }
+    table.table-cartes td:first-child::before { content: none; }
+    table.table-cartes td:not([data-label]):not(:first-child) {
+        text-align: left !important;
+        padding-top: 0.5rem !important;
+    }
+    table.table-cartes td:not([data-label]):not(:first-child) > div {
+        justify-content: flex-start;
+        gap: 1.25rem;
+    }
+    table.table-cartes td:empty { display: none; }
+}
+
+/* A filter bar marked `barre-filtres` (fields side by side from 640px) is two equal columns on
+   a phone, each field the column's width; a wider item (search, a note, a checkbox line, the
+   "Effacer" link) takes the whole line. */
+@media (max-width: 639px) {
+    .barre-filtres {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .barre-filtres > * { min-width: 0 !important; }
+    .barre-filtres select,
+    .barre-filtres input:not([type="checkbox"]):not([type="radio"]) { width: 100%; }
+    .barre-filtres > span,
+    .barre-filtres > button,
+    .barre-filtres > label,
+    .barre-filtres > .flex-1 { grid-column: 1 / -1; }
+}

@@ -171,13 +171,13 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                         <option value="none">Sans équipe — {equipeCount('none')}</option>
                                     </select>
                                 )}
-                                <form onSubmit={handleSearch} className="flex gap-2">
+                                <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
                                     <input
                                         type="text"
                                         placeholder="Rechercher..."
                                         value={localSearch}
                                         onChange={(e) => setLocalSearch(e.target.value)}
-                                        className="rounded-xl border-gray-200 bg-gray-50 text-sm px-4 py-2 w-64"
+                                        className="rounded-xl border-gray-200 bg-gray-50 text-sm px-4 py-2 w-full sm:w-64"
                                     />
                                     {localSearch && (
                                         <button

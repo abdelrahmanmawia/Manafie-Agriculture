@@ -314,18 +314,18 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                     )}
 
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Pleins Enregistrés</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(fuelTransactions.length)}</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Pleins Enregistrés</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(fuelTransactions.length)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Carburant Total</p>
-                            <p className="text-2xl font-bold text-orange-600 mt-1">{formatNumber(totalFuelLiters, 0)} L</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Carburant Total</p>
+                            <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{formatNumber(totalFuelLiters, 0)} L</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Coût Carburant Total</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalFuelCost)}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Coût Carburant Total</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalFuelCost)}</p>
                         </div>
                     </div>
 
@@ -456,25 +456,25 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     Voir la grille →
                                 </Link>
                             </div>
-                            <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
                                 <div className="bg-purple-50 rounded-xl p-4">
-                                    <p className="text-sm text-gray-500">Jours Loués (total)</p>
-                                    <p className="text-2xl font-bold text-purple-700 mt-1">{formatInt(totalLocationDays)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Jours Loués (total)</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-purple-700 mt-1">{formatInt(totalLocationDays)}</p>
                                 </div>
                                 <div className="bg-purple-50 rounded-xl p-4">
-                                    <p className="text-sm text-gray-500">Montant Total</p>
-                                    <p className="text-2xl font-bold text-purple-700 mt-1">{formatMAD(totalLocationAmount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Montant Total</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-purple-700 mt-1">{formatMAD(totalLocationAmount)}</p>
                                 </div>
                                 <div className="bg-gray-50 rounded-xl p-4">
-                                    <p className="text-sm text-gray-500">Tarif Journalier par Défaut</p>
-                                    <p className="text-2xl font-bold text-gray-800 mt-1">
+                                    <p className="text-xs sm:text-sm text-gray-500">Tarif Journalier par Défaut</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-800 mt-1">
                                         {vehicle.default_daily_rate ? formatMAD(vehicle.default_daily_rate) : 'Non défini'}
                                     </p>
                                 </div>
                             </div>
                             {locationUsages.length > 0 && (
                                 <div className="px-6 pb-6">
-                                    <table className="min-w-full divide-y divide-gray-200 text-sm">
+                                    <table className="table-cartes min-w-full divide-y divide-gray-200 text-sm">
                                         <thead>
                                             <tr>
                                                 <th className="py-2 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>

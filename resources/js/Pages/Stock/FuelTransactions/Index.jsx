@@ -54,8 +54,8 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Filters */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-                            <div className="md:col-span-2">
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
+                            <div className="col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
                                 <div className="relative">
                                     <input
@@ -70,7 +70,7 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                     </svg>
                                 </div>
                             </div>
-                            <div>
+                            <div className="col-span-2 md:col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Véhicule</label>
                                 <select
                                     value={values.vehicle_id || ''}
@@ -130,7 +130,7 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">

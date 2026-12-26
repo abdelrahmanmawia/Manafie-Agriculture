@@ -62,40 +62,40 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Alertes Actives</p>
-                                    <p className="text-2xl font-bold text-red-600 mt-1">{formatInt(activeCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Alertes Actives</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(activeCount)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-red-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-red-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Dont Stock Faible</p>
-                                    <p className="text-2xl font-bold text-orange-600 mt-1">{formatInt(lowStockCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Dont Stock Faible</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{formatInt(lowStockCount)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-orange-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10l8-4m-8 4L4 7m8 4v10" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Résolues</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(resolvedCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Résolues</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(resolvedCount)}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-green-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                     </svg>
@@ -121,7 +121,7 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Produit</th>

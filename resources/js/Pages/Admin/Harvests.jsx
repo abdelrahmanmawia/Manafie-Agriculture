@@ -462,7 +462,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                         </div>
 
                         <div className="overflow-x-auto -mx-6 sm:mx-0">
-                            <table className="min-w-full divide-y divide-gray-200 text-sm">
+                            <table className="table-cartes min-w-full divide-y divide-gray-200 text-sm">
                                 <thead className="bg-gray-50">
                                     <tr className="text-left text-xs font-bold uppercase tracking-wider text-gray-500">
                                         <th className="px-4 py-3 text-center">

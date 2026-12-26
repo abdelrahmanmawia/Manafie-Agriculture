@@ -4,9 +4,9 @@
 // one standard, and gives every dashboard the same optional right-side action-button slot.
 export default function DashboardHeader({ title, actions }) {
     return (
-        <div className="flex justify-between items-center w-full">
+        <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 w-full">
             <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{title}</h2>
-            {actions && <div className="flex gap-2">{actions}</div>}
+            {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
     );
 }

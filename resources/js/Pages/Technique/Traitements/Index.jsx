@@ -422,7 +422,7 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
                         </div>
                     )}
 
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-end gap-3">
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-wrap items-end gap-3 barre-filtres">
                         <div>
                             <label htmlFor="f_type" className="block text-xs font-bold text-gray-500 uppercase mb-1">Type</label>
                             <select id="f_type" className="rounded-lg border-gray-300 text-sm" value={values.type || ''} onChange={(e) => set('type', e.target.value)}>
@@ -462,7 +462,7 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
                             </p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm">
+                                <table className="table-cartes min-w-full text-sm">
                                     <thead>
                                         <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50">
                                             <th className="px-4 py-3">Ordre</th>

@@ -571,7 +571,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                                         required
                                                                                                     />
                                                                                                     {parcelleForm.errors.name && <div className="text-red-500 text-[10px]">{parcelleForm.errors.name}</div>}
-                                                                                                    <div className="grid grid-cols-4 gap-2">
+                                                                                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                                                                         <input
                                                                                                             type="number"
                                                                                                             placeholder="Hass"

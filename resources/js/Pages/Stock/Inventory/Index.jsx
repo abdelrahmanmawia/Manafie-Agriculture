@@ -79,7 +79,7 @@ export default function Index({ auth, stockInventory, categories }) {
                     <div className="flex flex-wrap items-center gap-3">
                         <a
                             href={exportHref('stock.inventory.export-excel')}
-                            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-2 text-xs"
+                            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 text-xs"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -88,7 +88,7 @@ export default function Index({ auth, stockInventory, categories }) {
                         </a>
                         <a
                             href={exportHref('stock.inventory.export-pdf')}
-                            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-2 text-xs"
+                            className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 text-xs"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -98,7 +98,7 @@ export default function Index({ auth, stockInventory, categories }) {
                         {peutSaisir(auth.user, 'stock') && (<>
                             <Link
                                 href={route('stock.inventory.comptage', selectedCategory ? { category_id: selectedCategory } : {})}
-                                className="bg-white hover:bg-gray-50 text-green-700 border border-green-200 px-4 py-3 rounded-xl font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-2 text-xs"
+                                className="bg-white hover:bg-gray-50 text-green-700 border border-green-200 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2 text-xs"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -107,7 +107,7 @@ export default function Index({ auth, stockInventory, categories }) {
                             </Link>
                             <Link
                                 href={route('stock.movements.index') + '?action=receive'}
-                                className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -124,18 +124,18 @@ export default function Index({ auth, stockInventory, categories }) {
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Articles en Stock</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(stockInventory.length)}</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Articles en Stock</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stockInventory.length)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Stock Faible</p>
-                            <p className="text-2xl font-bold text-red-600 mt-1">{formatInt(lowStockCount)}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Stock Faible</p>
+                            <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(lowStockCount)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Valeur Totale</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalValue)}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Valeur Totale</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalValue)}</p>
                         </div>
                     </div>
 
@@ -190,7 +190,7 @@ export default function Index({ auth, stockInventory, categories }) {
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Produit</th>

@@ -83,7 +83,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                     {peutSaisir(auth.user, 'stock') && (
                         <button
                             onClick={() => setIsReceiving(true)}
-                            className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                            className="bg-green-600 hover:bg-green-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -99,8 +99,8 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-                            <div className="md:col-span-2">
+                        <div className="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
+                            <div className="col-span-2">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
                                 <input
                                     type="text"
@@ -110,7 +110,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
                                 />
                             </div>
-                            <div>
+                            <div className="col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
                                 <select value={values.movement_type || ''} onChange={(e) => set('movement_type', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500">
                                     <option value="">Tous</option>
@@ -119,7 +119,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                     <option value="adjustment">Ajustements</option>
                                 </select>
                             </div>
-                            <div>
+                            <div className="col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Produit</label>
                                 <select value={values.product_id || ''} onChange={(e) => set('product_id', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500">
                                     <option value="">Tous</option>
@@ -160,7 +160,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
+                                <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>

@@ -47,22 +47,22 @@ export default function Show({ auth, fuelTransaction }) {
                     </div>
 
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Quantité</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(fuelTransaction.quantity_liters)} L</p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Quantité</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(fuelTransaction.quantity_liters)} L</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Prix / Litre</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{fuelTransaction.unit_price_per_liter ? formatMAD(fuelTransaction.unit_price_per_liter) : 'N/A'}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Prix / Litre</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{fuelTransaction.unit_price_per_liter ? formatMAD(fuelTransaction.unit_price_per_liter) : 'N/A'}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Coût Total</p>
-                            <p className="text-2xl font-bold text-orange-600 mt-1">{fuelTransaction.total_cost ? formatMAD(fuelTransaction.total_cost) : 'N/A'}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Coût Total</p>
+                            <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{fuelTransaction.total_cost ? formatMAD(fuelTransaction.total_cost) : 'N/A'}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Date</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatDate(fuelTransaction.date)}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Date</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatDate(fuelTransaction.date)}</p>
                         </div>
                     </div>
 

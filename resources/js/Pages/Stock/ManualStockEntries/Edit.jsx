@@ -244,8 +244,8 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                             <InputError message={errors.operation_id} className="mt-2" />
                                         </div>
 
-                                        <div className="grid grid-cols-3 gap-4">
-                                            <div>
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                                            <div className="col-span-2 sm:col-span-1">
                                                 <InputLabel htmlFor="bloc_id" value="Bloc" />
                                                 <select
                                                     id="bloc_id"

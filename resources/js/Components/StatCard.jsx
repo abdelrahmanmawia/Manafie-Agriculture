@@ -46,10 +46,10 @@ export default function StatCard({ label, value, icon, tone = 'gray', href, tren
     return (
         <Wrapper
             {...wrapperProps}
-            className={`group relative block bg-white rounded-2xl border border-gray-100 border-l-4 ${palette.border} shadow-sm p-5 ${href ? `${palette.hoverBorder} hover:shadow-md transition-all` : ''}`}
+            className={`group relative block bg-white rounded-2xl border border-gray-100 border-l-4 ${palette.border} shadow-sm p-3.5 sm:p-5 ${href ? `${palette.hoverBorder} hover:shadow-md transition-all` : ''}`}
         >
             <div className="flex items-start justify-between gap-2">
-                <span className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">{label}</span>
+                <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider sm:tracking-widest text-gray-400 leading-tight">{label}</span>
                 {icon && (
                     <svg className={`w-[18px] h-[18px] shrink-0 ${palette.icon}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         {icon}
@@ -57,14 +57,14 @@ export default function StatCard({ label, value, icon, tone = 'gray', href, tren
                 )}
             </div>
 
-            <div className="mt-2.5 font-mono tabular-nums text-3xl font-semibold tracking-tight text-gray-900">
+            <div className="mt-2 sm:mt-2.5 font-mono tabular-nums text-xl sm:text-3xl font-semibold tracking-tight text-gray-900 whitespace-nowrap">
                 {value}
             </div>
 
             {showFooter && (
-                <div className="mt-3.5 flex items-center justify-between min-h-[22px]">
+                <div className="mt-2.5 sm:mt-3.5 flex items-center justify-between min-h-[22px]">
                     {trend ? (
-                        <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${TREND_STYLES[trend.direction] || TREND_STYLES.flat}`}>
+                        <span className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] leading-tight font-bold px-2 py-0.5 rounded-full ${TREND_STYLES[trend.direction] || TREND_STYLES.flat}`}>
                             <TrendIcon direction={trend.direction} />
                             {trend.label}
                         </span>

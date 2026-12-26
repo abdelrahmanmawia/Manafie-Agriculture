@@ -63,56 +63,56 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     <ReportPeriodPicker routeName="stock.reports.movement-history" period={period} extra={movementType ? { movement_type: movementType } : {}} />
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Total Mouvements</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(totalCount)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Total Mouvements</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(totalCount)}</p>
                                     <p className="text-xs text-gray-500 mt-1">dont {formatInt(stat('adjustment', 'count'))} ajustement(s)</p>
                                 </div>
-                                <div className="h-12 w-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-primary-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Entrées</p>
-                                    <p className="text-2xl font-bold text-green-600 mt-1">{formatInt(stat('in', 'count'))}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Entrées</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-green-600 mt-1">{formatInt(stat('in', 'count'))}</p>
                                     <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('in', 'value'))}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-green-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-green-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Sorties</p>
-                                    <p className="text-2xl font-bold text-red-600 mt-1">{formatInt(stat('out', 'count'))}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Sorties</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(stat('out', 'count'))}</p>
                                     <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('out', 'value'))}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-red-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-red-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Entrées − Sorties</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatMAD(stat('in', 'value') - stat('out', 'value'))}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Entrées − Sorties</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(stat('in', 'value') - stat('out', 'value'))}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-purple-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
@@ -148,7 +148,7 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto">
-                                    <table className="min-w-full divide-y divide-gray-200">
+                                    <table className="table-cartes min-w-full divide-y divide-gray-200">
                                         <thead className="bg-gray-50">
                                             <tr>
                                                 <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
