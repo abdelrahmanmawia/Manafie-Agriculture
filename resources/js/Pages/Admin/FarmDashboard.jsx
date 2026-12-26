@@ -233,13 +233,13 @@ export default function FarmDashboard({
                         unique to the Hub, it has no per-zone equivalent. */}
                     {canAccessPointage && (
                     <div className="space-y-6">
-                        <div className="flex justify-between items-center">
-                            <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Pointage &amp; Paie</h3>
+                        <div className="flex justify-between items-center gap-3 px-4 sm:px-0">
+                            <h3 className="text-lg sm:text-2xl font-black text-gray-900 uppercase tracking-tight">Pointage &amp; Paie</h3>
                             <Link
                                 href={route('analytics.index')}
-                                className="text-sm font-bold text-primary-600 hover:text-primary-800 uppercase tracking-widest"
+                                className="text-xs sm:text-sm font-bold text-primary-600 hover:text-primary-800 uppercase tracking-wide sm:tracking-widest text-right"
                             >
-                                Voir l'Analyse Complète →
+                                <span className="sm:hidden">Analyses →</span><span className="hidden sm:inline">Voir l'Analyse Complète →</span>
                             </Link>
                         </div>
 
@@ -253,7 +253,7 @@ export default function FarmDashboard({
                                         <ResponsiveContainer width="100%" height="100%">
                                             <LineChart data={payrollTrend.map(p => ({ ...p, court: periodeCourte(p.start_date) }))} margin={{ left: 4, right: 28 }}>
                                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                                                <XAxis dataKey="court" tick={{ fontSize: 11, fontWeight: 600 }} interval={0} />
+                                                <XAxis dataKey="court" tick={{ fontSize: 11, fontWeight: 600 }} interval="preserveStartEnd" minTickGap={8} />
                                                 <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={milliers} />
                                                 <Tooltip formatter={(value) => [formatMAD(value), 'Net']} labelFormatter={(court, items) => items?.[0]?.payload?.label || court} />
                                                 <Line type="monotone" dataKey="total_net" stroke="#10b981" strokeWidth={4} dot={{ r: 6 }} />
