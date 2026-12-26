@@ -129,12 +129,12 @@ export default function History({ auth, employees, periods, history, selectedEnt
                             <table className="min-w-full border-separate border-spacing-0 text-sm">
                                 <thead>
                                     <tr>
-                                        <th className="border-b border-r border-gray-200 p-3 sticky top-0 sm:left-0 z-30 bg-gray-100 min-w-[170px] sm:min-w-[240px] text-left text-xs font-extrabold uppercase tracking-wide text-gray-600">Salarié</th>
+                                        <th className="border-b border-r border-gray-200 p-2 sm:p-3 sticky top-0 left-0 z-30 bg-gray-100 min-w-[120px] max-w-[130px] sm:max-w-none sm:min-w-[240px] text-left text-xs font-extrabold uppercase tracking-wide text-gray-600">Salarié</th>
                                         {periodesVues.map(period => (
-                                            <th key={period.key} className="border-b border-r border-gray-200 p-2 sticky top-0 z-20 bg-gray-100 min-w-[120px] text-center">
+                                            <th key={period.key} className="border-b border-r border-gray-200 p-1.5 sm:p-2 sticky top-0 z-20 bg-gray-100 min-w-[84px] sm:min-w-[120px] text-center">
                                                 <div className="flex flex-col items-center gap-1">
-                                                    <span className="text-xs font-extrabold text-gray-800">{period.label}</span>
-                                                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${STATUTS[period.statut]?.classe ?? ''}`}>{STATUTS[period.statut]?.label}</span>
+                                                    <span className="text-[11px] sm:text-xs font-extrabold text-gray-800 leading-tight">{period.label}</span>
+                                                    <span className={`text-[10px] sm:text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full ${STATUTS[period.statut]?.classe ?? ''}`}>{STATUTS[period.statut]?.label}</span>
                                                 </div>
                                             </th>
                                         ))}
@@ -144,9 +144,9 @@ export default function History({ auth, employees, periods, history, selectedEnt
                                 <tbody>
                                     {rows.map(emp => (
                                         <tr key={emp.id} className="hover:bg-primary-50/50 group">
-                                            <td className="border-b border-r border-gray-100 px-3 py-2 sm:sticky sm:left-0 z-10 bg-white group-hover:bg-primary-50">
-                                                <span className="block font-bold text-gray-900 leading-tight">{emp.full_name}</span>
-                                                <span className="block text-[11px] text-gray-500 leading-tight mt-0.5">{emp.matricule} • {emp.cin || 'Pas de CIN'}{emp.enterprise?.name ? ` • ${emp.enterprise.name}` : ''}{!emp.is_active ? ' • inactif' : ''}</span>
+                                            <td className="border-b border-r border-gray-100 px-2 sm:px-3 py-2 sticky left-0 z-10 bg-white group-hover:bg-primary-50 max-w-[130px] sm:max-w-none">
+                                                <span className="block font-bold text-gray-900 leading-tight text-[13px] sm:text-sm">{emp.full_name}</span>
+                                                <span className="block text-[11px] text-gray-500 leading-tight mt-0.5">{emp.matricule} • {emp.cin || 'Pas de CIN'}{emp.enterprise?.name && <span className="hidden sm:inline">{` • ${emp.enterprise.name}`}</span>}{!emp.is_active ? ' • inactif' : ''}</span>
                                             </td>
                                             {periodesVues.map(period => {
                                                 const l = ligne(emp, period);
@@ -186,7 +186,7 @@ export default function History({ auth, employees, periods, history, selectedEnt
                                 </tbody>
                                 <tfoot>
                                     <tr className="text-white font-bold">
-                                        <td className="p-3 sticky bottom-0 sm:left-0 bg-gray-900 z-30 text-xs uppercase tracking-wide text-right">Total période</td>
+                                        <td className="p-2 sm:p-3 sticky bottom-0 left-0 bg-gray-900 z-30 text-[10px] sm:text-xs uppercase tracking-wide text-right">Total période</td>
                                         {periodesVues.map(period => (
                                             <td key={period.key} className="p-3 sticky bottom-0 z-20 bg-gray-900 text-center text-green-300 whitespace-nowrap">
                                                 {formatNumber(rows.reduce((s, emp) => s + montant(emp, period), 0))}
