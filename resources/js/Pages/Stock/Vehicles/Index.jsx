@@ -236,7 +236,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-xs sm:text-sm text-gray-500">Équipement</p>
@@ -341,18 +341,25 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                                                 {getIcon(vehicle)}
                                                             </svg>
                                                         </div>
-                                                        <div className="ml-4">
-                                                            <div className="text-sm font-medium text-gray-900">
+                                                        <div className="ml-4 min-w-0 flex-1">
+                                                            <div className="text-sm font-medium text-gray-900 flex items-baseline justify-between gap-3">
+                                                                <span>
                                                                 {vehicle.name}
                                                                 {vehicle.quantity > 1 && (
                                                                     <span className="ml-1.5 text-xs font-semibold text-gray-500">×{vehicle.quantity}</span>
                                                                 )}
+                                                                </span>
+                                                                {/* On a phone the card's title row carries the state, which has no line of its own there. */}
+                                                                <span className={`sm:hidden shrink-0 px-2 py-0.5 text-[11px] font-semibold rounded-full ${statusMeta.className}`}>{statusMeta.label}</span>
                                                             </div>
-                                                            <div className="text-xs text-gray-500">{vehicle.plate_number || vehicle.serial_number || '—'}</div>
+                                                            <div className="text-xs text-gray-500 max-sm:hidden">{vehicle.plate_number || vehicle.serial_number || '—'}</div>
+                                                            <div className="text-xs text-gray-500 font-normal sm:hidden">
+                                                                {[ASSET_TYPE_LABELS[vehicle.asset_type] || vehicle.asset_type, vehicle.plate_number || vehicle.serial_number].filter(Boolean).join(' · ')}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${vehicle.asset_type === 'equipment' ? 'bg-purple-100 text-purple-800' : 'bg-primary-100 text-primary-800'}`}>
                                                         {ASSET_TYPE_LABELS[vehicle.asset_type] || vehicle.asset_type}
                                                     </span>
@@ -360,13 +367,13 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                                     {typeLabelsFor(vehicle.asset_type)[vehicle.type] || vehicle.type}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vehicle.fuel_type ? '' : 'max-sm:!hidden'}`}>
                                                     {vehicle.fuel_type ? (FUEL_TYPE_LABELS[vehicle.fuel_type] || vehicle.fuel_type) : '—'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vehicle.default_driver?.full_name ? '' : 'max-sm:!hidden'}`}>
                                                     {vehicle.default_driver?.full_name || 'N/A'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusMeta.className}`}>
                                                         {statusMeta.label}
                                                     </span>

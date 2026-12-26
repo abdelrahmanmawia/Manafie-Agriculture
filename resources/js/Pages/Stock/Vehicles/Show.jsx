@@ -250,26 +250,26 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
         >
             <Head title={`Véhicule: ${vehicle.name}`} />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
                     {/* Vehicle Header Card */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6">
-                            <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex-shrink-0 h-16 w-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                        <div className="p-4 sm:p-6">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-4 min-w-0">
+                                    <div className="hidden sm:flex flex-shrink-0 h-16 w-16 bg-gray-100 rounded-xl items-center justify-center">
                                         <svg className="h-8 w-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13m-14 0h14m-14 0v4a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-4" />
                                         </svg>
                                     </div>
                                     <div>
-                                        <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">
+                                        <h3 className="text-xl sm:text-2xl font-black text-gray-900 uppercase tracking-tighter">
                                             {vehicle.name}
                                             {vehicle.quantity > 1 && (
                                                 <span className="ml-2 text-base text-gray-500 normal-case tracking-normal">×{vehicle.quantity}</span>
                                             )}
                                         </h3>
-                                        <div className="flex items-center gap-3 mt-2 flex-wrap">
+                                        <div className="flex items-center gap-2 sm:gap-3 mt-2 flex-wrap">
                                             <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${vehicle.asset_type === 'equipment' ? 'bg-purple-100 text-purple-800' : 'bg-primary-100 text-primary-800'}`}>
                                                 {ASSET_TYPE_LABELS[vehicle.asset_type] || vehicle.asset_type}
                                             </span>
@@ -288,7 +288,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                         </div>
                                     </div>
                                 </div>
-                                <div className={`px-4 py-2 rounded-lg flex items-center gap-3 ${vehicle.is_active ? 'bg-green-50' : 'bg-gray-50'}`}>
+                                <div className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2 sm:gap-3 ${vehicle.is_active ? 'bg-green-50' : 'bg-gray-50'}`}>
                                     <span className={`font-semibold text-sm ${vehicle.is_active ? 'text-green-600' : 'text-gray-500'}`}>
                                         {vehicle.is_active ? 'Actif' : 'Inactif'}
                                     </span>
@@ -324,7 +324,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                             <p className="text-xs sm:text-sm text-gray-500">Carburant Total</p>
                             <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{formatNumber(totalFuelLiters, 0)} L</p>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Coût Carburant Total</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalFuelCost)}</p>
                         </div>
@@ -364,8 +364,8 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
 
                     {/* Maintenance History */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                            <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique de Maintenance</h4>
+                        <div className="p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center gap-3">
+                            <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter"><span className="max-sm:hidden">Historique de </span>Maintenance</h4>
                             {peutSaisir(auth.user, 'stock') && (
                                 <button
                                     type="button"
@@ -375,7 +375,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                     </svg>
-                                    Ajouter une Intervention
+                                    <span className="max-sm:hidden">Ajouter une </span>Intervention
                                 </button>
                             )}
                         </div>
@@ -530,16 +530,16 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                         <Link
                                             key={item.key}
                                             href={item.href}
-                                            className="flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+                                            className="flex items-center justify-between gap-3 p-3 sm:p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${item.badgeClass}`}>{item.label}</span>
-                                                <div>
+                                            <div className="flex flex-col items-start sm:flex-row sm:items-center gap-1 sm:gap-4 min-w-0">
+                                                <span className={`text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full ${item.badgeClass}`}>{item.label}</span>
+                                                <div className="min-w-0">
                                                     <p className="font-medium text-gray-900">{item.product_name}</p>
                                                     <p className="text-sm text-gray-500">{formatDate(item.date)}{item.person ? ` · ${item.person}` : ''}</p>
                                                 </div>
                                             </div>
-                                            <div className="text-right">
+                                            <div className="text-right shrink-0 whitespace-nowrap">
                                                 <p className="font-semibold text-gray-700">{formatNumber(item.quantity)} {UNIT_TYPE_LABELS[item.unit_type] || item.unit_type}</p>
                                                 {item.cost != null && <p className="text-sm text-gray-500">{formatMAD(item.cost)}</p>}
                                             </div>
