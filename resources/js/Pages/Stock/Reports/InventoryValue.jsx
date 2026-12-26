@@ -91,17 +91,24 @@ export default function InventoryValue({ auth, inventoryValue, period, asOf }) {
                                             {inventoryValue.map((item, index) => (
                                                 <tr key={index} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                        {item.product_name}
+                                                        {/* On a phone the whole card: the value on the title row, how it is made under it. */}
+                                                        <div className="flex items-baseline justify-between gap-3">
+                                                            <span>{item.product_name}</span>
+                                                            <span className="sm:hidden shrink-0 font-bold">{formatMAD(item.total_value)}</span>
+                                                        </div>
+                                                        <div className="sm:hidden text-xs font-normal text-gray-500">
+                                                            {formatNumber(item.quantity_on_hand)} {UNIT_TYPE_LABELS[item.unit_type] || item.unit_type} × {formatMAD(item.unit_cost)}
+                                                        </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                         <span className="inline-flex items-center px-2 py-1 rounded-md bg-primary-50 text-primary-700 text-xs font-medium">
                                                             {formatNumber(item.quantity_on_hand)} {UNIT_TYPE_LABELS[item.unit_type] || item.unit_type}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                         {formatMAD(item.unit_cost)}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 max-sm:!hidden">
                                                         {formatMAD(item.total_value)}
                                                     </td>
                                                 </tr>

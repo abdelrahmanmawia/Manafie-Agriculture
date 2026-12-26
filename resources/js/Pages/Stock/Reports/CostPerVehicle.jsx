@@ -210,17 +210,21 @@ export default function CostPerVehicle({ auth, costPerVehicleData, period }) {
                                         {filteredData.map((row) => (
                                             <tr key={row.vehicle_id} className={`hover:bg-gray-50 transition-colors ${!row.is_active ? 'opacity-60' : ''}`}>
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="text-sm font-medium text-gray-900">{row.vehicle_name}</div>
-                                                    <div className="text-xs text-gray-500">{row.plate_number || row.serial_number || '—'}</div>
+                                                    {/* On a phone the card's title: the machine (opens it) and its total, its kind under it. */}
+                                                    <div className="flex items-baseline justify-between gap-3">
+                                                        <Link href={route('stock.vehicles.show', row.vehicle_id)} className="text-sm font-medium text-gray-900 max-sm:underline max-sm:decoration-gray-300 max-sm:underline-offset-2">{row.vehicle_name}</Link>
+                                                        <span className="sm:hidden shrink-0 text-sm font-bold text-gray-900">{formatMAD(row.total_cost)}</span>
+                                                    </div>
+                                                    <div className="text-xs font-normal text-gray-500">{row.plate_number || row.serial_number || '—'}<span className="sm:hidden"> · {typeLabel(row)}</span></div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${row.asset_type === 'equipment' ? 'bg-purple-100 text-purple-800' : 'bg-primary-100 text-primary-800'}`}>
                                                         {typeLabel(row)}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600 ${row.fuel_cost > 0 ? '' : 'max-sm:!hidden'}`}>
                                                     {row.fuel_cost > 0 ? (
-                                                        <>
+                                                        <div>
                                                             {formatMAD(row.fuel_cost)}
                                                             <div className="text-xs text-gray-400">{formatNumber(row.fuel_liters, 0)} L</div>
                                                             {row.consommation !== null && (
@@ -234,29 +238,29 @@ export default function CostPerVehicle({ auth, costPerVehicleData, period }) {
                                                                     ⚠ {row.pleins_a_verifier} plein(s) à vérifier
                                                                 </Link>
                                                             )}
-                                                        </>
+                                                        </div>
                                                     ) : <span className="text-gray-300">—</span>}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600 ${row.parts_cost > 0 ? '' : 'max-sm:!hidden'}`}>
                                                     {row.parts_cost > 0 ? (
-                                                        <>
+                                                        <div>
                                                             {formatMAD(row.parts_cost)}
                                                             <div className="text-xs text-gray-400">{formatInt(row.parts_count)} sortie(s)</div>
-                                                        </>
+                                                        </div>
                                                     ) : <span className="text-gray-300">—</span>}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-right text-sm text-gray-600 ${row.maintenance_cost > 0 ? '' : 'max-sm:!hidden'}`}>
                                                     {row.maintenance_cost > 0 ? (
-                                                        <>
+                                                        <div>
                                                             {formatMAD(row.maintenance_cost)}
                                                             <div className="text-xs text-gray-400">{formatInt(row.maintenance_count)} intervention(s)</div>
-                                                        </>
+                                                        </div>
                                                     ) : <span className="text-gray-300">—</span>}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-900">
+                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-gray-900 max-sm:!hidden">
                                                     {formatMAD(row.total_cost)}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium max-sm:!hidden">
                                                     <Link
                                                         href={route('stock.vehicles.show', row.vehicle_id)}
                                                         className="text-gray-400 hover:text-teal-600 transition-colors"

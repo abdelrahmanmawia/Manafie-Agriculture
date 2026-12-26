@@ -57,10 +57,10 @@ export default function ConsumptionByOperation({ auth, consumptionByOperation, p
 
                     {/* Consumption by Operation */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Analyse de la Consommation par Opération</h3>
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
+                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter"><span className="max-sm:hidden">Analyse de la Consommation par Opération</span><span className="sm:hidden">Par opération</span></h3>
                         </div>
-                        <div className="p-6">
+                        <div className="p-3 sm:p-6">
                             {consumptionByOperation.length === 0 ? (
                                 <div className="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
                                     <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -69,19 +69,19 @@ export default function ConsumptionByOperation({ auth, consumptionByOperation, p
                                     <p className="mt-4 text-gray-500">Aucune donnée de consommation par opération disponible.</p>
                                 </div>
                             ) : (
-                                <div className="space-y-6">
+                                <div className="space-y-3 sm:space-y-6">
                                     {consumptionByOperation.map((operationData, index) => (
                                         <div key={index} className="border border-gray-200 rounded-xl overflow-hidden">
-                                            <div className="bg-gray-50 p-4 border-b border-gray-200">
-                                                <div className="flex items-center justify-between">
-                                                    <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">{operationData.operation_name}</h4>
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-sm font-semibold">
+                                            <div className="bg-gray-50 px-3 py-2.5 sm:p-4 border-b border-gray-200">
+                                                <div className="flex items-center justify-between gap-3">
+                                                    <h4 className="text-base sm:text-lg font-black text-gray-800 uppercase tracking-tighter">{operationData.operation_name}</h4>
+                                                    <span className="shrink-0 whitespace-nowrap inline-flex items-center px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-purple-100 text-purple-800 text-xs sm:text-sm font-semibold">
                                                         {formatNumber(operationData.total_quantity_consumed)} unités
                                                     </span>
                                                 </div>
                                             </div>
-                                            <div className="p-4">
-                                                <h5 className="font-semibold text-gray-700 mb-3">Détail par Produit:</h5>
+                                            <div className="p-2 sm:p-4">
+                                                <h5 className="max-sm:hidden font-semibold text-gray-700 mb-3">Détail par Produit:</h5>
                                                 <div className="overflow-x-auto">
                                                     <table className="min-w-full divide-y divide-gray-200">
                                                         <thead className="bg-gray-50">

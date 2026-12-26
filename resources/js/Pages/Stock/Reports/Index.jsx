@@ -79,26 +79,28 @@ export default function Index({ auth }) {
         >
             <Head title="Rapports de Stock" />
 
-            <div className="py-8">
+            <div className="py-4 sm:py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6">
-                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-6">Sélectionnez un Rapport</h3>
+                        <div className="p-4 sm:p-6">
+                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-4 sm:mb-6">Sélectionnez un Rapport</h3>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
                                 {reports.map((report, index) => (
                                     <Link
                                         key={index}
                                         href={route(report.route)}
-                                        className="group block p-6 bg-gray-50 rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all duration-300"
+                                        className="group flex items-start gap-3 sm:block p-3.5 sm:p-6 bg-gray-50 rounded-xl border border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all duration-300"
                                     >
-                                        <div className={`h-12 w-12 ${report.color} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                                            <svg className="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div className={`shrink-0 h-10 w-10 sm:h-12 sm:w-12 ${report.color} rounded-xl flex items-center justify-center sm:mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                                            <svg className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={report.icon} />
                                             </svg>
                                         </div>
-                                        <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-2 group-hover:text-primary-600 transition-colors">{report.name}</h4>
-                                        <p className="text-sm text-gray-600">{report.description}</p>
+                                        <div className="min-w-0">
+                                            <h4 className="text-base sm:text-lg font-black text-gray-800 uppercase tracking-tighter mb-0.5 sm:mb-2 group-hover:text-primary-600 transition-colors">{report.name}</h4>
+                                            <p className="text-xs sm:text-sm text-gray-600">{report.description}</p>
+                                        </div>
                                     </Link>
                                 ))}
                             </div>

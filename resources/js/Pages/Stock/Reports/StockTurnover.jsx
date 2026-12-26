@@ -106,26 +106,39 @@ export default function StockTurnover({ auth, stockTurnoverData, period, days })
                                             {stockTurnoverData.map((data, index) => (
                                                 <tr key={index} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                        {data.product_name}
+                                                        {/* On a phone the whole card: the rotation on the title row, the figures it comes from under it. */}
+                                                        <div className="flex items-baseline justify-between gap-3">
+                                                            <span>{data.product_name}</span>
+                                                            <span className={`sm:hidden shrink-0 text-xs font-bold px-1.5 rounded ${data.stock_turnover_ratio > averageTurnover ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
+                                                                {formatNumber(data.stock_turnover_ratio)}x
+                                                            </span>
+                                                        </div>
+                                                        <div className="sm:hidden text-xs font-normal text-gray-500">
+                                                            Début {formatNumber(data.beginning_inventory)}
+                                                            {' · '}<span className="text-green-700">+{formatNumber(data.purchases)}</span>
+                                                            {' · '}<span className="text-red-700">−{formatNumber(data.sales_consumption)}</span>
+                                                            {' · '}Fin {formatNumber(data.ending_inventory)}
+                                                            {' · '}{formatInt(data.days_inventory_outstanding)} j
+                                                        </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                         {formatNumber(data.beginning_inventory)}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                        <span className="inline-flex items-center px-2 py-1 rounded-md bg-green-50 text-green-700 text-xs font-medium">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
+                                                        <span className="inline-flex items-center px-1.5 sm:px-2 py-0 sm:py-1 rounded-md bg-green-50 text-green-700 text-xs font-medium">
                                                             +{formatNumber(data.purchases)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                        <span className="inline-flex items-center px-2 py-1 rounded-md bg-red-50 text-red-700 text-xs font-medium">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
+                                                        <span className="inline-flex items-center px-1.5 sm:px-2 py-0 sm:py-1 rounded-md bg-red-50 text-red-700 text-xs font-medium">
                                                             -{formatNumber(data.sales_consumption)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                         {formatNumber(data.ending_inventory)}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold">
-                                                        <span className={`inline-flex items-center px-2 py-1 rounded-md ${
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold max-sm:!hidden">
+                                                        <span className={`inline-flex items-center px-1.5 sm:px-2 py-0 sm:py-1 rounded-md ${
                                                             data.stock_turnover_ratio > averageTurnover
                                                                 ? 'bg-green-50 text-green-700'
                                                                 : 'bg-red-50 text-red-700'
@@ -133,7 +146,7 @@ export default function StockTurnover({ auth, stockTurnoverData, period, days })
                                                             {formatNumber(data.stock_turnover_ratio)}x
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                         {formatInt(data.days_inventory_outstanding)}
                                                     </td>
                                                 </tr>

@@ -181,13 +181,25 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
-                                            {movementHistory.map((movement) => (
+                                            {movementHistory.map((movement) => {
+                                                const destination = [movement.reference?.bloc?.name, movement.reference?.sector?.name, movement.reference?.parcelle?.name].filter(Boolean).join(' / ') || movement.reference?.vehicle?.name;
+                                                // On a phone an empty line is left out of the card.
+                                                const vide = (valeur) => (valeur ? '' : 'max-sm:!hidden');
+                                                return (
                                                 <tr key={movement.id} className="hover:bg-gray-50 transition-colors">
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(movement.date)}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                        {/* On a phone the card's title: date · product, its type beside it. */}
+                                                        <div className="flex items-baseline justify-between gap-3">
+                                                            <span>{formatDate(movement.date)}<span className="sm:hidden"> · {movement.product?.name}</span></span>
+                                                            <span className={`sm:hidden shrink-0 px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getMovementTypeColor(movement.movement_type)}`}>
+                                                                {getMovementTypeLabel(movement.movement_type)}
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 max-sm:!hidden">
                                                         {movement.product?.name}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm max-sm:!hidden">
                                                         <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getMovementTypeColor(movement.movement_type)}`}>
                                                             {getMovementTypeLabel(movement.movement_type)}
                                                         </span>
@@ -195,23 +207,24 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                                         {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.total_cost)}`}>
                                                         {movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.performed_by?.name)}`}>
                                                         {movement.performed_by?.name || 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.reference?.employee?.full_name)}`}>
                                                         {movement.reference?.employee?.full_name || 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                                        {[movement.reference?.bloc?.name, movement.reference?.sector?.name, movement.reference?.parcelle?.name].filter(Boolean).join(' / ') || movement.reference?.vehicle?.name || 'N/A'}
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(destination)}`}>
+                                                        {destination || 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.notes)}`}>
                                                         {movement.notes || 'N/A'}
                                                     </td>
                                                 </tr>
-                                            ))}
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
                                 </div>
