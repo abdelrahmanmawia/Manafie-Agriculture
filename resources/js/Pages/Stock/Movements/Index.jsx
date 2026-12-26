@@ -15,6 +15,14 @@ import { peutSaisir } from '@/utils/acces';
 
 // A sortie left with no note shows its own type (Consommation/Perte/...) instead of a blank
 // cell — same label the "Type de Sortie" dropdown uses for that key.
+function destinationOf(movement) {
+    const r = movement.reference;
+    return [r?.bloc?.name, r?.sector?.name, r?.parcelle?.name].filter(Boolean).join(' / ') || r?.vehicle?.name || '';
+}
+
+// A card line with nothing in it ("N/A") is left out on a phone; the table keeps it.
+const vide = (valeur) => (valeur ? '' : 'max-sm:!hidden');
+
 function observationsOf(movement, exitTypes) {
     if (movement.notes?.trim()) return movement.notes;
     const entryType = movement.reference?.entry_type;
@@ -143,9 +151,9 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                     </div>
 
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Tous les Mouvements de Stock</h3>
-                            <span className="text-sm text-gray-500">{paginator.total} mouvement(s)</span>
+                        <div className="p-4 sm:p-6 border-b border-gray-100 flex justify-between items-center gap-3">
+                            <h3 className="text-base sm:text-lg font-black text-gray-800 uppercase tracking-tighter">Tous les Mouvements<span className="hidden sm:inline"> de Stock</span></h3>
+                            <span className="text-sm text-gray-500 whitespace-nowrap">{paginator.total} mouvement(s)</span>
                         </div>
 
                         {stockMovements.length === 0 ? (
@@ -180,20 +188,24 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                             const meta = MOVEMENT_LABELS[movement.movement_type] ?? { label: movement.movement_type, className: 'bg-gray-100 text-gray-700' };
                                             return (
                                                 <tr key={movement.id} className={`hover:bg-gray-50 transition-colors ${movement.annulation_id ? 'opacity-60' : ''}`}>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{new Date(movement.date).toLocaleDateString('fr-FR')}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{movement.product?.name ?? 'Produit supprimé'}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                        {new Date(movement.date).toLocaleDateString('fr-FR')}
+                                                        {/* On a phone the card's title: the date and the product. */}
+                                                        <span className="sm:hidden font-bold text-gray-900"> · {movement.product?.name ?? 'Produit supprimé'}</span>
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 max-sm:!hidden">{movement.product?.name ?? 'Produit supprimé'}</td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${meta.className}`}>{meta.label}</span>
                                                         {movement.annulation_id && <span className="ml-1.5 text-xs font-semibold px-2 py-1 rounded-full bg-red-50 text-red-700">Annulée</span>}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{movement.performed_by?.name || 'N/A'}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{movement.reference?.employee?.full_name || 'N/A'}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                        {[movement.reference?.bloc?.name, movement.reference?.sector?.name, movement.reference?.parcelle?.name].filter(Boolean).join(' / ') || movement.reference?.vehicle?.name || 'N/A'}
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.total_cost)}`}>{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.performed_by?.name)}`}>{movement.performed_by?.name || 'N/A'}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.reference?.employee?.full_name)}`}>{movement.reference?.employee?.full_name || 'N/A'}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(destinationOf(movement))}`}>
+                                                        {destinationOf(movement) || 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{observationsOf(movement, exitTypes)}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(observationsOf(movement, exitTypes) !== 'N/A')}`}>{observationsOf(movement, exitTypes)}</td>
                                                     {canAnnuler && (
                                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                                                             {movement.movement_type === 'in' && !movement.reference_type && !movement.annulation_id && (
