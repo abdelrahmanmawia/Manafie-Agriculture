@@ -112,9 +112,9 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
 
                     {/* Transactions Table */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <div className="flex justify-between items-center">
-                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique des Transactions</h3>
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-3">
+                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique<span className="max-sm:hidden"> des Transactions</span></h3>
                                 <span className="text-sm text-gray-500">
                                     {totals.count} plein(s) · {formatNumber(totals.liters)} L · {formatMAD(totals.cost)}
                                 </span>
@@ -164,8 +164,10 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                             <tr key={transaction.id} className="hover:bg-gray-50 transition-colors">
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {formatDate(transaction.date)}
+                                                    {/* On a phone the card's title: the date and the vehicle. */}
+                                                    <span className="sm:hidden font-bold text-gray-900"> · {transaction.vehicle?.name || 'N/A'}</span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <div className="flex items-center">
                                                         <div className="flex-shrink-0 h-8 w-8 bg-orange-100 rounded-full flex items-center justify-center">
                                                             <svg className="h-4 w-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,15 +186,18 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <div className="text-sm font-medium text-gray-900">{formatNumber(transaction.quantity_liters)} L</div>
-                                                    <div className="text-xs text-gray-500">{transaction.product?.name || ''}</div>
+                                                    <div>
+                                                        <div className="text-sm font-medium text-gray-900">{formatNumber(transaction.quantity_liters)} L</div>
+                                                        <div className="text-xs text-gray-500">{transaction.product?.name || ''}</div>
+                                                    </div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-sm ${consommation[transaction.id] ? '' : 'max-sm:!hidden'}`}>
                                                     {(() => {
                                                         const c = consommation[transaction.id];
                                                         if (!c) return <span className="text-gray-300">—</span>;
+                                                        // One block: on a phone's card the cell's pieces would otherwise sit side by side.
                                                         return (
-                                                            <>
+                                                            <div>
                                                                 <div className={`font-medium ${c.alertes.length ? 'text-amber-700' : 'text-gray-900'}`}>
                                                                     {c.rate !== null ? `${formatNumber(c.rate)} ${c.label}` : '—'}
                                                                     {c.alertes.length > 0 && (
@@ -204,15 +209,15 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                                                 {c.delta !== null && c.delta > 0 && (
                                                                     <div className="text-xs text-gray-500">+{formatNumber(c.delta)} {c.unit} · compteur {formatNumber(transaction.odometer_km, 0)}</div>
                                                                 )}
-                                                                {c.alertes.map((a) => <div key={a} className="text-xs text-amber-700 whitespace-normal max-w-xs">{a}</div>)}
-                                                            </>
+                                                                {c.alertes.map((a) => <div key={a} className="text-xs text-amber-700 whitespace-normal max-w-xs max-sm:ml-auto">{a}</div>)}
+                                                            </div>
                                                         );
                                                     })()}
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                                     {transaction.total_cost ? formatMAD(transaction.total_cost) : 'N/A'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${transaction.driver?.full_name ? '' : 'max-sm:!hidden'}`}>
                                                     {transaction.driver?.full_name || 'N/A'}
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
