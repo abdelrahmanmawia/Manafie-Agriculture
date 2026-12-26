@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ReportPeriodPicker from '@/Components/ReportPeriodPicker';
 import { Head, Link } from '@inertiajs/react';
+import { Fragment } from 'react';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 
@@ -19,14 +20,27 @@ const span = (lines, i, key) => {
 // A quantity cell: empty when nothing went to that bloc, like the farm's sheet.
 const qte = (q) => (q ? formatNumber(q) : '');
 
-const th = 'px-3 py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider border border-gray-200';
-const td = 'px-3 py-2 text-sm border border-gray-200';
+const th = 'px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-gray-600 uppercase tracking-wider border border-gray-200';
+const td = 'px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm border border-gray-200';
+// On a phone the engrais column stays in view while the blocs scroll sideways (its date, or
+// month, then goes on a line of its own above the day's engrais instead of a column).
+const fixe = 'max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:max-w-[120px]';
+// That line: the date kept at the left while the row scrolls.
+function LigneGroupe({ colSpan, children }) {
+    return (
+        <tr className="sm:hidden border-t-2 border-gray-300">
+            <td colSpan={colSpan} className="px-2 py-1 bg-gray-100 border border-gray-200 text-xs font-bold text-gray-800">
+                <span className="sticky left-2 capitalize">{children}</span>
+            </td>
+        </tr>
+    );
+}
 
 function Kpi({ label, value, hint }) {
     return (
-        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-5">
-            <p className="text-sm text-gray-500">{label}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-5">
+            <p className="text-xs sm:text-sm text-gray-500">{label}</p>
+            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{value}</p>
             {hint && <p className="text-xs text-gray-400 mt-1">{hint}</p>}
         </div>
     );
@@ -40,6 +54,7 @@ function Kpi({ label, value, hint }) {
 export default function SuiviEngrais({ auth, suivi, period }) {
     const { blocs, lignes, engrais, couts, couts_ha: coutsHa, par_mois: parMois } = suivi;
     const { label, ...params } = period;
+    const colonnes = blocs.length + 3; // engrais, the blocs, total, coût
     const blocHeads = blocs.map((bloc) => (
         <th key={bloc.id ?? 'sans'} className={`${th} text-center`}>
             {bloc.name}
@@ -59,7 +74,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Suivi des engrais</h2>
+                            <h2 className="font-bold text-xl sm:text-2xl text-gray-900 tracking-tight leading-tight">Suivi des engrais</h2>
                             <p className="text-sm text-gray-500 mt-1">Les sorties d'engrais par jour et par bloc, la dose par hectare et le coût</p>
                         </div>
                     </div>
@@ -77,11 +92,11 @@ export default function SuiviEngrais({ auth, suivi, period }) {
         >
             <Head title="Suivi des Engrais" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
                     <ReportPeriodPicker routeName="stock.reports.suivi-engrais" period={period} />
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
                         <Kpi label="Coût des engrais" value={formatMAD(suivi.cout_total)} />
                         <Kpi label="Coût par hectare" value={suivi.cout_ha != null ? formatMAD(suivi.cout_ha) : '—'} hint={`sur ${formatNumber(suivi.surface)} ha`} />
                         <Kpi label="Jours d'apport" value={suivi.jours} />
@@ -90,7 +105,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
 
                     {/* The farm's sheet */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-5 border-b border-gray-100">
+                        <div className="p-4 sm:p-5 border-b border-gray-100">
                             <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Situation des engrais — {label}</h3>
                         </div>
                         {lignes.length === 0 ? (
@@ -103,8 +118,8 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                 <table className="min-w-full border-collapse">
                                     <thead className="bg-gray-50">
                                         <tr>
-                                            <th className={`${th} text-left`}>Date</th>
-                                            <th className={`${th} text-left`}>Type d'engrais</th>
+                                            <th className={`${th} text-left max-sm:hidden`}>Date</th>
+                                            <th className={`${th} text-left bg-gray-50 ${fixe}`}>Type d'engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total</th>
                                             <th className={`${th} text-right`}>Coût</th>
@@ -112,15 +127,18 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                     </thead>
                                     <tbody>
                                         {lignes.map((ligne, i) => (
-                                            <tr key={`${ligne.date}-${ligne.product_id}`} className={i > 0 && lignes[i - 1].date !== ligne.date ? 'border-t-2 border-gray-300' : ''}>
+                                            <Fragment key={`${ligne.date}-${ligne.product_id}`}>
+                                            {span(lignes, i, 'date') > 0 && <LigneGroupe colSpan={colonnes}>{dateFr(ligne.date)}</LigneGroupe>}
+                                            <tr className={i > 0 && lignes[i - 1].date !== ligne.date ? 'sm:border-t-2 sm:border-gray-300' : ''}>
                                                 {span(lignes, i, 'date') > 0 && (
-                                                    <td rowSpan={span(lignes, i, 'date')} className={`${td} whitespace-nowrap align-middle text-center font-semibold text-gray-800 bg-gray-50`}>{dateFr(ligne.date)}</td>
+                                                    <td rowSpan={span(lignes, i, 'date')} className={`${td} whitespace-nowrap align-middle text-center font-semibold text-gray-800 bg-gray-50 max-sm:hidden`}>{dateFr(ligne.date)}</td>
                                                 )}
-                                                <td className={`${td} font-medium text-gray-900`}>{ligne.engrais}</td>
+                                                <td className={`${td} font-medium text-gray-900 bg-white ${fixe}`}>{ligne.engrais}</td>
                                                 {ligne.quantites.map((q, b) => <td key={b} className={`${td} text-center text-gray-700`}>{qte(q)}</td>)}
                                                 <td className={`${td} text-center font-semibold text-gray-900 whitespace-nowrap`}>{formatNumber(ligne.total)} {unite(ligne.unit_type)}</td>
                                                 <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>
                                             </tr>
+                                            </Fragment>
                                         ))}
                                     </tbody>
                                 </table>
@@ -130,7 +148,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
 
                     {engrais.length > 0 && (
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                            <div className="p-5 border-b border-gray-100">
+                            <div className="p-4 sm:p-5 border-b border-gray-100">
                                 <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Récapitulatif par engrais</h3>
                                 <p className="text-sm text-gray-500 mt-1">Quantité apportée sur chaque bloc et, dessous, la dose par hectare (quantité ÷ surface du bloc).</p>
                             </div>
@@ -138,7 +156,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                 <table className="min-w-full border-collapse">
                                     <thead className="bg-gray-50">
                                         <tr>
-                                            <th className={`${th} text-left`}>Engrais</th>
+                                            <th className={`${th} text-left bg-gray-50 ${fixe}`}>Engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total ferme</th>
                                             <th className={`${th} text-right`}>Coût</th>
@@ -147,7 +165,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                     <tbody>
                                         {engrais.map((e) => (
                                             <tr key={e.product_id}>
-                                                <td className={`${td} font-medium text-gray-900`}>{e.engrais}</td>
+                                                <td className={`${td} font-medium text-gray-900 bg-white ${fixe}`}>{e.engrais}</td>
                                                 {e.quantites.map((q, b) => (
                                                     <td key={b} className={`${td} text-center`}>
                                                         <span className="text-gray-800">{qte(q)}</span>
@@ -164,13 +182,13 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                     </tbody>
                                     <tfoot className="bg-amber-50 font-semibold">
                                         <tr>
-                                            <td className={`${td} text-gray-800`}>Coût</td>
+                                            <td className={`${td} text-gray-800 bg-amber-50 ${fixe}`}>Coût</td>
                                             {couts.map((c, b) => <td key={b} className={`${td} text-center whitespace-nowrap`}>{c ? formatMAD(c) : ''}</td>)}
                                             <td className={`${td} text-center whitespace-nowrap`}>{formatMAD(suivi.cout_total)}</td>
                                             <td className={td} />
                                         </tr>
                                         <tr>
-                                            <td className={`${td} text-gray-800`}>Coût / ha</td>
+                                            <td className={`${td} text-gray-800 bg-amber-50 ${fixe}`}>Coût / ha</td>
                                             {coutsHa.map((c, b) => <td key={b} className={`${td} text-center whitespace-nowrap`}>{c ? formatMAD(c) : ''}</td>)}
                                             <td className={`${td} text-center whitespace-nowrap`}>{suivi.cout_ha != null ? formatMAD(suivi.cout_ha) : ''}</td>
                                             <td className={td} />
@@ -183,15 +201,15 @@ export default function SuiviEngrais({ auth, suivi, period }) {
 
                     {parMois.length > 0 && (
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                            <div className="p-5 border-b border-gray-100">
+                            <div className="p-4 sm:p-5 border-b border-gray-100">
                                 <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Par mois</h3>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="min-w-full border-collapse">
                                     <thead className="bg-gray-50">
                                         <tr>
-                                            <th className={`${th} text-left`}>Mois</th>
-                                            <th className={`${th} text-left`}>Engrais</th>
+                                            <th className={`${th} text-left max-sm:hidden`}>Mois</th>
+                                            <th className={`${th} text-left bg-gray-50 ${fixe}`}>Engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total</th>
                                             <th className={`${th} text-right`}>Coût</th>
@@ -199,15 +217,18 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                     </thead>
                                     <tbody>
                                         {parMois.map((ligne, i) => (
-                                            <tr key={`${ligne.mois}-${ligne.product_id}`} className={i > 0 && parMois[i - 1].mois !== ligne.mois ? 'border-t-2 border-gray-300' : ''}>
+                                            <Fragment key={`${ligne.mois}-${ligne.product_id}`}>
+                                            {span(parMois, i, 'mois') > 0 && <LigneGroupe colSpan={colonnes}>{moisFr(ligne.mois)}</LigneGroupe>}
+                                            <tr className={i > 0 && parMois[i - 1].mois !== ligne.mois ? 'sm:border-t-2 sm:border-gray-300' : ''}>
                                                 {span(parMois, i, 'mois') > 0 && (
-                                                    <td rowSpan={span(parMois, i, 'mois')} className={`${td} whitespace-nowrap align-middle text-center capitalize font-semibold text-gray-800 bg-gray-50`}>{moisFr(ligne.mois)}</td>
+                                                    <td rowSpan={span(parMois, i, 'mois')} className={`${td} whitespace-nowrap align-middle text-center capitalize font-semibold text-gray-800 bg-gray-50 max-sm:hidden`}>{moisFr(ligne.mois)}</td>
                                                 )}
-                                                <td className={`${td} font-medium text-gray-900`}>{ligne.engrais}</td>
+                                                <td className={`${td} font-medium text-gray-900 bg-white ${fixe}`}>{ligne.engrais}</td>
                                                 {ligne.quantites.map((q, b) => <td key={b} className={`${td} text-center text-gray-700`}>{qte(q)}</td>)}
                                                 <td className={`${td} text-center font-semibold text-gray-900 whitespace-nowrap`}>{formatNumber(ligne.total)} {unite(ligne.unit_type)}</td>
                                                 <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>
                                             </tr>
+                                            </Fragment>
                                         ))}
                                     </tbody>
                                 </table>
