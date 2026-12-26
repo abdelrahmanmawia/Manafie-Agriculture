@@ -138,15 +138,15 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                             Filtres{nbFiltres > 0 ? ` (${nbFiltres})` : ''} {filtresOuverts ? '▴' : '▾'}
                         </button>
                         <div className={`${filtresOuverts ? 'flex' : 'hidden'} w-full flex-col gap-2 sm:contents`}>
-                        <select aria-label="Type" className="rounded-lg border-gray-300 text-sm" value={filtres.type || ''} onChange={e => filtrer({ type: e.target.value })}>
+                        <select aria-label="Type" className="w-full sm:w-auto rounded-lg border-gray-300 text-sm" value={filtres.type || ''} onChange={e => filtrer({ type: e.target.value })}>
                             <option value="">Tous les types</option>
                             {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
-                        <select aria-label="Fournisseur" className="rounded-lg border-gray-300 text-sm max-w-[14rem]" value={filtres.supplier_id || ''} onChange={e => filtrer({ supplier_id: e.target.value })}>
+                        <select aria-label="Fournisseur" className="w-full sm:w-auto sm:max-w-[14rem] rounded-lg border-gray-300 text-sm" value={filtres.supplier_id || ''} onChange={e => filtrer({ supplier_id: e.target.value })}>
                             <option value="">Tous les fournisseurs</option>
                             {fournisseurs.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                         </select>
-                        <select aria-label="Statut" className="rounded-lg border-gray-300 text-sm" value={filtres.statut || ''} onChange={e => filtrer({ statut: e.target.value })}>
+                        <select aria-label="Statut" className="w-full sm:w-auto rounded-lg border-gray-300 text-sm" value={filtres.statut || ''} onChange={e => filtrer({ statut: e.target.value })}>
                             <option value="">Payées et à payer</option>
                             <option value="impayees">Non payées</option>
                             {Object.entries(statuts).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -283,7 +283,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                             <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-black text-gray-800 uppercase tracking-tight text-sm">Par fournisseur</h3></div>
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="table-cartes w-full text-sm">
                                     <thead>
                                         <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                             <th className="px-4 py-3">Fournisseur</th>

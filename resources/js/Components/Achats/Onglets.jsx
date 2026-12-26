@@ -14,7 +14,7 @@ export default function Onglets({ user, actif }) {
         <div className="flex gap-1 border-b border-gray-200 overflow-x-auto overflow-y-hidden">
             {onglets.map(([cle, label, href]) => (
                 <Link key={cle} href={route(href)}
-                    className={`px-4 py-2 text-sm font-bold whitespace-nowrap border-b-2 -mb-px ${actif === cle ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
+                    className={`px-3 sm:px-4 py-2 text-[13px] sm:text-sm font-bold whitespace-nowrap border-b-2 -mb-px ${actif === cle ? 'border-primary-600 text-primary-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
                     {label}
                 </Link>
             ))}
