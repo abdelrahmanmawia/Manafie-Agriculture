@@ -291,7 +291,7 @@ export default function Analytics({
                                         </ResponsiveContainer>
                                     </div>
                                     <div className="overflow-x-auto mt-3">
-                                        <table className="w-full text-sm">
+                                        <table className="table-cartes w-full text-sm">
                                             <thead>
                                                 <tr className="border-b-2 border-gray-100">
                                                     <th className={`${TH} text-left`}>Bloc</th>
@@ -403,7 +403,7 @@ export default function Analytics({
                                 {harvestByBloc.length > 0 && (
                                     <Carte titre="Rendement par bloc">
                                         <div className="overflow-x-auto">
-                                            <table className="w-full text-sm">
+                                            <table className="table-cartes w-full text-sm">
                                                 <thead>
                                                     <tr className="border-b-2 border-gray-100">
                                                         <th className={`${TH} text-left`}>Bloc</th>
@@ -433,7 +433,7 @@ export default function Analytics({
                             {harvestBySector.length > 0 && (
                                 <Carte titre="Rendement par secteur">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full text-sm">
+                                        <table className="table-cartes w-full text-sm">
                                             <thead>
                                                 <tr className="border-b-2 border-gray-100">
                                                     <th className={`${TH} text-left`}>Bloc</th>
