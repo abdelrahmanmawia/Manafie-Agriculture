@@ -149,7 +149,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                             <div className="flex gap-3 items-center flex-wrap">
                                 {enterprises && enterprises.length > 0 && (
                                     <select
-                                        className="rounded-xl border-gray-200 bg-gray-50 text-sm px-4 py-2"
+                                        className="w-full sm:w-auto rounded-xl border-gray-200 bg-gray-50 text-sm px-4 py-2"
                                         value={selectedEnterpriseId || ''}
                                         onChange={handleFilterChange}
                                     >
@@ -159,7 +159,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                 )}
                                 {equipes.length > 0 && (
                                     <select
-                                        className={`rounded-xl border-gray-200 text-sm px-4 py-2 ${equipeFilter !== '' ? 'bg-primary-50 border-primary-300 font-bold' : 'bg-gray-50'}`}
+                                        className={`w-full sm:w-auto rounded-xl border-gray-200 text-sm px-4 py-2 ${equipeFilter !== '' ? 'bg-primary-50 border-primary-300 font-bold' : 'bg-gray-50'}`}
                                         value={equipeFilter}
                                         onChange={(e) => setEquipeFilter(e.target.value)}
                                         aria-label="Filtrer par équipe"

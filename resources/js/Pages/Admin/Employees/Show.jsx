@@ -25,9 +25,9 @@ function formatDate(value) {
 
 function StatCard({ label, value, accent }) {
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">{label}</div>
-            <div className={`text-2xl font-black ${accent || 'text-gray-800'}`}>{value}</div>
+        <div className="min-w-0 bg-white rounded-2xl shadow-sm border border-gray-100 p-3.5 sm:p-5">
+            <div className="text-[10px] font-black uppercase tracking-wider sm:tracking-widest text-gray-400 mb-1 leading-tight">{label}</div>
+            <div className={`text-lg sm:text-2xl font-black whitespace-nowrap ${accent || 'text-gray-800'}`}>{value}</div>
         </div>
     );
 }
@@ -126,7 +126,7 @@ export default function Show({ auth, employee, stats, recentQuinzaines, enterpri
                 <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
                     {/* STATS */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 px-3 sm:px-0">
                         <StatCard label="Jours Travaillés (Total)" value={stats.total_days} />
                         <StatCard label="Net Gagné (Total)" value={`${formatNumber(stats.total_net)} DH`} accent="text-green-700" />
                         <StatCard label={stats.current_period ? `Jours — ${stats.current_period.label}` : 'Jours — Période Ouverte'} value={stats.current_period ? stats.current_period.days : '—'} />
@@ -210,7 +210,7 @@ export default function Show({ auth, employee, stats, recentQuinzaines, enterpri
                         {recentQuinzaines.length === 0 ? (
                             <p className="px-6 py-8 text-sm text-gray-400 italic">Aucun pointage enregistré pour cet employé.</p>
                         ) : (
-                            <table className="w-full text-sm">
+                            <table className="table-cartes w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider">
                                         <th className="px-6 py-2 font-semibold">Période</th>
