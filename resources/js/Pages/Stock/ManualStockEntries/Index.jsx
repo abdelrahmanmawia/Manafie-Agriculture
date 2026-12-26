@@ -284,8 +284,10 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                             <tr key={entry.id} className="hover:bg-gray-50 transition-colors">
                                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                     {formatDate(entry.date)}
+                                                    {/* On a phone the card's title: the date and the product. */}
+                                                    <span className="sm:hidden font-bold text-gray-900"> · {entry.product?.name || 'N/A'}</span>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <div className="flex items-center">
                                                         <div className="flex-shrink-0 h-8 w-8 bg-primary-100 rounded-full flex items-center justify-center">
                                                             <svg className="h-4 w-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,7 +307,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <div className="text-sm font-medium text-gray-900">{formatNumber(entry.quantity)} {UNIT_TYPE_LABELS[entry.product?.unit_type] || entry.product?.unit_type || ''}</div>
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${entry.employee?.full_name || entry.employee_name ? '' : 'max-sm:!hidden'}`}>
                                                     {entry.employee?.full_name || (entry.employee_name ? (
                                                         <span>{entry.employee_name} <span className="text-[10px] font-bold text-amber-600 uppercase">(externe)</span></span>
                                                     ) : 'N/A')}
@@ -613,8 +615,8 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                         <InputError message={errors.operation_id} className="mt-2" />
                                     </div>
 
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:col-span-2">
-                                        <div className="col-span-2 sm:col-span-1">
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 md:col-span-2">
+                                        <div>
                                             <InputLabel htmlFor="bloc_id" value="Bloc" />
                                             <select
                                                 id="bloc_id"

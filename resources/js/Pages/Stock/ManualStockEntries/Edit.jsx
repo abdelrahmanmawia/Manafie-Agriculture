@@ -22,7 +22,8 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
         bloc_id: manualStockEntry.bloc_id || '',
         sector_id: manualStockEntry.sector_id || '',
         parcelle_id: manualStockEntry.parcelle_id || '',
-        date: manualStockEntry.date,
+        // The model sends the date with a time (2026-12-26T00:00:00Z): a date field shows only YYYY-MM-DD.
+        date: manualStockEntry.date ? String(manualStockEntry.date).slice(0, 10) : '',
         notes: manualStockEntry.notes || '',
         odometer_km: manualStockEntry.odometer_km || '',
     });
@@ -244,8 +245,8 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                             <InputError message={errors.operation_id} className="mt-2" />
                                         </div>
 
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                                            <div className="col-span-2 sm:col-span-1">
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                                            <div>
                                                 <InputLabel htmlFor="bloc_id" value="Bloc" />
                                                 <select
                                                     id="bloc_id"
