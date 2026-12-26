@@ -308,13 +308,13 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
                                 <div className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-100">
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                                            <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-primary-600 leading-none">{periodLabel(period.start_date)}</h3>
+                                            <h3 className="text-lg sm:text-2xl font-black uppercase tracking-tight text-primary-600 leading-none">{periodLabel(period.start_date)}</h3>
                                             <span className={`px-2 py-1 rounded text-xs font-bold whitespace-nowrap ${statut.classe}`}>
                                                 {statut.label}{open.length > 0 && open.length < period.quinzaines.length && ` · ${period.quinzaines.length - open.length}/${period.quinzaines.length} clôturée(s)`}
                                             </span>
                                             {canManage && open.length > 0 && (
                                                 <button type="button" onClick={() => openEdit(ref)} title="Modifier le libellé ou les dates de la période" aria-label="Modifier la période"
-                                                    className="p-2 text-gray-500 hover:text-primary-600">
+                                                    className="p-2 -my-2 -ml-1 text-gray-500 hover:text-primary-600">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                 </button>
                                             )}
