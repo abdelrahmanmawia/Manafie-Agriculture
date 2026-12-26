@@ -37,6 +37,8 @@ class StockController extends Controller
 
         $lowStock = $products->filter(fn ($product) => $product->isLowStock());
         $lowStockCount = $lowStock->count();
+        // Products with nothing left in the magasin (the Produits list's "Épuisé"), and with some.
+        $epuises = $products->filter(fn ($product) => (float) ($product->stockInventory->first()?->quantity_on_hand ?? 0) <= 0)->count();
 
         // What the magasin holds, at the CUMP (the catalog price only before any réception).
         $valeur = $products->sum(function ($product) {
@@ -80,6 +82,8 @@ class StockController extends Controller
             'stats' => [
                 'products' => $products->count(),
                 'lowStock' => $lowStockCount,
+                'epuises' => $epuises,
+                'enStock' => $products->count() - $epuises,
                 'vehicles' => $vehicleCount,
                 'equipmentDown' => $equipmentDownCount,
                 'alerts' => $unresolvedAlertCount,

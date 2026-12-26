@@ -24,7 +24,7 @@ export default function FarmDashboard({
     isSuperAdmin = false,
     payrollTrend = [],
     harvestSummary = { total_kg: 0, total_revenue: 0 },
-    stockStats = { products: 0, lowStock: 0, vehicles: 0, alerts: 0, valeur: 0, sortiesMois: 0, pleinsAVerifier: 0 },
+    stockStats = { products: 0, lowStock: 0, epuises: 0, enStock: 0, vehicles: 0, alerts: 0, valeur: 0, sortiesMois: 0, pleinsAVerifier: 0 },
     pointageDuJour = { presents: 0, a_preciser_jour: 0, jours_periode: 0, net_periode: 0, a_preciser_periode: 0 },
     technique = { dar: [], en_retard: 0 },
     achats = null,
@@ -139,12 +139,16 @@ export default function FarmDashboard({
                             />
                         )}
                         {canAccessStock && (
+                            // The magasin at a glance: how many products it follows, how many are under
+                            // their minimum or empty (its value stays on the Stock dashboard).
                             <StatCard
-                                label="Valeur du stock"
-                                value={formatMAD(stockStats.valeur, 0)}
+                                label="Produits"
+                                value={formatInt(stockStats.products)}
                                 tone="green"
-                                href={route('stock.reports.inventory-value')}
-                                trend={{ direction: 'calm', label: `${formatInt(stockStats.products)} produits` }}
+                                href={route('stock.inventory.index')}
+                                trend={stockStats.lowStock > 0
+                                    ? { direction: 'down', label: `${formatInt(stockStats.lowStock)} sous le minimum · ${formatInt(stockStats.epuises)} épuisé(s)` }
+                                    : { direction: 'calm', label: `${formatInt(stockStats.enStock)} en stock · ${formatInt(stockStats.epuises)} épuisé(s)` }}
                                 icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />}
                             />
                         )}

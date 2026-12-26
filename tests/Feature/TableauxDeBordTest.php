@@ -74,10 +74,14 @@ class TableauxDeBordTest extends TestCase
         $this->actingAs($this->magasinier)->post(route('stock.manual-entries.store'), [
             'product_id' => $engrais->id, 'entry_type' => 'consumption', 'quantity' => 60, 'date' => '2026-10-20',
         ])->assertSessionHasNoErrors();
+        $this->produit('Vide', 0); // never received: épuisé
 
         $this->actingAs($this->responsable)->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Admin/FarmDashboard')
+                ->where('stockStats.products', 2)
+                ->where('stockStats.enStock', 1)
+                ->where('stockStats.epuises', 1)
                 ->where('pointageDuJour.presents', 2)
                 ->where('pointageDuJour.a_preciser_jour', 1)
                 ->where('pointageDuJour.jours_periode', 4)
