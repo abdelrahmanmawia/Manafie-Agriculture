@@ -638,7 +638,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                     </option>
                                 ))}
                             </select>
-                            <button onClick={() => setIsMobile(false)} className="bg-gray-100 p-2 rounded-xl text-gray-500">
+                            <button onClick={() => setIsMobile(false)} title="Vue tableau" aria-label="Vue tableau" className="bg-gray-100 p-2 rounded-xl text-gray-500">
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
                             </button>
                         </div>
@@ -747,14 +747,18 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <div className="flex justify-between items-center">
-                    <div className="flex flex-col">
-                        <h2 className="font-black text-xl text-gray-800 leading-tight tracking-tighter uppercase">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div className="flex flex-col min-w-0">
+                        <h2 className="font-black text-base sm:text-xl text-gray-800 leading-tight tracking-tighter uppercase">
                             {toutes ? `Pointage : ${equipeName}` : mode === 'equipe' ? `Pointage par équipe : ${equipeName}` : `Gestion Pointage : ${quinzaine.enterprise?.name}`}
                         </h2>
                         <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest">{formatDate(quinzaine.start_date)} au {formatDate(quinzaine.end_date)}</span>
                     </div>
-                    <div className="flex gap-2 items-center">
+                    <div className="flex flex-wrap gap-2 items-center">
+                        {/* On a phone the table is reached from Mode Terrain ("Vue Tableau"): the way back. */}
+                        <button type="button" onClick={() => setIsMobile(true)} className="md:hidden bg-gray-900 text-white px-4 py-1.5 rounded-full font-black text-xs shadow-lg uppercase">
+                            ← Mode terrain
+                        </button>
                         {/* A team spans divisions: its export is its payment sheet, not one division's fiche. */}
                         {mode === 'equipe' ? (equipeId && (
                             <a
@@ -771,7 +775,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                             href={route('pointage.export', quinzaine.id)}
                             target="_blank"
                             onClick={() => triggerDownload('excel')}
-                            className="bg-green-600 hover:bg-green-700 text-white px-6 py-1.5 rounded-full font-black text-xs shadow-lg flex items-center gap-2 transition-all mr-2"
+                            className="bg-green-600 hover:bg-green-700 text-white px-4 sm:px-6 py-1.5 rounded-full font-black text-xs shadow-lg flex items-center gap-2 transition-all sm:mr-2"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                             {downloadingKey === 'excel' ? 'GÉNÉRATION...' : 'EXCEL'}
@@ -780,7 +784,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                             href={route('payroll.general-payslip', quinzaine.id)}
                             target="_blank"
                             onClick={() => triggerDownload('pdf')}
-                            className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-1.5 rounded-full font-black text-xs shadow-lg flex items-center gap-2 transition-all mr-4"
+                            className="bg-primary-600 hover:bg-primary-700 text-white px-4 sm:px-6 py-1.5 rounded-full font-black text-xs shadow-lg flex items-center gap-2 transition-all sm:mr-4"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                             {downloadingKey === 'pdf' ? 'GÉNÉRATION...' : 'PDF GLOBAL'}
@@ -810,8 +814,8 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
 
                     {/* 1. THE MAIN POINTAGE MATRIX */}
                     <section className="bg-white shadow-2xl sm:rounded-2xl border-t-8 border-primary-600 overflow-hidden">
-                        <div className="p-6 bg-gray-50 border-b flex flex-wrap justify-between items-center gap-4">
-                            <h3 className="text-xl font-black text-primary-900 uppercase tracking-tighter">1. Pointage du Personnel (Journalier)</h3>
+                        <div className="p-4 sm:p-6 bg-gray-50 border-b flex flex-wrap justify-between items-center gap-3 sm:gap-4">
+                            <h3 className="text-base sm:text-xl font-black text-primary-900 uppercase tracking-tighter">1. Pointage du Personnel (Journalier)</h3>
                             <div className="flex flex-wrap items-center gap-3">
                                 {modeBar}
                                 <input
@@ -876,11 +880,11 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                         </div>
                         {/* Scrolls in both directions inside its own box (as tall as the screen allows), so the header
                             row with the days stays in view while going down a long list. */}
-                        <div ref={gridScrollRef} className="overflow-auto max-h-[calc(100vh-7rem)] mx-4 my-4 border border-gray-200 rounded-lg">
+                        <div ref={gridScrollRef} className="overflow-auto max-h-[calc(100vh-7rem)] mx-2 sm:mx-4 my-4 border border-gray-200 rounded-lg">
                             <table className="min-w-full border-collapse border border-gray-200 text-xs">
                                 <thead className="sticky top-0 z-30 shadow-sm">
                                     <tr className="bg-gray-100">
-                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[180px] shadow-md uppercase tracking-tighter">Personnel</th>
+                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[130px] sm:min-w-[180px] shadow-md uppercase tracking-tighter">Personnel</th>
                                         {days.map(day => (
                                             <th
                                                 key={day}
@@ -892,10 +896,10 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 {dayIsJf(day) && <div className="text-[8px] uppercase font-black">JF</div>}
                                             </th>
                                         ))}
-                                        <th className="border border-gray-300 p-2 bg-primary-50 sticky right-[225px] z-20 text-primary-800 font-black shadow-md w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">NET/J</th>
-                                        <th className="border border-gray-300 p-2 bg-primary-50 sticky right-[170px] z-20 text-primary-800 font-black shadow-md w-[55px] min-w-[55px] max-w-[55px] whitespace-nowrap overflow-hidden">JOURS</th>
-                                        <th className="border border-gray-300 p-2 bg-primary-50 sticky right-[100px] z-20 text-primary-800 font-black shadow-md w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">Total H.S</th>
-                                        <th className="border border-gray-300 p-2 bg-primary-700 sticky right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap overflow-hidden">Total Net</th>
+                                        <th className="border border-gray-300 p-2 bg-primary-50 sm:sticky sm:right-[225px] z-20 text-primary-800 font-black shadow-md w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">NET/J</th>
+                                        <th className="border border-gray-300 p-2 bg-primary-50 sm:sticky sm:right-[170px] z-20 text-primary-800 font-black shadow-md w-[55px] min-w-[55px] max-w-[55px] whitespace-nowrap overflow-hidden">JOURS</th>
+                                        <th className="border border-gray-300 p-2 bg-primary-50 sm:sticky sm:right-[100px] z-20 text-primary-800 font-black shadow-md w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">Total H.S</th>
+                                        <th className="border border-gray-300 p-2 bg-primary-700 sm:sticky sm:right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap overflow-hidden">Total Net</th>
                                     </tr>
                                     {!verrouille && (
                                         <tr className="bg-gray-50">
@@ -916,10 +920,10 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                     {dayAPreciser(day) > 0 && <div className="text-[9px] font-black text-amber-700">{dayAPreciser(day)} P</div>}
                                                 </th>
                                             ))}
-                                            <th className="border border-gray-300 bg-gray-50 sticky right-[225px] z-20 w-[70px] min-w-[70px] max-w-[70px]"></th>
-                                            <th className="border border-gray-300 bg-gray-50 sticky right-[170px] z-20 w-[55px] min-w-[55px] max-w-[55px]"></th>
-                                            <th className="border border-gray-300 bg-gray-50 sticky right-[100px] z-20 w-[70px] min-w-[70px] max-w-[70px]"></th>
-                                            <th className="border border-gray-300 bg-gray-50 sticky right-0 z-20 w-[100px] min-w-[100px] max-w-[100px]"></th>
+                                            <th className="border border-gray-300 bg-gray-50 sm:sticky sm:right-[225px] z-20 w-[70px] min-w-[70px] max-w-[70px]"></th>
+                                            <th className="border border-gray-300 bg-gray-50 sm:sticky sm:right-[170px] z-20 w-[55px] min-w-[55px] max-w-[55px]"></th>
+                                            <th className="border border-gray-300 bg-gray-50 sm:sticky sm:right-[100px] z-20 w-[70px] min-w-[70px] max-w-[70px]"></th>
+                                            <th className="border border-gray-300 bg-gray-50 sm:sticky sm:right-0 z-20 w-[100px] min-w-[100px] max-w-[100px]"></th>
                                         </tr>
                                     )}
                                 </thead>
@@ -1025,10 +1029,10 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                         </td>
                                                     );
                                                 })}
-                                                <td className="border border-gray-200 p-2 text-right font-bold text-gray-500 bg-gray-50 sticky right-[225px] z-10 shadow-sm w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">{formatNumber(salNetJ)}</td>
-                                                <td className="border border-gray-200 p-2 text-center font-black text-primary-600 bg-primary-50 sticky right-[170px] z-10 shadow-sm w-[55px] min-w-[55px] max-w-[55px] whitespace-nowrap overflow-hidden">{totalJours}</td>
-                                                <td className="border border-gray-200 p-2 text-center font-black text-primary-600 bg-primary-50 sticky right-[100px] z-10 shadow-sm w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">{totalHs > 0 ? formatNumber(totalHs, 2) : '-'}</td>
-                                                <td className="border border-gray-200 p-2 text-right font-black text-primary-900 bg-primary-100 sticky right-0 z-10 shadow-sm w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap overflow-hidden">
+                                                <td className="border border-gray-200 p-2 text-right font-bold text-gray-500 bg-gray-50 sm:sticky sm:right-[225px] z-10 shadow-sm w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">{formatNumber(salNetJ)}</td>
+                                                <td className="border border-gray-200 p-2 text-center font-black text-primary-600 bg-primary-50 sm:sticky sm:right-[170px] z-10 shadow-sm w-[55px] min-w-[55px] max-w-[55px] whitespace-nowrap overflow-hidden">{totalJours}</td>
+                                                <td className="border border-gray-200 p-2 text-center font-black text-primary-600 bg-primary-50 sm:sticky sm:right-[100px] z-10 shadow-sm w-[70px] min-w-[70px] max-w-[70px] whitespace-nowrap overflow-hidden">{totalHs > 0 ? formatNumber(totalHs, 2) : '-'}</td>
+                                                <td className="border border-gray-200 p-2 text-right font-black text-primary-900 bg-primary-100 sm:sticky sm:right-0 z-10 shadow-sm w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap overflow-hidden">
                                                     {formatNumber(totalNet)}
                                                     {salaireFixe > 0 && <div className="text-[9px] font-black text-amber-700 uppercase" title="Salaire mensuel fixe">dont fixe {formatNumber(salaireFixe)}</div>}
                                             </td>
@@ -1115,7 +1119,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 {days.map(day => (
                                                     <th key={day} className="border border-gray-300 p-1 min-w-[38px] text-gray-600">{day.split('-')[2]}</th>
                                                 ))}
-                                                <th className="border border-gray-300 p-2 bg-primary-600 text-white font-black uppercase text-center sticky right-0 z-10">Total Net Op</th>
+                                                <th className="border border-gray-300 p-2 bg-primary-600 text-white font-black uppercase text-center sm:sticky sm:right-0 z-10">Total Net Op</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -1132,7 +1136,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                                 {dayValues[day] > 0 ? formatNumber(dayValues[day], 1) : '-'}
                                                             </td>
                                                         ))}
-                                                        <td className="border border-gray-200 p-2 text-center font-black text-primary-800 bg-primary-100 sticky right-0 z-10 shadow-sm">
+                                                        <td className="border border-gray-200 p-2 text-center font-black text-primary-800 bg-primary-100 sm:sticky sm:right-0 z-10 shadow-sm">
                                                             {formatNumber(opTotal)}
                                                         </td>
                                                     </tr>
@@ -1151,7 +1155,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                         </td>
                                                     );
                                                 })}
-                                                <td className="border border-gray-700 bg-primary-600 text-white p-3 text-center sticky right-0 z-10 uppercase tracking-tighter text-[10px]">
+                                                <td className="border border-gray-700 bg-primary-600 text-white p-3 text-center sm:sticky sm:right-0 z-10 uppercase tracking-tighter text-[10px]">
                                                     NET BLOC
                                                 </td>
                                             </tr>
@@ -1299,12 +1303,12 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                         {pageErrors.repartition && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold rounded-xl p-3">{pageErrors.repartition}</div>}
                         <div className="space-y-2">
                             {lignes.map((l, i) => (
-                                <div key={i} className="flex items-center gap-2">
-                                    <select value={l.bloc_id} onChange={e => setLigne(i, 'bloc_id', e.target.value)} className="text-xs rounded-lg border-gray-200 w-24">
+                                <div key={i} className="flex flex-wrap sm:flex-nowrap items-center gap-2 pb-2 sm:pb-0 border-b border-gray-100 sm:border-0">
+                                    <select value={l.bloc_id} onChange={e => setLigne(i, 'bloc_id', e.target.value)} className="text-xs rounded-lg border-gray-200 flex-1 sm:flex-none sm:w-24">
                                         <option value="">Bloc</option>
                                         {blocs.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                     </select>
-                                    <select value={l.operation_id} onChange={e => setLigne(i, 'operation_id', e.target.value)} className="text-xs rounded-lg border-gray-200 flex-1">
+                                    <select value={l.operation_id} onChange={e => setLigne(i, 'operation_id', e.target.value)} className="text-xs rounded-lg border-gray-200 w-full sm:w-auto sm:flex-1 min-w-0 order-first sm:order-none">
                                         <option value="">Opération</option>
                                         {operations.filter(o => !o.unit_rate).map(o => <option key={o.id} value={o.id}>{o.name}{o.abbreviation ? ` (${o.abbreviation})` : ''}</option>)}
                                     </select>
