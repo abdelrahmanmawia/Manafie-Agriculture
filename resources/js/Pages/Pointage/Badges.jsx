@@ -7,6 +7,12 @@ export default function Badges({ auth, employees, enterprises }) {
     // Changed by the pointeur (Pointage saisie); everyone else only consults.
     const canWrite = peutSaisir(auth.user, 'pointage');
     const [selected, setSelected] = useState(new Set());
+    const [recherche, setRecherche] = useState('');
+    const q = recherche.trim().toLowerCase();
+    const affiches = q
+        ? employees.filter(e => e.full_name.toLowerCase().includes(q) || String(e.matricule ?? '').toLowerCase().includes(q) || (e.cin || '').toLowerCase().includes(q))
+        : employees;
+    const tousCoches = affiches.length > 0 && affiches.every(e => selected.has(e.id));
 
     const toggle = (id) => {
         setSelected(prev => {
@@ -16,8 +22,13 @@ export default function Badges({ auth, employees, enterprises }) {
         });
     };
 
+    // Ticks (or unticks) the workers shown — all of them without a search.
     const toggleAll = () => {
-        setSelected(prev => prev.size === employees.length ? new Set() : new Set(employees.map(e => e.id)));
+        setSelected(prev => {
+            const next = new Set(prev);
+            affiches.forEach(e => (tousCoches ? next.delete(e.id) : next.add(e.id)));
+            return next;
+        });
     };
 
     const printUrl = () => {
@@ -71,12 +82,26 @@ export default function Badges({ auth, employees, enterprises }) {
                     </div>
 
                     <section className="bg-white shadow-2xl sm:rounded-2xl border-t-8 border-primary-600 overflow-hidden">
+                        <div className="flex flex-wrap items-center gap-3 p-4 border-b border-gray-100">
+                            <input
+                                type="search"
+                                value={recherche}
+                                onChange={(e) => setRecherche(e.target.value)}
+                                placeholder="Rechercher (nom, matricule, CIN)..."
+                                className="w-full sm:w-72 rounded-lg border-gray-300 text-sm focus:border-primary-500 focus:ring-primary-500"
+                            />
+                            <label className="sm:hidden flex items-center gap-2 text-sm font-bold text-gray-700">
+                                <input type="checkbox" checked={tousCoches} onChange={toggleAll} className="rounded border-gray-300" />
+                                Tout cocher ({affiches.length})
+                            </label>
+                            {q && <span className="text-xs text-gray-500">{affiches.length} affiché(s)</span>}
+                        </div>
                         <div className="overflow-x-auto">
                             <table className="table-cartes min-w-full text-sm">
                                 <thead className="bg-gray-50">
                                     <tr className="text-left text-xs font-bold uppercase tracking-wider text-gray-500">
                                         <th className="px-4 py-3">
-                                            <input type="checkbox" checked={selected.size === employees.length && employees.length > 0} onChange={toggleAll} />
+                                            <input type="checkbox" checked={tousCoches} onChange={toggleAll} />
                                         </th>
                                         <th className="px-4 py-3">Matricule</th>
                                         <th className="px-4 py-3">Nom Complet</th>
@@ -85,13 +110,19 @@ export default function Badges({ auth, employees, enterprises }) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {employees.map(emp => (
+                                    {affiches.map(emp => (
                                         <tr key={emp.id} className="hover:bg-gray-50">
                                             <td className="px-4 py-3">
-                                                <input type="checkbox" checked={selected.has(emp.id)} onChange={() => toggle(emp.id)} />
+                                                <label className="flex items-center gap-3">
+                                                    <input type="checkbox" checked={selected.has(emp.id)} onChange={() => toggle(emp.id)} />
+                                                    {/* On a phone the card's title: who it is. */}
+                                                    <span className="sm:hidden font-bold text-gray-800 leading-tight">
+                                                        {emp.full_name} <span className="font-medium text-gray-400">({emp.matricule})</span>
+                                                    </span>
+                                                </label>
                                             </td>
-                                            <td className="px-4 py-3 font-medium text-gray-900">{emp.matricule}</td>
-                                            <td className="px-4 py-3 font-bold text-gray-800">{emp.full_name}</td>
+                                            <td className="px-4 py-3 font-medium text-gray-900 max-sm:!hidden">{emp.matricule}</td>
+                                            <td className="px-4 py-3 font-bold text-gray-800 max-sm:!hidden">{emp.full_name}</td>
                                             {auth.user.role === 'super_admin' && (
                                                 <td className="px-4 py-3 text-xs text-primary-600 font-bold">{emp.enterprise?.name || '-'}</td>
                                             )}
@@ -102,10 +133,10 @@ export default function Badges({ auth, employees, enterprises }) {
                                             </td>
                                         </tr>
                                     ))}
-                                    {employees.length === 0 && (
+                                    {affiches.length === 0 && (
                                         <tr>
-                                            <td colSpan={4} className="px-4 py-12 text-center text-gray-400 italic">
-                                                Aucun employé actif.
+                                            <td colSpan={5} className="px-4 py-12 text-center text-gray-400 italic">
+                                                {employees.length === 0 ? 'Aucun employé actif.' : 'Aucun employé ne correspond à cette recherche.'}
                                             </td>
                                         </tr>
                                     )}
