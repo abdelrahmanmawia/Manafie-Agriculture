@@ -33,7 +33,7 @@ class HarvestController extends Controller
         // Define grades with 'Generale' as an option
         $gradesOptions = ['Generale', 'Catégorie 1', 'Catégorie 2', 'Écart de tri'];
 
-        $harvests = Harvest::with(['bloc', 'parcelle'])
+        $harvests = Harvest::with(['bloc', 'sector', 'parcelle'])
             ->where('farm_id', $farmId)
             ->orderBy('date', 'desc')
             ->paginate(15)

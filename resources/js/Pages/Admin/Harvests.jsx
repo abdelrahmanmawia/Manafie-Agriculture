@@ -489,18 +489,29 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                     {harvests.data && harvests.data.map(h => (
                                         <tr key={h.id} className={`hover:bg-gray-50 transition-colors ${h.is_weighed ? 'bg-green-50/30' : ''}`}>
                                             <td className="px-4 py-3 whitespace-nowrap text-center">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedHarvests.includes(h.id)}
-                                                    onChange={() => toggleHarvestSelection(h.id)}
-                                                    className="rounded border-gray-300"
-                                                />
+                                                <label className="flex items-center gap-3 sm:justify-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={selectedHarvests.includes(h.id)}
+                                                        onChange={() => toggleHarvestSelection(h.id)}
+                                                        className="rounded border-gray-300"
+                                                    />
+                                                    {/* On a phone the card's title: its date and where. */}
+                                                    <span className="sm:hidden font-bold text-gray-800">
+                                                        {h.date.split('T')[0]} · {h.bloc?.name}{h.sector ? ` → ${h.sector.name}` : ''}{h.parcelle ? ` → ${h.parcelle.name}` : ''}
+                                                    </span>
+                                                </label>
                                             </td>
-                                            <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-600">
+                                            <td className="px-4 py-3 whitespace-nowrap font-medium text-gray-600 max-sm:!hidden">
                                                 {h.date.split('T')[0]}
                                             </td>
-                                            <td className="px-4 py-3 whitespace-nowrap">
+                                            <td className="px-4 py-3 whitespace-nowrap max-sm:!hidden">
                                                 <div className="font-bold text-gray-800">{h.bloc?.name}</div>
+                                                {h.sector && (
+                                                    <div className="text-[9px] text-gray-500 font-bold uppercase tracking-wide">
+                                                        → {h.sector.name}
+                                                    </div>
+                                                )}
                                                 {h.parcelle && (
                                                     <div className="text-[9px] text-primary-600 font-bold uppercase tracking-wide">
                                                         → {h.parcelle.name}
