@@ -98,7 +98,7 @@ export default function Locations({ auth, locations }) {
                                                     />
                                                     <InputError message={editForm.errors.name} className="mt-1" />
                                                 </div>
-                                                <div className="w-40">
+                                                <div className="w-32 sm:w-40">
                                                     <InputLabel value="Prix / personne (dh)" />
                                                     <TextInput
                                                         type="number" step="0.01" min="0"
@@ -160,7 +160,7 @@ export default function Locations({ auth, locations }) {
                         {canWrite && (
                             <form onSubmit={submitCreate} className="border-t mt-6 pt-6 space-y-3">
                                 <InputLabel value="Nouvel Emplacement" />
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap sm:flex-nowrap gap-2">
                                     <TextInput
                                         className="block w-full"
                                         value={createForm.data.name}
@@ -170,7 +170,7 @@ export default function Locations({ auth, locations }) {
                                     />
                                     <TextInput
                                         type="number" step="0.01" min="0"
-                                        className="block w-40"
+                                        className="block flex-1 min-w-0 sm:flex-none sm:w-40"
                                         value={createForm.data.price_per_person}
                                         onChange={(e) => createForm.setData('price_per_person', e.target.value)}
                                         placeholder="Prix (dh)"

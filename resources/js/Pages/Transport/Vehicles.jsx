@@ -235,7 +235,7 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                         {canWrite && (
                             <form onSubmit={submitCreate} className="border-t mt-6 pt-6 space-y-3">
                                 <InputLabel value="Nouveau Véhicule" />
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <TextInput className="block w-full" value={createForm.data.code} onChange={(e) => createForm.setData('code', e.target.value)} placeholder="Code / Matricule" required />
                                         <InputError message={createForm.errors.code} />

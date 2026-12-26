@@ -84,7 +84,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
                             <table className="min-w-full border-collapse border border-gray-200 text-[11px]">
                                 <thead>
                                     <tr className="bg-gray-100">
-                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[200px] shadow-md uppercase tracking-tighter text-left">Véhicule</th>
+                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[130px] sm:min-w-[200px] shadow-md uppercase tracking-tighter text-left">Véhicule</th>
                                         {days.map(day => (
                                             <th key={day} className="border border-gray-300 p-1 min-w-[44px] text-gray-600">
                                                 {day.split('-')[2]}
@@ -92,7 +92,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
                                         ))}
                                         <th className="border border-gray-300 p-2 bg-primary-50 text-primary-800 font-black whitespace-nowrap" title="Jours facturés">Jours</th>
                                         <th className="border border-gray-300 p-2 bg-primary-50 text-primary-800 font-black whitespace-nowrap" title="Total des ouvriers transportés sur les jours facturés">Pers.</th>
-                                        <th className="border border-gray-300 p-2 bg-primary-700 sticky right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter w-[100px] min-w-[100px] whitespace-nowrap">Total</th>
+                                        <th className="border border-gray-300 p-2 bg-primary-700 sm:sticky sm:right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter w-[100px] min-w-[100px] whitespace-nowrap">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -101,7 +101,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
                                         const price = priceLabel(vehicle);
                                         return (
                                             <tr key={vehicle.id} className="hover:bg-primary-50 transition-colors group">
-                                                <td className="border border-gray-200 p-2 font-bold bg-white sticky left-0 z-10 shadow-sm group-hover:bg-primary-50 text-left">
+                                                <td className="border border-gray-200 p-2 font-bold bg-white sticky left-0 z-10 shadow-sm group-hover:bg-primary-50 text-left max-w-[150px] sm:max-w-none">
                                                     <div className="flex flex-col">
                                                         <span className="text-gray-900 leading-tight uppercase tracking-tighter">
                                                             {vehicle.code}
@@ -143,7 +143,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
                                                 })}
                                                 <td className="border border-gray-300 p-2 text-center font-black bg-primary-50">{charged.length}</td>
                                                 <td className="border border-gray-300 p-2 text-center font-black bg-primary-50">{charged.reduce((n, c) => n + c.riders, 0)}</td>
-                                                <td className="border border-gray-300 p-2 text-center font-black bg-primary-700 text-white sticky right-0 z-10 whitespace-nowrap">{totalOf(vehicle).toFixed(2)} dh</td>
+                                                <td className="border border-gray-300 p-2 text-center font-black bg-primary-700 text-white sm:sticky sm:right-0 z-10 whitespace-nowrap">{totalOf(vehicle).toFixed(2)} dh</td>
                                             </tr>
                                         );
                                     })}
@@ -152,7 +152,7 @@ export default function Grid({ auth, quinzaine, vehicles, days, cells }) {
                                     <tfoot>
                                         <tr className="bg-gray-800 text-white">
                                             <td className="border border-gray-700 p-2 sticky left-0 z-10 bg-gray-800 font-black uppercase tracking-widest text-left" colSpan={days.length + 3}>Total Général</td>
-                                            <td className="border border-gray-700 p-2 text-center font-black sticky right-0 bg-gray-800 whitespace-nowrap">{grandTotal.toFixed(2)} dh</td>
+                                            <td className="border border-gray-700 p-2 text-center font-black sm:sticky sm:right-0 bg-gray-800 whitespace-nowrap">{grandTotal.toFixed(2)} dh</td>
                                         </tr>
                                     </tfoot>
                                 )}

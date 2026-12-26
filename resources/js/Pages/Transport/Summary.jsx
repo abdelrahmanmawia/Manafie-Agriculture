@@ -79,7 +79,7 @@ export default function Summary({ auth, periods, selectedPeriodKey, breakdown, i
                                 <span className="font-bold text-primary-600">{rows.reduce((s, r) => s + r.subtotal, 0).toFixed(2)} dh</span>
                             </div>
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="table-cartes w-full text-sm">
                                     <thead>
                                         <tr className="text-left text-gray-500 uppercase text-xs tracking-wider">
                                             <th className="px-6 py-2 font-semibold">Véhicule</th>
