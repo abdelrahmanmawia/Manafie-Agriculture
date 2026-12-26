@@ -102,9 +102,10 @@ class NotificationService
         $telephones = $users->filter(fn (User $u) => ! in_array($type, $u->notifications_push_off ?? [], true));
         if ($telephones->isNotEmpty() && PushSender::enabled()) {
             $ids = $telephones->pluck('id')->all();
-            // After the commit (nothing is sent for a write rolled back) and after the response
-            // (the push services are not waited for by the page).
-            DB::afterCommit(fn () => dispatch(fn () => app(PushSender::class)->send($ids, $titre, $texte, $url, $cle ?? $type))->afterResponse());
+            // After the commit (nothing is sent for a write rolled back) and when the request or
+            // command ends (the page doesn't wait for the push services). Not dispatch(closure):
+            // that serializes the closure, which ran out of memory and killed every send.
+            DB::afterCommit(fn () => app()->terminating(fn () => app(PushSender::class)->send($ids, $titre, $texte, $url, $cle ?? $type)));
         }
 
         return $users->count();

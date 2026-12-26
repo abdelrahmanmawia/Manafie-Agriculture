@@ -198,6 +198,31 @@ class NotificationsTest extends TestCase
                 ->where('notificationsNonLues', 0));
     }
 
+    public function test_le_telephone_recoit_a_la_fin_de_la_requete_ou_de_la_commande(): void
+    {
+        config(['webpush.public_key' => 'pub', 'webpush.private_key' => 'priv']);
+        $envois = [];
+        $this->app->instance(\App\Services\PushSender::class, new class($envois) extends \App\Services\PushSender
+        {
+            public function __construct(private array &$envois) {}
+
+            public function send(array $userIds, string $titre, string $texte, ?string $url = null, ?string $tag = null): array
+            {
+                $this->envois[] = [$userIds, $titre, $tag];
+
+                return ['appareils' => count($userIds), 'envoyes' => count($userIds), 'expires' => 0];
+            }
+        });
+        $magasinier = $this->compte(['acces_stock' => 'saisie']);
+        $muet = $this->compte(['acces_stock' => 'saisie'], ['notifications_push_off' => ['stock_faible']]);
+
+        $this->assertSame(2, NotificationService::diffuser('stock_faible', $this->farm->id, 'Stock faible', 'X', null, 'cle-t'));
+        $this->assertSame([], $envois, 'sent when the request or command ends, not before');
+
+        $this->app->terminate();
+        $this->assertSame([[[$magasinier->id], 'Stock faible', 'cle-t']], $envois);
+    }
+
     public function test_preferences_et_appareils(): void
     {
         $magasinier = $this->compte(['acces_stock' => 'saisie']);

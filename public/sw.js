@@ -19,6 +19,10 @@ self.addEventListener('push', (event) => {
         badge: '/icons/badge-96.png',
         tag: data.tag || undefined,
         renotify: !!data.tag,
+        // The phone's own sound plays (Android: Chrome's notification settings for this site);
+        // a page can't choose it, only ask for a vibration and not to be silent.
+        silent: false,
+        vibrate: [200, 100, 200],
         data: { url: data.url || '/notifications' },
     }));
 });

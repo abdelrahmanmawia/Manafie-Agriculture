@@ -54,7 +54,7 @@ class PushSender
             'subject' => config('webpush.subject'),
             'publicKey' => config('webpush.public_key'),
             'privateKey' => config('webpush.private_key'),
-        ]], ['TTL' => 86400, 'urgency' => 'normal'], 20);
+        ]], ['TTL' => 86400, 'urgency' => 'high'], 20);
         $payload = json_encode([
             'title' => $titre,
             'body' => Str::limit($texte, self::TEXTE_MAX),
