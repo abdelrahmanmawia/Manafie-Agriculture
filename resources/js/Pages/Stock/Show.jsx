@@ -141,7 +141,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-black text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails du Produit</h2>
+                            <h2 className="font-black text-xl sm:text-2xl text-gray-800 uppercase tracking-tighter leading-tight">Détails du Produit</h2>
                             <p className="text-sm text-gray-500 mt-1">Informations détaillées et historique</p>
                         </div>
                     </div>
@@ -165,24 +165,25 @@ export default function Show({ auth, product, categories, unitTypes }) {
         >
             <Head title={`Produit: ${product.name}`} />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
                     {/* Product Header Card */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6">
-                            <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-4">
+                        <div className="p-4 sm:p-6">
+                            {/* On a phone the status goes above, the name keeps the width. */}
+                            <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between">
+                                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                                     {product.image_url ? (
                                         <button
                                             type="button"
                                             onClick={() => setShowImagePreview(true)}
-                                            className="group relative flex-shrink-0 h-16 w-16 rounded-xl overflow-hidden"
+                                            className="group relative flex-shrink-0 h-12 w-12 sm:h-16 sm:w-16 rounded-xl overflow-hidden"
                                             title="Agrandir l'image"
                                         >
                                             <img
                                                 src={product.image_url}
                                                 alt={product.name}
-                                                className="h-16 w-16 object-cover"
+                                                className="h-12 w-12 sm:h-16 sm:w-16 object-cover"
                                             />
                                             <span className="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center transition-colors">
                                                 <svg className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -191,15 +192,15 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                             </span>
                                         </button>
                                     ) : (
-                                        <div className="flex-shrink-0 h-16 w-16 bg-primary-100 rounded-xl flex items-center justify-center">
-                                            <svg className="h-8 w-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <div className="flex-shrink-0 h-12 w-12 sm:h-16 sm:w-16 bg-primary-100 rounded-xl flex items-center justify-center">
+                                            <svg className="h-6 w-6 sm:h-8 sm:w-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10l8-4m-8 4L4 7m8 4v10" />
                                             </svg>
                                         </div>
                                     )}
                                     <div>
-                                        <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">{product.name}</h3>
-                                        <div className="flex items-center gap-3 mt-2">
+                                        <h3 className="text-xl sm:text-2xl font-black text-gray-900 uppercase tracking-tighter">{product.name}</h3>
+                                        <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2">
                                             <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-primary-100 text-primary-800">
                                                 {product.category?.name ?? 'Sans catégorie'}
                                             </span>
@@ -216,7 +217,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                         </div>
                                     </div>
                                 </div>
-                                <div className={`px-4 py-2 rounded-lg ${stockStatus.bgColor}`}>
+                                <div className={`shrink-0 px-3 py-1 sm:px-4 sm:py-2 rounded-lg ${stockStatus.bgColor}`}>
                                     <div className="flex items-center gap-2">
                                         <span className={`h-3 w-3 rounded-full ${stockStatus.color}`}></span>
                                         <span className={`font-semibold ${stockStatus.textColor}`}>{stockStatus.status}</span>
@@ -227,29 +228,29 @@ export default function Show({ auth, product, categories, unitTypes }) {
                     </div>
 
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Stock Actuel</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(currentStock)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Stock Actuel</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(currentStock)}</p>
                                     <p className="text-xs text-gray-500 mt-1">{UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-primary-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10l8-4m-8 4L4 7m8 4v10" />
                                     </svg>
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <p className="text-sm text-gray-500">Stock Minimum</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(minStock)}</p>
+                                    <p className="text-xs sm:text-sm text-gray-500">Stock Minimum</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(minStock)}</p>
                                     <p className="text-xs text-gray-500 mt-1">{UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</p>
                                 </div>
-                                <div className="h-12 w-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                                <div className="hidden sm:flex h-12 w-12 bg-orange-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                     </svg>
@@ -261,10 +262,10 @@ export default function Show({ auth, product, categories, unitTypes }) {
                     {/* Product Information */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                            <div className="p-6 border-b border-gray-100">
+                            <div className="p-4 sm:p-6 border-b border-gray-100">
                                 <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Informations Générales</h4>
                             </div>
-                            <div className="p-6 space-y-4">
+                            <div className="p-4 sm:p-6 space-y-2 sm:space-y-4">
                                 <div className="flex justify-between items-center py-2 border-b border-gray-50">
                                     <span className="text-gray-500">Type d'Unité</span>
                                     <span className="font-medium text-gray-900">{UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</span>
@@ -281,10 +282,10 @@ export default function Show({ auth, product, categories, unitTypes }) {
                         </div>
 
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                            <div className="p-6 border-b border-gray-100">
+                            <div className="p-4 sm:p-6 border-b border-gray-100">
                                 <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Informations de Stock</h4>
                             </div>
-                            <div className="p-6 space-y-4">
+                            <div className="p-4 sm:p-6 space-y-2 sm:space-y-4">
                                 <div className="flex justify-between items-center py-2 border-b border-gray-50">
                                     <span className="text-gray-500">Dernier Réapprovisionnement</span>
                                     <span className="font-medium text-gray-900">{formatDate(inventory?.last_restock_date)}</span>
@@ -299,16 +300,16 @@ export default function Show({ auth, product, categories, unitTypes }) {
 
                     {/* Stock Movements */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
                             <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Mouvements de Stock Récents</h4>
                         </div>
-                        <div className="p-6">
+                        <div className="p-3 sm:p-6">
                             {product.stock_movements && product.stock_movements.length > 0 ? (
                                 <div className="space-y-3">
                                     {product.stock_movements.slice(0, 5).map(movement => (
-                                        <div key={movement.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-                                            <div className="flex items-center gap-4">
-                                                <div className={`h-10 w-10 rounded-full flex items-center justify-center ${movement.movement_type === 'in' ? 'bg-green-100' : 'bg-red-100'}`}>
+                                        <div key={movement.id} className="flex items-center justify-between gap-3 p-3 sm:p-4 bg-gray-50 rounded-lg">
+                                            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                                                <div className={`shrink-0 h-8 w-8 sm:h-10 sm:w-10 rounded-full flex items-center justify-center ${movement.movement_type === 'in' ? 'bg-green-100' : 'bg-red-100'}`}>
                                                     {movement.movement_type === 'in' ? (
                                                         <svg className="h-5 w-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
@@ -321,13 +322,13 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                                 </div>
                                                 <div>
                                                     <p className="font-medium text-gray-900">{MOVEMENT_TYPE_LABELS[movement.movement_type]?.label || movement.movement_type}</p>
-                                                    <p className="text-sm text-gray-500">
+                                                    <p className="text-xs sm:text-sm text-gray-500">
                                                         {formatDate(movement.date)}
                                                         {movementDestination(movement) && ` · ${movementDestination(movement)}`}
                                                     </p>
                                                 </div>
                                             </div>
-                                            <div className="text-right">
+                                            <div className="text-right shrink-0 whitespace-nowrap">
                                                 <p className={`font-semibold ${movement.movement_type === 'in' ? 'text-green-600' : 'text-red-600'}`}>
                                                     {movement.movement_type === 'in' ? '+' : '-'}{formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}
                                                 </p>
@@ -349,7 +350,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
 
                     {/* Stock Alerts */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
                             <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Alertes de Stock</h4>
                         </div>
                         <div className="p-6">

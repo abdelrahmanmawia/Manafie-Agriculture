@@ -372,41 +372,54 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                                 <img
                                                                     src={product.image_url}
                                                                     alt={product.name}
-                                                                    className="flex-shrink-0 h-10 w-10 rounded-lg object-cover"
+                                                                    className="flex-shrink-0 h-9 w-9 sm:h-10 sm:w-10 rounded-lg object-cover"
                                                                 />
                                                             ) : (
-                                                                <div className="flex-shrink-0 h-10 w-10 bg-primary-100 rounded-lg flex items-center justify-center">
-                                                                    <svg className="h-6 w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <div className="flex-shrink-0 h-9 w-9 sm:h-10 sm:w-10 bg-primary-100 rounded-lg flex items-center justify-center">
+                                                                    <svg className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10l8-4m-8 4L4 7m8 4v10" />
                                                                     </svg>
                                                                 </div>
                                                             )}
-                                                            <div className="ml-4">
-                                                                <div className="text-sm font-medium text-gray-900">{product.name}</div>
+                                                            <div className="ml-3 sm:ml-4 min-w-0 flex-1">
+                                                                {/* On a phone the whole card: name and status, then category, stock against its minimum, price. */}
+                                                                <div className="flex items-baseline justify-between gap-3">
+                                                                    <div className="text-sm font-medium text-gray-900">{product.name}</div>
+                                                                    <span className={`sm:hidden shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold ${stockStatus.textColor}`}>
+                                                                        <span className={`h-2 w-2 rounded-full ${stockStatus.color}`}></span>
+                                                                        {stockStatus.status}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="sm:hidden text-xs font-normal text-gray-500">
+                                                                    {product.category?.name ?? 'Sans catégorie'}
+                                                                    {' · '}<span className="font-semibold text-gray-800">{formatNumber(getCurrentStock(product))} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</span>
+                                                                    {Number(product.min_stock_level) > 0 && <> / min {formatNumber(product.min_stock_level)}</>}
+                                                                    {product.unit_cost ? <> · {formatMAD(product.unit_cost)}</> : null}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                    <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-primary-100 text-primary-800">
                                                             {product.category?.name ?? 'Sans catégorie'}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                    <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <div className="text-sm text-gray-900 font-medium">
                                                             {formatNumber(getCurrentStock(product))} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}
                                                         </div>
                                                         <div className="text-xs text-gray-500">Min : {formatNumber(product.min_stock_level || 0)}</div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                    <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <div className="flex items-center">
                                                             <span className={`h-2 w-2 rounded-full ${stockStatus.color} mr-2`}></span>
                                                             <span className={`text-sm font-medium ${stockStatus.textColor}`}>{stockStatus.status}</span>
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
                                                         {product.unit_cost ? formatMAD(product.unit_cost) : 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                    <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <ToggleSwitch
                                                             checked={product.is_active}
                                                             onChange={() => handleToggleActive(product)}
@@ -414,7 +427,9 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                         />
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                                        <div className="flex items-center justify-end space-x-2">
+                                                        {/* On a phone the buttons and, at the end of the line, the Actif switch. */}
+                                                        <div className="flex items-center justify-between sm:justify-end max-sm:!justify-between">
+                                                        <div className="flex items-center justify-end space-x-3 sm:space-x-2">
                                                             <button
                                                                 onClick={() => openMovementModal(product, 'in')}
                                                                 className="text-gray-400 hover:text-green-600 transition-colors"
@@ -454,6 +469,15 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                                 </svg>
                                                             </button>
                                                         </div>
+                                                        <div className="sm:hidden flex items-center gap-2 text-xs text-gray-500">
+                                                            Actif
+                                                            <ToggleSwitch
+                                                                checked={product.is_active}
+                                                                onChange={() => handleToggleActive(product)}
+                                                                disabled={!peutSaisir(auth.user, 'stock')}
+                                                            />
+                                                        </div>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -468,7 +492,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
 
             {/* CREATE / EDIT PRODUCT MODAL */}
             <Modal show={isCreating} onClose={closeProductModal}>
-                <div className="p-8">
+                <div className="p-4 sm:p-8">
                     <div className="flex justify-between items-center mb-6">
                         <div className="flex items-center gap-3">
                             <div className="h-10 w-10 bg-primary-100 rounded-xl flex items-center justify-center">
@@ -631,7 +655,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
             {/* STOCK IN / STOCK OUT MODAL */}
             <Modal show={movementModal !== null} onClose={() => setMovementModal(null)}>
                 {movementModal && (
-                    <div className="p-8">
+                    <div className="p-4 sm:p-8">
                         <div className="flex justify-between items-center mb-6">
                             <div className="flex items-center gap-3">
                                 <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${movementModal.type === 'in' ? 'bg-green-100' : 'bg-red-100'}`}>
