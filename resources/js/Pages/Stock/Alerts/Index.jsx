@@ -89,7 +89,7 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-xs sm:text-sm text-gray-500">Résolues</p>
@@ -134,26 +134,38 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
                                         </tr>
                                     </thead>
                                     <tbody className="bg-white divide-y divide-gray-200">
-                                        {stockAlerts.map((alert) => (
+                                        {stockAlerts.map((alert) => {
+                                            const unite = UNIT_TYPE_LABELS[alert.product.unit_type] || alert.product.unit_type;
+                                            return (
                                             <tr key={alert.id} className="hover:bg-gray-50 transition-colors">
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <Link href={route('stock.products.show', alert.product.id)} className="text-sm font-medium text-gray-900 hover:text-primary-600">
-                                                        {alert.product.name}
-                                                    </Link>
+                                                    {/* On a phone the whole card: product and status, then type and stock against its minimum. */}
+                                                    <div className="flex items-baseline justify-between gap-3">
+                                                        <Link href={route('stock.products.show', alert.product.id)} className="text-sm font-medium text-gray-900 hover:text-primary-600">
+                                                            {alert.product.name}
+                                                        </Link>
+                                                        <span className={`sm:hidden shrink-0 px-2 inline-flex text-xs font-semibold rounded-full ${getStatusColor(alert)}`}>
+                                                            {alert.is_resolved ? 'Résolue' : 'Active'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="sm:hidden text-xs font-normal text-gray-500 whitespace-normal">
+                                                        {ALERT_TYPE_LABELS[alert.alert_type] || alert.alert_type} · <span className="font-semibold text-gray-800">{formatNumber(alert.current_value)}</span> / min {formatNumber(alert.threshold_value)} {unite}
+                                                    </div>
+                                                    {alert.notes && <div className="sm:hidden text-xs font-normal text-gray-500 whitespace-normal mt-0.5">{alert.notes}</div>}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 max-sm:!hidden">
                                                     {ALERT_TYPE_LABELS[alert.alert_type] || alert.alert_type}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {formatNumber(alert.threshold_value)} {UNIT_TYPE_LABELS[alert.product.unit_type] || alert.product.unit_type}
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
+                                                    {formatNumber(alert.threshold_value)} {unite}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                    {formatNumber(alert.current_value)} {UNIT_TYPE_LABELS[alert.product.unit_type] || alert.product.unit_type}
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
+                                                    {formatNumber(alert.current_value)} {unite}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
                                                     {alert.notes || 'N/A'}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                     <span className={`px-2.5 py-1 inline-flex text-xs font-semibold rounded-full ${getStatusColor(alert)}`}>
                                                         {alert.is_resolved ? 'Résolue' : 'Active'}
                                                     </span>
@@ -164,16 +176,18 @@ export default function Index({ auth, stockAlerts, resolvedCount }) {
                                                             type="button"
                                                             onClick={() => confirmResolveAlert(alert)}
                                                             title="Résoudre"
-                                                            className="text-gray-400 hover:text-green-600 transition-colors"
+                                                            className="inline-flex items-center gap-1.5 text-gray-400 hover:text-green-600 transition-colors max-sm:text-xs max-sm:font-semibold max-sm:text-green-700 max-sm:px-2.5 max-sm:py-1 max-sm:rounded-lg max-sm:border max-sm:border-green-200 max-sm:bg-green-50"
                                                         >
-                                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <svg className="w-5 h-5 max-sm:w-4 max-sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                             </svg>
+                                                            <span className="sm:hidden">Résoudre</span>
                                                         </button>
                                                     )}
                                                 </td>
                                             </tr>
-                                        ))}
+                                            );
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
