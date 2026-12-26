@@ -211,17 +211,18 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
                                                             <div key={emp.id} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50">
                                                                 <label className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
                                                                     <input type="checkbox" checked={checked} onChange={() => toggleMember(emp.id)} className="rounded border-gray-300 text-primary-600 focus:ring-primary-500 shrink-0" />
-                                                                    <span className="flex-1 min-w-0 truncate">
-                                                                        {emp.full_name} <span className="text-gray-400">({emp.matricule})</span>
-                                                                        <span className="ml-1 text-[10px] uppercase text-gray-400">{emp.enterprise?.name}</span>
+                                                                    <span className="flex-1 min-w-0 sm:truncate">
+                                                                        <span className="block sm:inline leading-tight">{emp.full_name} <span className="text-gray-400">({emp.matricule})</span></span>
+                                                                        <span className="block sm:inline sm:ml-1 text-[10px] uppercase text-gray-400 leading-tight">{emp.enterprise?.name}</span>
+                                                                        {elsewhere && !checked && <span className="block sm:hidden text-xs text-amber-600 leading-tight">déjà dans {elsewhere.name}</span>}
                                                                     </span>
                                                                 </label>
-                                                                {elsewhere && !checked && <span className="text-xs text-amber-600 shrink-0">déjà dans {elsewhere.name}</span>}
+                                                                {elsewhere && !checked && <span className="hidden sm:inline text-xs text-amber-600 shrink-0">déjà dans {elsewhere.name}</span>}
                                                             </div>
                                                         );
                                                     })}
                                             </div>
-                                            <div className="flex items-center justify-between">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
                                                 <span className="text-xs text-gray-500">{membersForm.data.employee_ids.length} sélectionné(s)</span>
                                                 <div className="flex gap-2">
                                                     <SecondaryButton type="button" onClick={() => setManagingMembersId(null)}>Annuler</SecondaryButton>
