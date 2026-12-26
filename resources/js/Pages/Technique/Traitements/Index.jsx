@@ -14,6 +14,7 @@ import useListFilters from '@/utils/useListFilters';
 
 import { dateFr } from '@/utils/date';
 import { formatMAD as dh } from '@/utils/number';
+import SearchSelect from '@/Components/SearchSelect';
 const today = () => new Date().toISOString().slice(0, 10);
 const unite = (u) => UNIT_TYPE_LABELS[u] || u || '';
 const STATUT_CLASSES = { prevu: 'bg-amber-100 text-amber-800', execute: 'bg-green-100 text-green-800', annule: 'bg-gray-200 text-gray-600' };
@@ -108,10 +109,15 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                     </div>
                     <div>
                         <Label htmlFor="ot_operateur">Opérateur (optionnel)</Label>
-                        <select id="ot_operateur" className={champ} value={data.operateur_id} onChange={(e) => setData('operateur_id', e.target.value)}>
-                            <option value="">—</option>
-                            {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
-                        </select>
+                        <SearchSelect
+                            id="ot_operateur"
+                            className={champ}
+                            value={data.operateur_id}
+                            onChange={(v) => setData('operateur_id', v)}
+                            placeholder="— Aucun —"
+                            emptyLabel="— Aucun —"
+                            options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                        />
                     </div>
                 </div>
 
@@ -292,10 +298,15 @@ function ExecuterForm({ ordre, onClose, products, employees }) {
                     </div>
                     <div>
                         <Label htmlFor="ex_operateur">Opérateur</Label>
-                        <select id="ex_operateur" className={champ} value={data.operateur_id} onChange={(e) => setData('operateur_id', e.target.value)}>
-                            <option value="">—</option>
-                            {employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}
-                        </select>
+                        <SearchSelect
+                            id="ex_operateur"
+                            className={champ}
+                            value={data.operateur_id}
+                            onChange={(v) => setData('operateur_id', v)}
+                            placeholder="— Aucun —"
+                            emptyLabel="— Aucun —"
+                            options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                        />
                     </div>
                 </div>
                 <table className="w-full text-sm">

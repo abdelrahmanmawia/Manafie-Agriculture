@@ -9,6 +9,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import ToggleSwitch from '@/Components/ToggleSwitch';
 import { useConfirm } from '@/Components/ConfirmDialog';
+import SearchSelect from '@/Components/SearchSelect';
 
 const emptyForm = { name: '', chef_employee_id: '', transport_vehicle_id: '' };
 
@@ -99,10 +100,14 @@ export default function Equipes({ auth, equipes, employees, vehicles, canManage 
             </div>
             <div>
                 <InputLabel value="Chef d'équipe" />
-                <select className="border-gray-300 rounded-md shadow-sm w-full" value={form.data.chef_employee_id} onChange={(e) => form.setData('chef_employee_id', e.target.value)}>
-                    <option value="">— Aucun —</option>
-                    {chefOptions.map(emp => <option key={emp.id} value={emp.id}>{emp.full_name} ({emp.matricule})</option>)}
-                </select>
+                <SearchSelect
+                    className="border-gray-300 rounded-md shadow-sm w-full"
+                    value={form.data.chef_employee_id}
+                    onChange={(v) => form.setData('chef_employee_id', v)}
+                    placeholder="— Aucun —"
+                    emptyLabel="— Aucun —"
+                    options={chefOptions.map((emp) => ({ value: emp.id, label: emp.full_name, hint: emp.matricule || '' }))}
+                />
                 <InputError message={form.errors.chef_employee_id} className="mt-1" />
             </div>
             <div>

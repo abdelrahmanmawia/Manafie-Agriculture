@@ -16,6 +16,8 @@ import { peutSaisir } from '@/utils/acces';
 import { ENTRY_TYPE_LABELS, UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
 
 import { dateCourte as formatDate } from '@/utils/date';
+import SearchSelect from '@/Components/SearchSelect';
+
 export default function Index({ auth, manualStockEntries, filters = {}, products, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
     const [isCreating, setIsCreating] = useState(false);
     const { values, set, reset: resetFilters, active } = useListFilters('stock.manual-entries.index', filters);
@@ -405,20 +407,22 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                         return (
                                             <div key={index}>
                                                 <div className="flex flex-wrap sm:flex-nowrap items-start gap-2">
-                                                    <select
-                                                        aria-label={`Produit ${index + 1}`}
-                                                        className="w-full sm:w-auto sm:flex-1 min-w-0 border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm text-sm"
-                                                        value={ligne.product_id}
-                                                        onChange={(e) => setLine(index, 'product_id', e.target.value)}
-                                                        required
-                                                    >
-                                                        <option value="">-- Produit --</option>
-                                                        {products.map((p) => (
-                                                            <option key={p.id} value={p.id} disabled={chosenIds.includes(String(p.id)) && String(p.id) !== String(ligne.product_id)}>
-                                                                {p.name} — dispo {formatNumber(p.quantity_on_hand ?? 0)} {UNIT_TYPE_LABELS[p.unit_type] || p.unit_type}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                    <div className="w-full sm:w-auto sm:flex-1 min-w-0">
+                                                        <SearchSelect
+                                                            aria-label={`Produit ${index + 1}`}
+                                                            className="block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm text-sm"
+                                                            value={ligne.product_id}
+                                                            onChange={(v) => setLine(index, 'product_id', v)}
+                                                            placeholder="-- Produit --"
+                                                            required
+                                                            options={products.map((p) => ({
+                                                                value: p.id,
+                                                                label: p.name,
+                                                                hint: `dispo ${formatNumber(p.quantity_on_hand ?? 0)} ${UNIT_TYPE_LABELS[p.unit_type] || p.unit_type}`,
+                                                                disabled: chosenIds.includes(String(p.id)) && String(p.id) !== String(ligne.product_id),
+                                                            }))}
+                                                        />
+                                                    </div>
                                                     <div className="flex-1 sm:flex-none sm:w-36 shrink-0">
                                                         <div className="relative">
                                                             <input
@@ -514,17 +518,15 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                     </button>
                                 </div>
                                 {employeeInputMode === 'list' ? (
-                                    <select
+                                    <SearchSelect
                                         id="employee_id"
                                         className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm"
                                         value={data.employee_id}
-                                        onChange={(e) => setData('employee_id', e.target.value)}
-                                    >
-                                        <option value="">-- Sélectionner un employé --</option>
-                                        {employees.map((employee) => (
-                                            <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(v) => setData('employee_id', v)}
+                                        placeholder="-- Sélectionner un employé --"
+                                        emptyLabel="— Aucun —"
+                                        options={employees.map((employee) => ({ value: employee.id, label: employee.full_name }))}
+                                    />
                                 ) : (
                                     <TextInput
                                         id="employee_name"
@@ -541,17 +543,15 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                             {isVehicleConsumable && (
                                 <div>
                                     <InputLabel htmlFor="vehicle_id" value={isRavitaillement ? 'Véhicule / matériel ravitaillé *' : 'Véhicule'} />
-                                    <select
+                                    <SearchSelect
                                         id="vehicle_id"
                                         className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm"
                                         value={data.vehicle_id}
-                                        onChange={(e) => setData((prev) => ({ ...prev, vehicle_id: e.target.value, maintenance_log_id: '' }))}
-                                    >
-                                        <option value="">-- Sélectionner un véhicule --</option>
-                                        {vehicles.map((vehicle) => (
-                                            <option key={vehicle.id} value={vehicle.id}>{vehicle.name}{(vehicle.plate_number || vehicle.serial_number) ? ` (${vehicle.plate_number || vehicle.serial_number})` : ''}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(v) => setData((prev) => ({ ...prev, vehicle_id: v, maintenance_log_id: '' }))}
+                                        placeholder="-- Sélectionner un véhicule --"
+                                        emptyLabel="— Aucun —"
+                                        options={vehicles.map((vehicle) => ({ value: vehicle.id, label: vehicle.name, hint: vehicle.plate_number || vehicle.serial_number || '' }))}
+                                    />
                                     <InputError message={errors.vehicle_id} className="mt-2" />
                                     {isRavitaillement && (
                                         <p className="mt-2 text-xs text-orange-700">
@@ -601,17 +601,15 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                 <>
                                     <div>
                                         <InputLabel htmlFor="operation_id" value="Opération" />
-                                        <select
+                                        <SearchSelect
                                             id="operation_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-lg shadow-sm"
                                             value={data.operation_id}
-                                            onChange={(e) => setData('operation_id', e.target.value)}
-                                        >
-                                            <option value="">-- Sélectionner une opération --</option>
-                                            {operations.map((operation) => (
-                                                <option key={operation.id} value={operation.id}>{operation.name}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(v) => setData('operation_id', v)}
+                                            placeholder="-- Sélectionner une opération --"
+                                            emptyLabel="— Aucune —"
+                                            options={operations.map((operation) => ({ value: operation.id, label: operation.name, hint: operation.abbreviation || '' }))}
+                                        />
                                         <InputError message={errors.operation_id} className="mt-2" />
                                     </div>
 

@@ -10,6 +10,7 @@ import { FUEL_TRANSACTION_TYPE_LABELS } from '@/utils/stockLabels';
 import useListFilters from '@/utils/useListFilters';
 
 import { dateCourte as formatDate } from '@/utils/date';
+import SearchSelect from '@/Components/SearchSelect';
 export default function Index({ auth, fuelTransactions, vehicles, filters = {}, totals, canDeleteAny = false, consommation = {}, anomaliesCount = 0 }) {
     const { values, set, reset, active } = useListFilters('stock.fuel-transactions.index', filters);
     const [deleting, setDeleting] = useState(null);
@@ -72,16 +73,14 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                             </div>
                             <div className="col-span-2 md:col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Véhicule</label>
-                                <select
-                                    value={values.vehicle_id || ''}
-                                    onChange={(e) => set('vehicle_id', e.target.value)}
+                                <SearchSelect
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                                >
-                                    <option value="">Tous les véhicules</option>
-                                    {vehicles.map((vehicle) => (
-                                        <option key={vehicle.id} value={vehicle.id}>{vehicle.name}{(vehicle.plate_number || vehicle.serial_number) ? ` (${vehicle.plate_number || vehicle.serial_number})` : ''}</option>
-                                    ))}
-                                </select>
+                                    value={values.vehicle_id || ''}
+                                    onChange={(v) => set('vehicle_id', v)}
+                                    placeholder="Tous les véhicules"
+                                    emptyLabel="Tous les véhicules"
+                                    options={vehicles.map((v) => ({ value: v.id, label: v.name, hint: v.plate_number || v.serial_number || '' }))}
+                                />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Du</label>

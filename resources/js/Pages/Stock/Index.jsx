@@ -13,6 +13,7 @@ import { UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
 import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir } from '@/utils/acces';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function Index({ auth, products, categories, suppliers, unitTypes, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
     const [isCreating, setIsCreating] = useState(false);
@@ -706,17 +707,15 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
 
                                         <div>
                                             <InputLabel htmlFor="movement_supplier_id" value="Fournisseur" />
-                                            <select
+                                            <SearchSelect
                                                 id="movement_supplier_id"
                                                 className="mt-1 block w-full border-gray-300 focus:border-green-500 focus:ring-green-500 rounded-lg shadow-sm"
                                                 value={receiveForm.data.supplier_id}
-                                                onChange={(e) => receiveForm.setData('supplier_id', e.target.value)}
-                                            >
-                                                <option value="">-- Aucun --</option>
-                                                {suppliers.filter((s) => s.is_active || String(s.id) === String(receiveForm.data.supplier_id)).map((s) => (
-                                                    <option key={s.id} value={s.id}>{s.name}</option>
-                                                ))}
-                                            </select>
+                                                onChange={(v) => receiveForm.setData('supplier_id', v)}
+                                                placeholder="-- Aucun --"
+                                                emptyLabel="— Aucun —"
+                                                options={suppliers.filter((s) => s.is_active || String(s.id) === String(receiveForm.data.supplier_id)).map((s) => ({ value: s.id, label: s.name }))}
+                                            />
                                             <InputError message={receiveForm.errors.supplier_id} className="mt-2" />
                                         </div>
 
@@ -814,34 +813,30 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
 
                                     <div>
                                         <InputLabel htmlFor="sortie_employee_id" value="Employé" />
-                                        <select
+                                        <SearchSelect
                                             id="sortie_employee_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-red-500 focus:ring-red-500 rounded-lg shadow-sm"
                                             value={sortieForm.data.employee_id}
-                                            onChange={(e) => sortieForm.setData('employee_id', e.target.value)}
-                                        >
-                                            <option value="">-- Sélectionner un employé --</option>
-                                            {employees.map((employee) => (
-                                                <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(v) => sortieForm.setData('employee_id', v)}
+                                            placeholder="-- Sélectionner un employé --"
+                                            emptyLabel="— Aucun —"
+                                            options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                                        />
                                         <InputError message={sortieForm.errors.employee_id} className="mt-2" />
                                     </div>
 
                                     {isVehicleConsumable(movementModal.product) && (
                                         <div>
                                             <InputLabel htmlFor="sortie_vehicle_id" value="Véhicule" />
-                                            <select
+                                            <SearchSelect
                                                 id="sortie_vehicle_id"
                                                 className="mt-1 block w-full border-gray-300 focus:border-red-500 focus:ring-red-500 rounded-lg shadow-sm"
                                                 value={sortieForm.data.vehicle_id}
-                                                onChange={(e) => sortieForm.setData((prev) => ({ ...prev, vehicle_id: e.target.value, maintenance_log_id: '' }))}
-                                            >
-                                                <option value="">-- Sélectionner un véhicule --</option>
-                                                {vehicles.map((vehicle) => (
-                                                    <option key={vehicle.id} value={vehicle.id}>{vehicle.name}{(vehicle.plate_number || vehicle.serial_number) ? ` (${vehicle.plate_number || vehicle.serial_number})` : ''}</option>
-                                                ))}
-                                            </select>
+                                                onChange={(v) => sortieForm.setData((prev) => ({ ...prev, vehicle_id: v, maintenance_log_id: '' }))}
+                                                placeholder="-- Sélectionner un véhicule --"
+                                                emptyLabel="— Aucun —"
+                                                options={vehicles.map((v) => ({ value: v.id, label: v.name, hint: v.plate_number || v.serial_number || '' }))}
+                                            />
                                             <InputError message={sortieForm.errors.vehicle_id} className="mt-2" />
                                         </div>
                                     )}
@@ -886,17 +881,15 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                         <>
                                             <div>
                                                 <InputLabel htmlFor="sortie_operation_id" value="Opération" />
-                                                <select
+                                                <SearchSelect
                                                     id="sortie_operation_id"
                                                     className="mt-1 block w-full border-gray-300 focus:border-red-500 focus:ring-red-500 rounded-lg shadow-sm"
                                                     value={sortieForm.data.operation_id}
-                                                    onChange={(e) => sortieForm.setData('operation_id', e.target.value)}
-                                                >
-                                                    <option value="">-- Sélectionner une opération --</option>
-                                                    {operations.map((operation) => (
-                                                        <option key={operation.id} value={operation.id}>{operation.name}</option>
-                                                    ))}
-                                                </select>
+                                                    onChange={(v) => sortieForm.setData('operation_id', v)}
+                                                    placeholder="-- Sélectionner une opération --"
+                                                    emptyLabel="— Aucune —"
+                                                    options={operations.map((o) => ({ value: o.id, label: o.name, hint: o.abbreviation || '' }))}
+                                                />
                                                 <InputError message={sortieForm.errors.operation_id} className="mt-2" />
                                             </div>
 

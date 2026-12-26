@@ -22,6 +22,7 @@ import {
 import { peutSaisir } from '@/utils/acces';
 
 import { dateCourte as formatDate } from '@/utils/date';
+import SearchSelect from '@/Components/SearchSelect';
 export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuelTypes, employees }) {
     const types = vehicleTypes.map((t) => t.key);
     const vehicleTypeLabelMap = Object.fromEntries(vehicleTypes.map((t) => [t.key, t.label]));
@@ -645,17 +646,15 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
 
                             <div>
                                 <InputLabel htmlFor="maint_performed_by_id" value="Effectué Par" />
-                                <select
+                                <SearchSelect
                                     id="maint_performed_by_id"
                                     className="mt-1 block w-full border-gray-300 focus:border-orange-500 focus:ring-orange-500 rounded-lg shadow-sm"
                                     value={maintenanceForm.data.performed_by_id}
-                                    onChange={(e) => maintenanceForm.setData('performed_by_id', e.target.value)}
-                                >
-                                    <option value="">-- Sélectionner --</option>
-                                    {employees.map((employee) => (
-                                        <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                    ))}
-                                </select>
+                                    onChange={(v) => maintenanceForm.setData('performed_by_id', v)}
+                                    placeholder="-- Sélectionner --"
+                                    emptyLabel="— Aucun —"
+                                    options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                                />
                                 <InputError message={maintenanceForm.errors.performed_by_id} className="mt-2" />
                             </div>
 
@@ -853,17 +852,15 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                             {editForm.data.asset_type === 'vehicle' && (
                             <div>
                                 <InputLabel htmlFor="edit_default_driver_id" value="Conducteur par Défaut" />
-                                <select
+                                <SearchSelect
                                     id="edit_default_driver_id"
                                     className="mt-1 block w-full border-gray-300 focus:border-gray-500 focus:ring-gray-500 rounded-lg shadow-sm"
                                     value={editForm.data.default_driver_id}
-                                    onChange={(e) => editForm.setData('default_driver_id', e.target.value)}
-                                >
-                                    <option value="">-- Sélectionner un conducteur --</option>
-                                    {employees.map((employee) => (
-                                        <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                    ))}
-                                </select>
+                                    onChange={(v) => editForm.setData('default_driver_id', v)}
+                                    placeholder="-- Sélectionner un conducteur --"
+                                    emptyLabel="— Aucun —"
+                                    options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                                />
                                 <InputError message={editForm.errors.default_driver_id} className="mt-2" />
                             </div>
                             )}

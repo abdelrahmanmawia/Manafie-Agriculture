@@ -13,6 +13,7 @@ import { peutSaisir } from '@/utils/acces';
 
 import { dateFr } from '@/utils/date';
 import { formatMAD as dh } from '@/utils/number';
+import SearchSelect from '@/Components/SearchSelect';
 const STATUT_CLASSES = { non_recue: 'bg-gray-200 text-gray-700', a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
 
 const champ = 'w-full rounded-lg border-gray-300 text-sm';
@@ -86,10 +87,15 @@ function ContratForm({ show, onClose, fournisseur, fournisseurs }) {
                     {!fournisseur && (
                         <div>
                             <Label htmlFor="ct_fournisseur">Fournisseur</Label>
-                            <select id="ct_fournisseur" className={champ} value={data.supplier_id} onChange={e => setData('supplier_id', e.target.value)}>
-                                <option value="">Nouveau : taper son nom…</option>
-                                {fournisseurs.filter(f => !f.mode_facturation).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                            </select>
+                            <SearchSelect
+                                id="ct_fournisseur"
+                                className={champ}
+                                value={data.supplier_id}
+                                onChange={(v) => setData('supplier_id', v)}
+                                placeholder="Nouveau : taper son nom…"
+                                emptyLabel="Nouveau : taper son nom…"
+                                options={fournisseurs.filter((f) => !f.mode_facturation).map((f) => ({ value: f.id, label: f.name }))}
+                            />
                             {!data.supplier_id && <input type="text" maxLength={255} className={`${champ} mt-2`} placeholder="Ex : ETOILE GARD" value={data.name} onChange={e => setData('name', e.target.value)} />}
                             <Err>{errors.supplier_id || errors.name}</Err>
                         </div>

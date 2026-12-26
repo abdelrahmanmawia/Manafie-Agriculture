@@ -12,6 +12,7 @@ import useListFilters from '@/utils/useListFilters';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { MOVEMENT_TYPE_LABELS as MOVEMENT_LABELS, UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
+import SearchSelect from '@/Components/SearchSelect';
 
 // A sortie left with no note shows its own type (Consommation/Perte/...) instead of a blank
 // cell — same label the "Type de Sortie" dropdown uses for that key.
@@ -129,10 +130,14 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                             </div>
                             <div className="col-span-1">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Produit</label>
-                                <select value={values.product_id || ''} onChange={(e) => set('product_id', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                                    <option value="">Tous</option>
-                                    {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                <SearchSelect
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                    value={values.product_id || ''}
+                                    onChange={(v) => set('product_id', v)}
+                                    placeholder="Tous les produits"
+                                    emptyLabel="Tous"
+                                    options={products.map((p) => ({ value: p.id, label: p.name }))}
+                                />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Du</label>
@@ -285,17 +290,15 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="md:col-span-2">
                                         <InputLabel htmlFor="product_id" value="Produit *" />
-                                        <select
+                                        <SearchSelect
                                             id="product_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-green-500 focus:ring-green-500 rounded-lg shadow-sm"
                                             value={data.product_id}
-                                            onChange={(e) => setData('product_id', e.target.value)}
+                                            onChange={(v) => setData('product_id', v)}
+                                            placeholder="-- Produit --"
                                             required
-                                        >
-                                            {products.map((product) => (
-                                                <option key={product.id} value={product.id}>{product.name}</option>
-                                            ))}
-                                        </select>
+                                            options={products.map((p) => ({ value: p.id, label: p.name }))}
+                                        />
                                         <InputError message={errors.product_id} className="mt-2" />
                                     </div>
 
@@ -345,17 +348,15 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
 
                                     <div>
                                         <InputLabel htmlFor="supplier_id" value="Fournisseur" />
-                                        <select
+                                        <SearchSelect
                                             id="supplier_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-green-500 focus:ring-green-500 rounded-lg shadow-sm"
                                             value={data.supplier_id}
-                                            onChange={(e) => setData('supplier_id', e.target.value)}
-                                        >
-                                            <option value="">-- Aucun --</option>
-                                            {suppliers.filter((s) => s.is_active || String(s.id) === String(data.supplier_id)).map((s) => (
-                                                <option key={s.id} value={s.id}>{s.name}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(v) => setData('supplier_id', v)}
+                                            placeholder="-- Aucun --"
+                                            emptyLabel="— Aucun —"
+                                            options={suppliers.filter((s) => s.is_active || String(s.id) === String(data.supplier_id)).map((s) => ({ value: s.id, label: s.name }))}
+                                        />
                                         <InputError message={errors.supplier_id} className="mt-2" />
                                     </div>
 

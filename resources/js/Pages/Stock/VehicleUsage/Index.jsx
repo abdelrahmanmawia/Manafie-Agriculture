@@ -144,23 +144,23 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                     </p>
 
                     <section className="bg-white shadow-2xl sm:rounded-2xl border-t-8 border-purple-600 overflow-hidden">
-                        <div className="overflow-x-auto p-4">
+                        <div className="overflow-x-auto sm:p-4">
                             <table className="min-w-full border-collapse border border-gray-200 text-[10px]">
                                 <thead>
                                     <tr className="bg-gray-100">
-                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[180px] shadow-md uppercase tracking-tighter">Véhicule / Équipement</th>
+                                        <th className="border border-gray-300 p-2 sticky left-0 z-20 bg-gray-100 min-w-[104px] max-w-[120px] sm:max-w-none sm:min-w-[180px] shadow-md uppercase tracking-tighter">Véhicule / Équipement</th>
                                         {days.map(day => (
                                             <th key={day} className={`border border-gray-300 p-1 min-w-[38px] text-gray-600 ${closedSet.has(day) ? 'bg-gray-200' : ''}`}>
                                                 {day.split('-')[2]}{closedSet.has(day) ? ' 🔒' : ''}
                                             </th>
                                         ))}
-                                        <th className="border border-gray-300 p-2 bg-purple-700 sticky right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter">Total</th>
+                                        <th className="border border-gray-300 p-2 bg-purple-700 sm:sticky right-0 z-20 text-white font-black shadow-md uppercase tracking-tighter">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {vehicles.map(vehicle => (
                                         <tr key={vehicle.id} className="hover:bg-purple-50 transition-colors group">
-                                            <td className="border border-gray-200 p-2 font-bold bg-white sticky left-0 z-10 shadow-sm group-hover:bg-purple-50">
+                                            <td className="border border-gray-200 p-1.5 sm:p-2 font-bold bg-white sticky left-0 z-10 shadow-sm group-hover:bg-purple-50 max-w-[120px] sm:max-w-none">
                                                 <div className="flex flex-col">
                                                     <span className="text-gray-900 leading-none mb-1 uppercase tracking-tighter">{vehicle.name}</span>
                                                     <span className="text-[7px] text-gray-400 font-black tracking-widest">{vehicle.plate_number || vehicle.serial_number || ''}</span>
@@ -186,7 +186,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                                                     </td>
                                                 );
                                             })}
-                                            <td className="border border-gray-200 p-2 text-right font-black text-purple-900 bg-purple-100 sticky right-0 z-10 shadow-sm">
+                                            <td className="border border-gray-200 p-2 text-right font-black text-purple-900 bg-purple-100 sm:sticky right-0 z-10 shadow-sm">
                                                 {formatNumber(vehicleTotal(vehicle.id))}
                                             </td>
                                         </tr>
@@ -207,7 +207,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                                                 {dayTotal(day) > 0 ? formatNumber(dayTotal(day), 0) : '-'}
                                             </td>
                                         ))}
-                                        <td className="border border-gray-300 bg-purple-700 text-white text-right px-4 py-3 uppercase tracking-widest text-xs">
+                                        <td className="border border-gray-300 bg-purple-700 text-white text-right px-2 sm:px-4 py-3 uppercase tracking-widest text-xs whitespace-nowrap">
                                             {formatNumber(grandTotal)} DH
                                         </td>
                                     </tr>

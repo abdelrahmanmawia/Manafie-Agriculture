@@ -12,6 +12,7 @@ import { peutSaisir } from '@/utils/acces';
 
 import { dateFr } from '@/utils/date';
 import { formatMAD as dh } from '@/utils/number';
+import SearchSelect from '@/Components/SearchSelect';
 const STATUT_CLASSES = { non_recue: 'bg-gray-200 text-gray-700', a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
 // What a bill tied to the pointage does there.
 const POINTAGE = { ajoutee: ['→ coût pointage', 'bg-blue-50 text-blue-700'], controlee: ['contrôlée', 'bg-violet-50 text-violet-700'] };
@@ -142,10 +143,16 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                             <option value="">Tous les types</option>
                             {Object.entries(types).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
-                        <select aria-label="Fournisseur" className="w-full sm:w-auto sm:max-w-[14rem] rounded-lg border-gray-300 text-sm" value={filtres.supplier_id || ''} onChange={e => filtrer({ supplier_id: e.target.value })}>
-                            <option value="">Tous les fournisseurs</option>
-                            {fournisseurs.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                        </select>
+                        <SearchSelect
+                            aria-label="Fournisseur"
+                            className="w-full rounded-lg border-gray-300 text-sm"
+                            value={filtres.supplier_id || ''}
+                            onChange={(v) => filtrer({ supplier_id: v })}
+                            placeholder="Tous les fournisseurs"
+                            emptyLabel="Tous les fournisseurs"
+                            wrapperClassName="w-full sm:w-56"
+                            options={fournisseurs.map((f) => ({ value: f.id, label: f.name }))}
+                        />
                         <select aria-label="Statut" className="w-full sm:w-auto rounded-lg border-gray-300 text-sm" value={filtres.statut || ''} onChange={e => filtrer({ statut: e.target.value })}>
                             <option value="">Payées et à payer</option>
                             <option value="impayees">Non payées</option>

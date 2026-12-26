@@ -7,6 +7,7 @@ import TextInput from '@/Components/TextInput';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import { UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function Edit({ auth, manualStockEntry, products, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -79,18 +80,15 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                             <div className="space-y-4">
                                 <div>
                                     <InputLabel htmlFor="product_id" value="Produit *" />
-                                    <select
+                                    <SearchSelect
                                         id="product_id"
                                         className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
                                         value={data.product_id}
-                                        onChange={(e) => setData('product_id', e.target.value)}
+                                        onChange={(v) => setData('product_id', v)}
+                                        placeholder="-- Sélectionner un produit --"
                                         required
-                                    >
-                                        <option value="">-- Sélectionner un produit --</option>
-                                        {products.map((product) => (
-                                            <option key={product.id} value={product.id}>{product.name} ({UNIT_TYPE_LABELS[product.unit_type] || product.unit_type})</option>
-                                        ))}
-                                    </select>
+                                        options={products.map((p) => ({ value: p.id, label: p.name, hint: UNIT_TYPE_LABELS[p.unit_type] || p.unit_type }))}
+                                    />
                                     <InputError message={errors.product_id} className="mt-2" />
                                 </div>
 
@@ -150,17 +148,15 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                         </button>
                                     </div>
                                     {employeeInputMode === 'list' ? (
-                                        <select
+                                        <SearchSelect
                                             id="employee_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
                                             value={data.employee_id}
-                                            onChange={(e) => setData('employee_id', e.target.value)}
-                                        >
-                                            <option value="">-- Sélectionner un employé --</option>
-                                            {employees.map((employee) => (
-                                                <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(v) => setData('employee_id', v)}
+                                            placeholder="-- Sélectionner un employé --"
+                                            emptyLabel="— Aucun —"
+                                            options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                                        />
                                     ) : (
                                         <TextInput
                                             id="employee_name"
@@ -177,17 +173,15 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                 {isVehicleConsumable && (
                                     <div>
                                         <InputLabel htmlFor="vehicle_id" value="Véhicule" />
-                                        <select
+                                        <SearchSelect
                                             id="vehicle_id"
                                             className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
                                             value={data.vehicle_id}
-                                            onChange={(e) => setData((prev) => ({ ...prev, vehicle_id: e.target.value, maintenance_log_id: '' }))}
-                                        >
-                                            <option value="">-- Sélectionner un véhicule --</option>
-                                            {vehicles.map((vehicle) => (
-                                                <option key={vehicle.id} value={vehicle.id}>{vehicle.name}{(vehicle.plate_number || vehicle.serial_number) ? ` (${vehicle.plate_number || vehicle.serial_number})` : ''}</option>
-                                            ))}
-                                        </select>
+                                            onChange={(v) => setData((prev) => ({ ...prev, vehicle_id: v, maintenance_log_id: '' }))}
+                                            placeholder="-- Sélectionner un véhicule --"
+                                            emptyLabel="— Aucun —"
+                                            options={vehicles.map((v) => ({ value: v.id, label: v.name, hint: v.plate_number || v.serial_number || '' }))}
+                                        />
                                         <InputError message={errors.vehicle_id} className="mt-2" />
                                     </div>
                                 )}
@@ -231,17 +225,15 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                     <>
                                         <div>
                                             <InputLabel htmlFor="operation_id" value="Opération" />
-                                            <select
+                                            <SearchSelect
                                                 id="operation_id"
                                                 className="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
                                                 value={data.operation_id}
-                                                onChange={(e) => setData('operation_id', e.target.value)}
-                                            >
-                                                <option value="">-- Sélectionner une opération --</option>
-                                                {operations.map((operation) => (
-                                                    <option key={operation.id} value={operation.id}>{operation.name}</option>
-                                                ))}
-                                            </select>
+                                                onChange={(v) => setData('operation_id', v)}
+                                                placeholder="-- Sélectionner une opération --"
+                                                emptyLabel="— Aucune —"
+                                                options={operations.map((o) => ({ value: o.id, label: o.name, hint: o.abbreviation || '' }))}
+                                            />
                                             <InputError message={errors.operation_id} className="mt-2" />
                                         </div>
 

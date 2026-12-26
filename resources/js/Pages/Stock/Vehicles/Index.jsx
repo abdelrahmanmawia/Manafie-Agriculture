@@ -18,6 +18,7 @@ import {
     EQUIPMENT_TYPE_LABELS,
 } from '@/utils/stockLabels';
 import { peutSaisir } from '@/utils/acces';
+import SearchSelect from '@/Components/SearchSelect';
 
 const TYPE_ICON = {
     tractor: (
@@ -582,17 +583,15 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                             {data.asset_type === 'vehicle' && (
                                 <div>
                                     <InputLabel htmlFor="default_driver_id" value="Conducteur par Défaut" />
-                                    <select
+                                    <SearchSelect
                                         id="default_driver_id"
                                         className="mt-1 block w-full border-gray-300 focus:border-gray-500 focus:ring-gray-500 rounded-lg shadow-sm"
                                         value={data.default_driver_id}
-                                        onChange={(e) => setData('default_driver_id', e.target.value)}
-                                    >
-                                        <option value="">-- Sélectionner un conducteur --</option>
-                                        {employees.map((employee) => (
-                                            <option key={employee.id} value={employee.id}>{employee.full_name}</option>
-                                        ))}
-                                    </select>
+                                        onChange={(v) => setData('default_driver_id', v)}
+                                        placeholder="-- Sélectionner un conducteur --"
+                                        emptyLabel="— Aucun —"
+                                        options={employees.map((e) => ({ value: e.id, label: e.full_name }))}
+                                    />
                                     <InputError message={errors.default_driver_id} className="mt-2" />
                                 </div>
                             )}
