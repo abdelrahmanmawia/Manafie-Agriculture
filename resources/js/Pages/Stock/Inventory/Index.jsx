@@ -133,7 +133,7 @@ export default function Index({ auth, stockInventory, categories }) {
                             <p className="text-xs sm:text-sm text-gray-500">Stock Faible</p>
                             <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(lowStockCount)}</p>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Valeur Totale</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalValue)}</p>
                         </div>
@@ -174,10 +174,10 @@ export default function Index({ auth, stockInventory, categories }) {
                     </div>
 
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <div className="flex justify-between items-center">
-                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Inventaire Actuel des Produits</h3>
-                                <span className="text-sm text-gray-500">{filtered.length} article(s)</span>
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
+                            <div className="flex justify-between items-center gap-3">
+                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Inventaire<span className="max-sm:hidden"> Actuel des Produits</span></h3>
+                                <span className="text-sm text-gray-500 whitespace-nowrap">{filtered.length} article(s)</span>
                             </div>
                         </div>
 
@@ -206,12 +206,18 @@ export default function Index({ auth, stockInventory, categories }) {
                                             return (
                                                 <tr key={item.id} className="hover:bg-gray-50 transition-colors">
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                                        {item.product.name}
+                                                        {/* On a phone the card's title row also carries the status, which has no line of its own there. */}
+                                                        <div className="flex items-baseline justify-between gap-3">
+                                                            <span>{item.product.name}</span>
+                                                            <span className={`sm:hidden shrink-0 inline-flex items-center text-xs font-medium ${stockStatus.textColor}`}>
+                                                                <span className={`h-2 w-2 rounded-full ${stockStatus.color} mr-1.5`}></span>{stockStatus.status}
+                                                            </span>
+                                                        </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                                         {formatNumber(item.quantity_on_hand)} {UNIT_TYPE_LABELS[item.product.unit_type] || item.product.unit_type}
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                    <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <div className="flex items-center">
                                                             <span className={`h-2 w-2 rounded-full ${stockStatus.color} mr-2`}></span>
                                                             <span className={`text-sm font-medium ${stockStatus.textColor}`}>{stockStatus.status}</span>

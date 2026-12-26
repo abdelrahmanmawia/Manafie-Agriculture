@@ -27,6 +27,9 @@ function observationsOf(movement, exitTypes) {
     return exitTypes.find((t) => t.key === entryType)?.label || entryType;
 }
 
+// A card line with nothing to say ("N/A") is left out on a phone; the table keeps its column.
+const vide = (valeur) => (valeur ? '' : 'max-sm:!hidden');
+
 export default function Show({ auth, stockInventory, exitTypes = [] }) {
     const [isCounting, setIsCounting] = useState(false);
     const countForm = useForm({
@@ -83,7 +86,7 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                             <p className="text-sm text-gray-500 mt-1">{stockInventory.product.name}</p>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         <a
                             href={route('stock.inventory.export-movements-excel', stockInventory.id)}
                             className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-sm transition-all text-xs"
@@ -99,16 +102,16 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                         {peutSaisir(auth.user, 'stock') && (
                             <button
                                 onClick={openCount}
-                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all"
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 sm:px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all text-xs sm:text-base"
                             >
-                                Compter le Stock
+                                Compter<span className="max-sm:hidden"> le Stock</span>
                             </button>
                         )}
                         <Link
                             href={route('stock.products.show', stockInventory.product.id)}
-                            className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all"
+                            className="bg-gray-600 hover:bg-gray-700 text-white px-3 sm:px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all text-xs sm:text-base"
                         >
-                            Voir le Produit
+                            <span className="max-sm:hidden">Voir le </span>Produit
                         </Link>
                     </div>
                 </div>
@@ -116,21 +119,21 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
         >
             <Head title={`Inventaire: ${stockInventory.product.name}`} />
 
-            <div className="py-8">
+            <div className="py-4 sm:py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Header Card */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">{stockInventory.product.name}</h3>
+                        <div className="p-4 sm:p-6">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <h3 className="text-xl sm:text-2xl font-black text-gray-900 uppercase tracking-tighter">{stockInventory.product.name}</h3>
                                     <div className="flex items-center gap-3 mt-2">
                                         <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-primary-100 text-primary-800">
                                             {stockInventory.product.category?.name ?? 'Sans catégorie'}
                                         </span>
                                     </div>
                                 </div>
-                                <div className={`px-4 py-2 rounded-lg ${stockStatus.bgColor}`}>
+                                <div className={`shrink-0 px-3 sm:px-4 py-2 rounded-lg ${stockStatus.bgColor}`}>
                                     <div className="flex items-center gap-2">
                                         <span className={`h-3 w-3 rounded-full ${stockStatus.color}`}></span>
                                         <span className={`font-semibold ${stockStatus.textColor}`}>{stockStatus.status}</span>
@@ -141,25 +144,25 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                     </div>
 
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Quantité en Stock</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(stockInventory.quantity_on_hand)}</p>
+                    <div className="grid grid-cols-2 gap-2 sm:gap-4 max-sm:px-2">
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Quantité en Stock</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(stockInventory.quantity_on_hand)}</p>
                             <p className="text-xs text-gray-500 mt-1">{UNIT_TYPE_LABELS[stockInventory.product.unit_type] || stockInventory.product.unit_type}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Stock Minimum</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatNumber(stockInventory.product.min_stock_level)}</p>
+                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Stock Minimum</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(stockInventory.product.min_stock_level)}</p>
                             <p className="text-xs text-gray-500 mt-1">{UNIT_TYPE_LABELS[stockInventory.product.unit_type] || stockInventory.product.unit_type}</p>
                         </div>
                     </div>
 
                     {/* Info */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
                             <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Informations de Stock</h4>
                         </div>
-                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                        <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 max-sm:text-sm">
                             <div className="flex justify-between items-center py-2 border-b border-gray-50">
                                 <span className="text-gray-500">Coût Unitaire Moyen</span>
                                 <span className="font-medium text-gray-900">{stockInventory.average_cost ? formatMAD(stockInventory.average_cost) : 'N/A'}</span>
@@ -177,8 +180,8 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
 
                     {/* Movements */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique des Mouvements de Stock</h4>
+                        <div className="p-4 sm:p-6 border-b border-gray-100">
+                            <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique des Mouvements<span className="max-sm:hidden"> de Stock</span></h4>
                         </div>
                         {movements.length === 0 ? (
                             <div className="text-center py-12">
@@ -211,10 +214,10 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                                                         <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${meta.className}`}>{meta.label}</span>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[stockInventory.product.unit_type] || stockInventory.product.unit_type}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{destinationOf(movement)}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{movement.performed_by?.name || 'N/A'}</td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{observationsOf(movement, exitTypes)}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.total_cost)}`}>{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(destinationOf(movement) !== 'N/A')}`}>{destinationOf(movement)}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.performed_by?.name)}`}>{movement.performed_by?.name || 'N/A'}</td>
+                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(observationsOf(movement, exitTypes) !== 'N/A')}`}>{observationsOf(movement, exitTypes)}</td>
                                                 </tr>
                                             );
                                         })}
