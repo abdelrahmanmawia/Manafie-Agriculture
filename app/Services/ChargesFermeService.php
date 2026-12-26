@@ -271,7 +271,11 @@ class ChargesFermeService
         return $premier ? Carbon::parse($premier)->startOfDay() : null;
     }
 
-    /** The bills, each prorated on the days of its period inside this one (or whole by its date). */
+    /**
+     * The bills, each prorated on the days of its period inside this one (or whole by its date). A
+     * bill with a period gives one line per month of it inside this one — that month's days —, so
+     * Mois par mois puts its share in the months it covers, not in the month of its date.
+     */
     private function factures(int $farmId, Carbon $from, Carbon $to): Collection
     {
         $debutStock = $this->debutStock($farmId);
@@ -282,15 +286,25 @@ class ChargesFermeService
                 ->orWhere(fn ($d) => $d->whereNull('periode_debut')->whereDate('date_ref', '>=', $from->toDateString())->whereDate('date_ref', '<=', $to->toDateString())))
             ->get()
             ->reject(fn ($f) => in_array($f->type, self::ACHATS, true) && $debutStock && $f->date_ref->gte($debutStock))
-            ->map(function ($f) use ($from, $to) {
-                $part = 1.0;
-                if ($f->periode_debut && $f->periode_fin) {
-                    $jours = $f->periode_debut->diffInDays($f->periode_fin) + 1;
-                    $part = ChargeExterneService::joursCommuns($f->periode_debut, $f->periode_fin, $from->toDateString(), $to->toDateString()) / $jours;
+            ->flatMap(function ($f) use ($from, $to) {
+                $composant = self::FACTURES[$f->type];
+                $detail = $f->supplier->name.($f->numero ? " · n° {$f->numero}" : '');
+                if (! $f->periode_debut || ! $f->periode_fin) {
+                    return [$this->ligne($composant, null, (float) $f->montant_ttc, $f->date_ref, $detail) + ['piece' => $f->id]];
                 }
 
-                return $this->ligne(self::FACTURES[$f->type], null, (float) $f->montant_ttc * $part, $f->date_ref, $f->supplier->name.($f->numero ? " · n° {$f->numero}" : ''));
-            })->filter(fn ($l) => $l['montant'] != 0.0);
+                $jours = $f->periode_debut->diffInDays($f->periode_fin) + 1;
+                $debut = $f->periode_debut->copy()->max($from)->startOfDay();
+                $fin = $f->periode_fin->copy()->min($to)->startOfDay();
+                $lignes = [];
+                for ($mois = $debut->copy(); $mois->lte($fin); $mois = $mois->copy()->addMonthNoOverflow()->startOfMonth()) {
+                    $finMois = $mois->copy()->endOfMonth()->startOfDay()->min($fin);
+                    $part = ($mois->diffInDays($finMois) + 1) / $jours;
+                    $lignes[] = $this->ligne($composant, null, (float) $f->montant_ttc * $part, $mois, $detail) + ['piece' => $f->id];
+                }
+
+                return $lignes;
+            })->filter(fn ($l) => $l['montant'] != 0.0)->values();
     }
 
     /**
@@ -341,6 +355,12 @@ class ChargesFermeService
         }));
     }
 
+    /** How many items: a bill split over several months counts once. */
+    private function compte(Collection $lignes): int
+    {
+        return $lignes->whereNull('piece')->count() + $lignes->whereNotNull('piece')->pluck('piece')->unique()->count();
+    }
+
     /** Per charge: amount, share, how many lines, what it is, and its biggest items. */
     private function composants(Collection $lignes, float $total, array $exclure): array
     {
@@ -356,9 +376,9 @@ class ChargesFermeService
                 'exclu' => in_array($cle, $exclure, true),
                 'montant' => $montant,
                 'part' => $total > 0 ? round($montant / $total * 100, 1) : 0.0,
-                'lignes' => $siennes->count(),
+                'lignes' => $this->compte($siennes),
                 'commun' => round((float) $siennes->filter(fn ($l) => $l['bloc_id'] === null || ($l['commune'] ?? false))->sum('montant'), 2),
-                'details' => $siennes->groupBy('detail')->map(fn ($g, $d) => ['detail' => $d, 'montant' => round((float) $g->sum('montant'), 2), 'nombre' => $g->count()])
+                'details' => $siennes->groupBy('detail')->map(fn ($g, $d) => ['detail' => $d, 'montant' => round((float) $g->sum('montant'), 2), 'nombre' => $this->compte($g)])
                     ->sortByDesc('montant')->take(8)->values()->all(),
             ];
         })->values()->all();

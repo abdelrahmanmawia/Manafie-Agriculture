@@ -171,6 +171,32 @@ class ChargesFermeTest extends TestCase
         $this->assertEqualsWithDelta((800 + 1200) * 0.75 + 1600, $blocs['B2']['total'], 0.01);
     }
 
+    public function test_a_bill_over_several_months_goes_in_the_months_it_covers(): void
+    {
+        $assureur = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'ASSUREUR']);
+        // A year of insurance billed in March: 365 days, 30 of them in November.
+        Facture::create(['farm_id' => $this->farm->id, 'supplier_id' => $assureur->id, 'type' => 'assurance', 'numero' => 'A1', 'date_facture' => '2026-03-10', 'date_ref' => '2026-03-10',
+            'periode_debut' => '2026-03-01', 'periode_fin' => '2027-02-28', 'montant_ttc' => 36500, 'statut' => 'payee']);
+        $exclure = ['mo_directe', 'interim', 'salaires_fixes', 'transport'];
+
+        // November alone: its 30 days, put in November — not in March, the bill's month.
+        $novembre = $this->calculer(['exclure' => $exclure], '2026-11-01', '2026-11-30');
+        $this->assertEqualsWithDelta(3000, $this->composant($novembre, 'assurance'), 0.01);
+        $this->assertSame(['2026-11'], collect($novembre['mois'])->pluck('mois')->all());
+
+        // October 16 – December 10: 16 + 30 + 10 days, each month its own, still one bill.
+        $d = $this->calculer(['exclure' => $exclure], '2026-10-16', '2026-12-10');
+        $this->assertEqualsWithDelta(5600, $this->composant($d, 'assurance'), 0.01);
+        $mois = collect($d['mois'])->keyBy('mois');
+        $this->assertSame(['2026-10', '2026-11', '2026-12'], $mois->keys()->all());
+        $this->assertEqualsWithDelta(1600, $mois['2026-10']['total'], 0.01);
+        $this->assertEqualsWithDelta(3000, $mois['2026-11']['total'], 0.01);
+        $this->assertEqualsWithDelta(1000, $mois['2026-12']['total'], 0.01);
+        $assurance = collect($d['composants'])->firstWhere('cle', 'assurance');
+        $this->assertSame(1, $assurance['lignes']);
+        $this->assertSame(1, $assurance['details'][0]['nombre']);
+    }
+
     public function test_purchase_bills_count_until_the_stock_is_followed_and_investments_stay_out(): void
     {
         $f = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'FOURNISSEUR']);
