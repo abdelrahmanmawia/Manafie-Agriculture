@@ -76,7 +76,7 @@ export default function Aujourdhui({ auth, date, today, reference, equipes, divi
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0">
                                                         <p className="font-black text-gray-900 truncate">{e.name}</p>
-                                                        <p className="text-xs text-gray-500 truncate">
+                                                        <p className="text-xs text-gray-500 line-clamp-2">
                                                             {e.chef ? `Chef : ${e.chef}` : 'Sans chef'}{e.vehicle ? ` · ${e.vehicle}` : ''}
                                                         </p>
                                                     </div>
