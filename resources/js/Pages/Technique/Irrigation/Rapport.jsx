@@ -20,9 +20,9 @@ const COLONNES = [['jours', 'Jours', 0], ['heures', 'Heures', 2], ['m3', 'm³', 
 function Ligne({ label, sous, l, gras = false }) {
     return (
         <tr className={gras ? 'bg-sky-50 font-bold' : ''}>
-            <td className="px-4 py-2 text-gray-900">{label}{sous && <span className="text-xs text-gray-500"> · {sous}</span>}</td>
-            <td className="px-4 py-2 text-right tabular-nums text-gray-600">{n(l.surface_ha)}</td>
-            {COLONNES.map(([k, , dec]) => <td key={k} className="px-4 py-2 text-right tabular-nums">{n(l[k], dec)}</td>)}
+            <td className={`sticky left-0 z-10 sm:static px-2 sm:px-4 py-2 text-gray-900 whitespace-nowrap ${gras ? 'bg-sky-50' : 'bg-white'}`}>{label}{sous && <span className="text-xs text-gray-500"> · {sous}</span>}</td>
+            <td className="px-2 sm:px-4 py-2 text-right tabular-nums text-gray-600">{n(l.surface_ha)}</td>
+            {COLONNES.map(([k, , dec]) => <td key={k} className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(l[k], dec)}</td>)}
         </tr>
     );
 }
@@ -38,7 +38,7 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
                 <div className="flex flex-wrap justify-between items-center gap-3">
                     <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Rapport irrigation</h2>
                     <div className="flex flex-wrap gap-2">
-                        <Link href={route('technique.irrigation.index')} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Feuilles du jour</Link>
+                        <Link href={route('technique.irrigation.index')} className="px-2 sm:px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Feuilles du jour</Link>
                         <a href={route('technique.irrigation.export', Object.fromEntries(Object.entries(filters).filter(([, v]) => v)))} className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md">Exporter en Excel</a>
                     </div>
                 </div>
@@ -84,12 +84,12 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                         <h3 className="px-4 py-3 text-sm font-black text-gray-700 uppercase tracking-wide border-b border-gray-100">Par secteur</h3>
                         <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm">
+                            <table className="min-w-full text-xs sm:text-sm">
                                 <thead>
                                     <tr className="text-left text-xs font-semibold text-gray-500 uppercase bg-gray-50">
-                                        <th className="px-4 py-2">Secteur</th>
-                                        <th className="px-4 py-2 text-right">Surface (ha)</th>
-                                        {COLONNES.map(([k, label]) => <th key={k} className="px-4 py-2 text-right">{label}</th>)}
+                                        <th className="sticky left-0 z-10 sm:static bg-gray-50 px-2 sm:px-4 py-2">Secteur</th>
+                                        <th className="px-2 sm:px-4 py-2 text-right"><span className="sm:hidden">ha</span><span className="hidden sm:inline">Surface (ha)</span></th>
+                                        {COLONNES.map(([k, label]) => <th key={k} className="px-2 sm:px-4 py-2 text-right whitespace-nowrap">{label}</th>)}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
@@ -103,7 +103,7 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
                                 </tbody>
                             </table>
                         </div>
-                        <p className="px-4 py-2 text-xs text-gray-500 border-t border-gray-100">mm = m³ par hectare ÷ 10 (1 mm d'eau = 10 m³ sur un hectare).</p>
+                        <p className="px-2 sm:px-4 py-2 text-xs text-gray-500 border-t border-gray-100">mm = m³ par hectare ÷ 10 (1 mm d'eau = 10 m³ sur un hectare).</p>
                     </div>
 
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -112,30 +112,30 @@ export default function Rapport({ auth, rapport, filters, blocs }) {
                             <p className="p-6 text-center text-sm text-gray-500">Aucune feuille sur la période.</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="min-w-full text-sm">
+                                <table className="min-w-full text-xs sm:text-sm">
                                     <thead>
                                         <tr className="text-left text-xs font-semibold text-gray-500 uppercase bg-gray-50">
-                                            <th className="px-4 py-2">Mois</th>
-                                            <th className="px-4 py-2 text-right">Feuilles</th>
-                                            <th className="px-4 py-2 text-right">Heures</th>
-                                            <th className="px-4 py-2 text-right">m³</th>
-                                            <th className="px-4 py-2 text-right">Pluie (mm)</th>
-                                            <th className="px-4 py-2 text-right">Jours de pluie</th>
-                                            <th className="px-4 py-2 text-right">T min</th>
-                                            <th className="px-4 py-2 text-right">T max</th>
+                                            <th className="sticky left-0 z-10 sm:static bg-gray-50 px-2 sm:px-4 py-2">Mois</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">Feuilles</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">Heures</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">m³</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">Pluie (mm)</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">Jours de pluie</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">T min</th>
+                                            <th className="px-2 sm:px-4 py-2 text-right">T max</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
                                         {rapport.mois.map((m) => (
                                             <tr key={m.mois}>
-                                                <td className="px-4 py-2 font-semibold text-gray-900">{m.label}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{m.feuilles}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{n(m.heures)}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{n(m.m3)}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{n(m.pluie_mm, 1)}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{m.jours_pluie}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{n(m.t_min, 1)}</td>
-                                                <td className="px-4 py-2 text-right tabular-nums">{n(m.t_max, 1)}</td>
+                                                <td className="sticky left-0 z-10 sm:static bg-white px-2 sm:px-4 py-2 font-semibold text-gray-900 whitespace-nowrap">{m.label}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{m.feuilles}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(m.heures)}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(m.m3)}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(m.pluie_mm, 1)}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{m.jours_pluie}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(m.t_min, 1)}</td>
+                                                <td className="px-2 sm:px-4 py-2 text-right tabular-nums">{n(m.t_max, 1)}</td>
                                             </tr>
                                         ))}
                                     </tbody>
