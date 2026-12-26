@@ -33,7 +33,7 @@ class NotificationService
         'technique_dar' => ['label' => 'Récolte interdite (DAR)', 'description' => 'Une zone traitée qui ne peut pas être récoltée avant une date.', 'domaine' => 'technique', 'niveau' => 'saisie', 'heure' => '07:00'],
         'irrigation_feuille' => ['label' => 'Feuille d\'irrigation du jour', 'description' => 'La feuille d\'irrigation du jour n\'est pas encore remplie.', 'domaine' => 'irrigation', 'niveau' => 'saisie', 'heure' => '18:00'],
         'achats_a_saisir' => ['label' => 'Factures à saisir', 'description' => 'Des factures manquent dans l\'année, ou un contrat de main-d\'œuvre se termine bientôt.', 'domaine' => 'achats', 'niveau' => 'saisie', 'heure' => '09:00'],
-        'resume_jour' => ['label' => 'Résumé de la journée', 'description' => 'Les présents du jour, les opérations et le coût des périodes ouvertes.', 'domaine' => 'pointage', 'niveau' => 'consultation', 'heure' => '10:30', 'role' => ['farm_manager', 'super_admin']],
+        'resume_jour' => ['label' => 'Résumé de la journée', 'description' => 'Les présents du jour, les opérations et le coût des périodes ouvertes.', 'domaine' => 'pointage', 'niveau' => 'consultation', 'heure' => '12:00', 'role' => ['farm_manager', 'super_admin']],
     ];
 
     /** Whether this account receives this kind at all. */

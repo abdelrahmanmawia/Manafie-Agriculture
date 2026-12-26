@@ -139,7 +139,7 @@ class NotificationsTest extends TestCase
 
     public function test_le_resume_du_jour_va_au_responsable_seulement(): void
     {
-        Carbon::setTestNow('2026-11-02 10:30');
+        Carbon::setTestNow('2026-11-02 12:00');
         $responsable = $this->compte(['acces_pointage' => 'consultation'], ['role' => 'farm_manager']);
         $pointeur = $this->compte(['acces_pointage' => 'saisie']);
         $w = Employee::create(['farm_id' => $this->farm->id, 'enterprise_id' => $this->a->id, 'matricule' => '1', 'full_name' => 'W1', 'base_rate' => 97.44, 'is_active' => true]);
