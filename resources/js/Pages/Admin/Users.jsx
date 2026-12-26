@@ -264,7 +264,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
                                             </div>
                                         </td>
                                         <td className="px-4 py-3 capitalize">
-                                            <span className={`px-2 py-1 rounded-full text-[10px] font-bold ${
+                                            <span className={`px-2 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
                                                 user.role === 'super_admin' ? 'bg-purple-100 text-purple-700' :
                                                 user.role === 'farm_manager' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                                             }`}>
