@@ -10,12 +10,15 @@ return new class extends Migration
 {
     /**
      * The operations done for one crop only (Récolte banane, Jardin…): a day on one of them is that
-     * culture's cost (ChargesFermeService::parCulture()); the others are shared by area. The farm's
+     * culture's cost (ChargesFermeService::tableCultures()); the others are shared by area. The farm's
      * banana and garden operations are tagged here, their culture created when the farm has none.
      */
     private const TAGS = [
         'recolte banane' => 'Banane', 'controle serre bannanier' => 'Banane', 'controle serre' => 'Banane',
         'jardin' => 'Légumes',
+        // The same operations under the Cahier Journal's names (renamed on 2026-12-27).
+        'recolte bananier' => 'Banane', 'entretien culture bananier' => 'Banane',
+        'culture et production des legumes' => 'Légumes',
     ];
 
     private const CULTURES = [

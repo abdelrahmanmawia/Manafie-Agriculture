@@ -237,7 +237,7 @@ class CultureTest extends TestCase
 
     public function test_the_migration_tags_the_banana_and_garden_operations(): void
     {
-        $ops = collect(['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre', 'Jardin', 'Récolte', 'Irrigation'])
+        $ops = collect(['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre', 'Jardin', 'Entretien culture bananier', 'Récolte', 'Irrigation'])
             ->mapWithKeys(fn ($n) => [$n => \App\Models\Operation::create(['farm_id' => $this->farm->id, 'name' => $n])]);
         (require database_path('migrations/2026_01_01_000068_add_culture_id_to_operations.php'))->tagger();
 
@@ -245,7 +245,7 @@ class CultureTest extends TestCase
         $legumes = Culture::where('farm_id', $this->farm->id)->where('name', 'Légumes')->first();
         $this->assertSame('pieds', $banane->comptage);
         $this->assertSame('surface', $legumes->comptage);
-        foreach (['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre'] as $n) {
+        foreach (['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre', 'Entretien culture bananier'] as $n) {
             $this->assertSame($banane->id, $ops[$n]->fresh()->culture_id, $n);
         }
         $this->assertSame($legumes->id, $ops['Jardin']->fresh()->culture_id);
