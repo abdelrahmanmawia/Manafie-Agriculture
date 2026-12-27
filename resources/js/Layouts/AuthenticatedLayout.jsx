@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Logo from '@/Components/Logo';
 import Dropdown from '@/Components/Dropdown';
 import AppSidebar from '@/Components/AppSidebar';
@@ -6,6 +6,7 @@ import FlashToast from '@/Components/FlashToast';
 import HorsLigne from '@/Components/HorsLigne';
 import GardeSaisie from '@/Components/GardeSaisie';
 import RechercheGlobale, { BoutonRecherche } from '@/Components/RechercheGlobale';
+import { installerRaccourcis } from '@/utils/raccourcis';
 import BienvenueCard from '@/Components/BienvenueCard';
 import MobileDrawer from '@/Components/MobileDrawer';
 import BottomNav from '@/Components/BottomNav';
@@ -17,6 +18,7 @@ import { acces, peutConsulter, peutSaisir } from '@/utils/acces';
 export default function Authenticated({ user, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
     const [rechercheOuverte, setRechercheOuverte] = useState(false);
+    useEffect(() => installerRaccourcis(), []);
     const { activeFarm } = usePage().props;
 
     // A super_admin has no farm of their own — until they activate one (see FarmController),

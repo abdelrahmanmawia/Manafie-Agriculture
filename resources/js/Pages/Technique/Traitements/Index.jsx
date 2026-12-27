@@ -400,7 +400,7 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
                     <div className="flex flex-wrap gap-2">
                         <a href={registreUrl} className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Registre des traitements (Excel)</a>
                         {technicien && (
-                            <button type="button" onClick={() => setForm({ ordre: null })} className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md">+ Nouvel ordre</button>
+                            <button data-raccourci="n" type="button" onClick={() => setForm({ ordre: null })} className="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md">+ Nouvel ordre</button>
                         )}
                     </div>
                 </div>

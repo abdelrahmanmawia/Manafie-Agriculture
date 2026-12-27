@@ -121,7 +121,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                     <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('personnel_management')}</h2>
                     <div className="flex gap-4 items-center">
                         {peutSaisir(auth.user, 'pointage') && (
-                            <button
+                            <button data-raccourci="n"
                                 onClick={() => setIsAddingEmployee(true)}
                                 className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
                             >

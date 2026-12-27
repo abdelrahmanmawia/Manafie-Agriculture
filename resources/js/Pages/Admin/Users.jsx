@@ -227,7 +227,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">{t('user_management')}</h2>
-                    <button
+                    <button data-raccourci="n"
                         onClick={() => setIsAddingUser(true)}
                         className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
                     >

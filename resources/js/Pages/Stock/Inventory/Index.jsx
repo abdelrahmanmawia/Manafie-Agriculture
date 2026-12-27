@@ -105,7 +105,7 @@ export default function Index({ auth, stockInventory, categories }) {
                                 </svg>
                                 Comptage
                             </Link>
-                            <Link
+                            <Link data-raccourci="n"
                                 href={route('stock.movements.index') + '?action=receive'}
                                 className="bg-green-600 hover:bg-green-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >

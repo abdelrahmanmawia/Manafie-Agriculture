@@ -69,7 +69,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                         <p className="hidden sm:block text-sm text-gray-500 mt-1">Une seule liste pour les factures et les réceptions de stock</p>
                     </div>
                     {peutSaisir(auth.user, 'achats') && (
-                        <button
+                        <button data-raccourci="n"
                             onClick={() => { createForm.reset(); createForm.clearErrors(); setIsCreating(true); }}
                             className="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                         >

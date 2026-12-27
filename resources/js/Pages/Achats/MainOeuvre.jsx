@@ -184,7 +184,7 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <a href={route('achats.main-oeuvre.export', actifs)} className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Exporter en Excel</a>
-                    {canManage && <button type="button" onClick={() => setForm(nouvelle())} className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow">+ Nouvelle facture</button>}
+                    {canManage && <button data-raccourci="n" type="button" onClick={() => setForm(nouvelle())} className="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow">+ Nouvelle facture</button>}
                 </div>
             </div>
         }>

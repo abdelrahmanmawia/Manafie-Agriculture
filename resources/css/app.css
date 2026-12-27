@@ -86,6 +86,23 @@
     }
 }
 
+/* The page's main "new" button (data-raccourci="n", utils/raccourcis.js) shows its key on a
+   computer with a mouse. */
+@media (min-width: 1024px) and (hover: hover) {
+    [data-raccourci="n"]::after {
+        content: "N";
+        margin-left: 0.5rem;
+        padding: 0 0.3rem;
+        border: 1px solid currentColor;
+        border-radius: 0.25rem;
+        font-size: 0.625rem;
+        line-height: 1rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        opacity: 0.6;
+    }
+}
+
 /* A long list's table (its wrapper marked `liste-longue`) on a computer: it scrolls inside a
    box the screen's height, its column names staying at the top. On a phone it is the cards
    (table-cartes), with no header, and scrolls with the page. */
