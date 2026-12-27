@@ -18,6 +18,29 @@ import { ENTRY_TYPE_LABELS, UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLa
 import { dateCourte as formatDate } from '@/utils/date';
 import SearchSelect from '@/Components/SearchSelect';
 
+// What the last sortie of the day shared — who took it, the type, operation, bloc, secteur —
+// kept in this browser: the magasinier serves the same person and bloc several times a day, so a
+// new sortie starts from them (shown as such, one click clears them). Only that day's: the next
+// morning starts blank.
+const MEMOIRE = 'stock-sortie-derniere';
+const CHAMPS_REPRIS = ['entry_type', 'employee_id', 'employee_name', 'operation_id', 'bloc_id', 'sector_id'];
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+const lireMemoire = () => {
+    try {
+        const m = JSON.parse(window.localStorage.getItem(MEMOIRE) || 'null');
+        return m && m.jour === aujourdhui() ? m : null;
+    } catch {
+        return null;
+    }
+};
+const garderMemoire = (data) => {
+    try {
+        window.localStorage.setItem(MEMOIRE, JSON.stringify({ jour: aujourdhui(), ...Object.fromEntries(CHAMPS_REPRIS.map((k) => [k, data[k] ?? ''])) }));
+    } catch {
+        // storage unavailable: the next sortie just starts blank
+    }
+};
+
 export default function Index({ auth, manualStockEntries, filters = {}, products, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
     const [isCreating, setIsCreating] = useState(false);
     const { values, set, reset: resetFilters, active } = useListFilters('stock.manual-entries.index', filters);
@@ -30,6 +53,8 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
     // farm's employee list (a contractor, another farm's driver...) — the two fields are
     // mutually exclusive on submit, so switching modes clears whichever one isn't shown.
     const [employeeInputMode, setEmployeeInputMode] = useState('list');
+    // The fields this new sortie took from the day's last one (empty: it started blank).
+    const [repris, setRepris] = useState([]);
     // The magasinier (Stock saisie) records sorties and manages their types; others only consult.
     const canWrite = peutSaisir(auth.user, 'stock');
 
@@ -69,10 +94,41 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
     // A tractor/truck works a field (bloc/opération apply); a car/van is just transport (they don't).
     const hidesFieldContext = selectedVehicle && ['car', 'van'].includes(selectedVehicle.type);
 
+    // A new sortie, from the day's last one where it still makes sense (every id still listed).
+    const ouvrirNouvelle = () => {
+        const m = lireMemoire();
+        const existe = (liste, id) => liste.some((x) => String(x.id) === String(id));
+        const valides = m ? {
+            entry_type: exitTypes.some((t) => t.key === m.entry_type) ? m.entry_type : '',
+            employee_id: existe(employees, m.employee_id) ? String(m.employee_id) : '',
+            employee_name: m.employee_name || '',
+            operation_id: existe(operations, m.operation_id) ? String(m.operation_id) : '',
+            bloc_id: existe(blocs, m.bloc_id) ? String(m.bloc_id) : '',
+            sector_id: existe(sectors, m.sector_id) && sectors.some((x) => String(x.id) === String(m.sector_id) && String(x.bloc_id) === String(m.bloc_id)) ? String(m.sector_id) : '',
+        } : {};
+        const pris = Object.keys(valides).filter((k) => valides[k] && !(k === 'entry_type' && valides[k] === 'consumption'));
+        if (pris.length > 0) {
+            setData((prev) => ({ ...prev, ...Object.fromEntries(pris.map((k) => [k, valides[k]])) }));
+            setEmployeeInputMode(valides.employee_name && !valides.employee_id ? 'text' : 'list');
+        }
+        setRepris(pris);
+        setIsCreating(true);
+    };
+    const effacerRepris = () => {
+        setData((prev) => ({ ...prev, entry_type: 'consumption', employee_id: '', employee_name: '', operation_id: '', bloc_id: '', sector_id: '', parcelle_id: '' }));
+        setEmployeeInputMode('list');
+        setRepris([]);
+    };
+    const LIBELLES_REPRIS = { entry_type: 'type', employee_id: 'personne', employee_name: 'personne', operation_id: 'opération', bloc_id: 'bloc', sector_id: 'secteur' };
+    const reprisTexte = [...new Set(repris.map((k) => LIBELLES_REPRIS[k]))].join(', ');
+
     const submit = (e) => {
         e.preventDefault();
+        const envoye = data;
         post(route('stock.manual-entries.store'), {
             onSuccess: () => {
+                garderMemoire(envoye);
+                setRepris([]);
                 reset();
                 setEmployeeInputMode('list');
                 setIsCreating(false);
@@ -156,7 +212,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                 Types de Sortie
                             </button>
                             <button
-                                onClick={() => setIsCreating(true)}
+                                onClick={ouvrirNouvelle}
                                 className="bg-primary-600 hover:bg-primary-700 text-white px-3 py-2.5 sm:px-6 sm:py-3 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-sm shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -246,7 +302,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                 <p className="mt-4 text-gray-500">Aucune sortie trouvée</p>
                                 {canWrite && !active && (
                                     <button
-                                        onClick={() => setIsCreating(true)}
+                                        onClick={ouvrirNouvelle}
                                         className="mt-4 text-primary-600 hover:text-primary-700 font-medium"
                                     >
                                         Enregistrer votre première sortie
@@ -382,7 +438,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
 
             {/* CREATE STOCK SORTIE MODAL */}
             <Modal show={isCreating} onClose={() => setIsCreating(false)}>
-                <div className="p-8">
+                <div className="p-4 sm:p-8">
                     <div className="flex justify-between items-center mb-6">
                         <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter">Enregistrer une Sortie de Stock</h3>
                         <button
@@ -394,6 +450,12 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                             </svg>
                         </button>
                     </div>
+                    {repris.length > 0 && (
+                        <div className="-mt-3 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary-50 border border-primary-100 px-3 py-2 text-xs text-primary-800">
+                            <span>Repris de la dernière sortie : {reprisTexte}.</span>
+                            <button type="button" onClick={effacerRepris} className="font-bold underline">Effacer</button>
+                        </div>
+                    )}
                     <form onSubmit={submit} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
