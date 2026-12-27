@@ -729,7 +729,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                         </div>
                     </div>
                 </div>
-                <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 pb-8 z-40 rounded-t-[32px] shadow-lg">
+                <div style={{ bottom: 'var(--barre-bas, 0px)' }} className="fixed left-0 right-0 bg-white border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] z-40 rounded-t-[32px] shadow-lg">
                     <div className="flex justify-between items-center max-w-7xl mx-auto">
                         <div className="flex flex-col">
                             <span className="text-[10px] font-black text-gray-400 uppercase">Présents</span>

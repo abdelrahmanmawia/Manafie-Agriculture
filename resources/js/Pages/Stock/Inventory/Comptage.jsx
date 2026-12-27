@@ -223,7 +223,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                             </tbody>
                         </table>
                     </div>
-                    <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur border border-gray-200 shadow-lg sm:rounded-2xl">
+                    <div style={{ bottom: 'var(--barre-bas, 0px)' }} className="sticky z-20 bg-white/95 backdrop-blur border border-gray-200 shadow-lg sm:rounded-2xl">
                         <div className="px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
                             <div className="text-xs sm:text-sm text-gray-600 min-w-0">
                                 <span className="font-semibold text-gray-900">{saisis.length}</span>{horsListe === 0 && <> / {lignes.length}</>} saisi(s)

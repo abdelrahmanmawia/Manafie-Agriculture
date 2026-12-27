@@ -5,10 +5,11 @@ import AppSidebar from '@/Components/AppSidebar';
 import FlashToast from '@/Components/FlashToast';
 import BienvenueCard from '@/Components/BienvenueCard';
 import MobileDrawer from '@/Components/MobileDrawer';
+import BottomNav from '@/Components/BottomNav';
 import NotificationBell from '@/Components/NotificationBell';
 import { Link, usePage } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
-import { acces, peutConsulter } from '@/utils/acces';
+import { acces, peutConsulter, peutSaisir } from '@/utils/acces';
 
 export default function Authenticated({ user, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
@@ -76,6 +77,7 @@ export default function Authenticated({ user, header, children }) {
 
     const ICONS = {
         home: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+        user: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
         employees: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
         shield: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
         clock: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -193,6 +195,55 @@ export default function Authenticated({ user, header, children }) {
             ? { id: 'admin', label: 'Administration', color: 'gray', items: adminItems, defaultOpen: isAdminZone }
             : null,
     ].filter(Boolean);
+
+    // The phone's bottom bar (BottomNav): the pages of the domains this account runs (saisie) —
+    // or, for one that only consults (the responsable), those it reads — taken in turn from each,
+    // after the Accueil when it has one, four at most; "Menu" opens the rest. A super_admin gets
+    // the farm's day-to-day: Pointage and Stock.
+    const pagesBarre = {
+        pointage: [
+            { label: "Aujourd'hui", href: 'pointage.today', match: 'pointage.today', icon: ICONS.inventory },
+            { label: 'Quinzaines', href: 'pointage.quinzaines', match: ['pointage.quinzaines', 'pointage.grid'], icon: ICONS.clock },
+            { label: 'Équipes', href: 'equipes.index', match: 'equipes.*', icon: ICONS.employees },
+            { label: 'Employés', href: 'employees.index', match: 'employees.*', icon: ICONS.user },
+        ],
+        stock: [
+            { label: 'Stock', href: 'stock.dashboard', match: 'stock.dashboard', icon: ICONS.box },
+            { label: 'Sorties', href: 'stock.manual-entries.index', match: 'stock.manual-entries.*', icon: ICONS.pencil },
+            { label: 'Inventaire', href: 'stock.inventory.index', match: 'stock.inventory.*', icon: ICONS.inventory },
+            { label: 'Mouvements', href: 'stock.movements.index', match: 'stock.movements.*', icon: ICONS.swap },
+        ],
+        technique: [
+            { label: 'Traitements', href: 'technique.traitements.index', match: 'technique.traitements.*', icon: ICONS.flask },
+            { label: 'Irrigation', href: 'technique.irrigation.index', match: 'technique.irrigation.index', icon: ICONS.drop },
+            { label: 'Rapport', href: 'technique.irrigation.rapport', match: 'technique.irrigation.rapport', icon: ICONS.chart },
+        ],
+        irrigation: [
+            { label: 'Irrigation', href: 'technique.irrigation.index', match: 'technique.irrigation.index', icon: ICONS.drop },
+            { label: 'Rapport', href: 'technique.irrigation.rapport', match: 'technique.irrigation.rapport', icon: ICONS.chart },
+        ],
+        achats: user.enterprise_id ? [] : [
+            { label: 'Factures', href: 'achats.factures.index', match: ['achats.factures.*', 'achats.main-oeuvre.*'], icon: ICONS.receipt },
+            { label: 'Fournisseurs', href: 'achats.fournisseurs.index', match: 'achats.fournisseurs.*', icon: ICONS.cart },
+        ],
+    };
+    const domainesBarre = (() => {
+        if (user.role === 'super_admin') return ['pointage', 'stock'];
+        const tous = ['pointage', 'stock', 'technique', 'irrigation', 'achats'];
+        const garder = (liste) => liste.filter((d) => d !== 'irrigation' || !liste.includes('technique'));
+        const saisis = garder(tous.filter((d) => peutSaisir(user, d)));
+        return saisis.length > 0 ? saisis : garder(tous.filter((d) => peutConsulter(user, d)));
+    })();
+    const barreItems = needsFarmSelection ? [] : (() => {
+        const items = !isSingleDomainDataEntry ? [{ ...homeItem, label: 'Accueil' }] : [];
+        const listes = domainesBarre.map((d) => pagesBarre[d]);
+        for (let i = 0; items.length < 4 && listes.some((l) => i < l.length); i++) {
+            listes.forEach((l) => {
+                if (items.length < 4 && l[i] && !items.some((x) => x.href === l[i].href)) items.push(l[i]);
+            });
+        }
+        return items;
+    })();
 
     return (
         <div className="min-h-screen bg-primary-50">
@@ -333,8 +384,12 @@ export default function Authenticated({ user, header, children }) {
                     <BienvenueCard />
 
                     <main>{children}</main>
+                    {/* Room for the bottom bar, so it covers none of the page's end. */}
+                    {barreItems.length > 0 && <div className="lg:hidden h-[calc(3.5rem+env(safe-area-inset-bottom))]" aria-hidden="true" />}
                 </div>
             </div>
+
+            <BottomNav items={barreItems} onMenu={() => setShowingNavigationDropdown(true)} />
         </div>
     );
 }
