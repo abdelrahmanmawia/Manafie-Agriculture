@@ -67,6 +67,12 @@ export default function MobileDrawer({ open, onClose, user, farmName, divisionNa
                 </div>
 
                 <div className="shrink-0 border-t border-primary-100 bg-white/60 px-3 py-2 grid grid-cols-2 gap-1 text-sm font-bold">
+                    {/* The installed app has no reload button of its own. */}
+                    <button type="button" onClick={() => { onClose(); router.reload({ preserveScroll: true }); }}
+                        className="col-span-2 flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-primary-700 hover:bg-white">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                        Actualiser la page
+                    </button>
                     <Link href={route('profile.edit')} className="px-3 py-3 rounded-xl text-gray-600 hover:bg-white text-center">Mon profil</Link>
                     <Link href={route('logout')} method="post" as="button" className="px-3 py-3 rounded-xl text-red-600 hover:bg-red-50">Déconnexion</Link>
                     {canChangeFarm && (

@@ -7,6 +7,7 @@ import HorsLigne from '@/Components/HorsLigne';
 import GardeSaisie from '@/Components/GardeSaisie';
 import RechercheGlobale, { BoutonRecherche } from '@/Components/RechercheGlobale';
 import { installerRaccourcis } from '@/utils/raccourcis';
+import TirerPourActualiser from '@/Components/TirerPourActualiser';
 import BienvenueCard from '@/Components/BienvenueCard';
 import MobileDrawer from '@/Components/MobileDrawer';
 import BottomNav from '@/Components/BottomNav';
@@ -265,6 +266,7 @@ export default function Authenticated({ user, header, children }) {
             <FlashToast />
             <HorsLigne />
             <GardeSaisie />
+            <TirerPourActualiser />
             <RechercheGlobale ouvert={rechercheOuverte} setOuvert={setRechercheOuverte} pages={pagesRecherche} />
             <nav className="sticky top-0 z-30 bg-primary-50 border-b border-primary-100">
                 <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
