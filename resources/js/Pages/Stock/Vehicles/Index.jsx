@@ -534,7 +534,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                 <InputLabel htmlFor="quantity" value="Quantité" />
                                 <TextInput
                                     id="quantity"
-                                    type="number"
+                                    type="number" inputMode="numeric"
                                     min="1"
                                     step="1"
                                     className="mt-1 block w-full"
@@ -564,7 +564,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                 <InputLabel htmlFor="capacity_liters" value="Capacité du Réservoir (L)" />
                                 <TextInput
                                     id="capacity_liters"
-                                    type="number"
+                                    type="number" inputMode="decimal"
                                     step="0.01"
                                     min="0"
                                     className="mt-1 block w-full"
@@ -646,7 +646,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                     <InputLabel htmlFor="default_daily_rate" value="Tarif Journalier par Défaut (DH)" />
                                     <TextInput
                                         id="default_daily_rate"
-                                        type="number"
+                                        type="number" inputMode="decimal"
                                         step="0.01"
                                         min="0"
                                         className="mt-1 block w-full"

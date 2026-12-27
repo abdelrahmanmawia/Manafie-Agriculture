@@ -155,16 +155,16 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                                 </div>
                                                 <div>
                                                     <InputLabel value="Capacité (places)" />
-                                                    <TextInput type="number" min="0" className="block w-full" value={editForm.data.capacity} onChange={(e) => editForm.setData('capacity', e.target.value)} />
+                                                    <TextInput type="number" inputMode="numeric" min="0" className="block w-full" value={editForm.data.capacity} onChange={(e) => editForm.setData('capacity', e.target.value)} />
                                                 </div>
                                                 <div>
                                                     <InputLabel value="Prix par personne (dh)" />
-                                                    <TextInput type="number" step="0.01" min="0" className="block w-full" value={editForm.data.price_per_person} onChange={(e) => editForm.setData('price_per_person', e.target.value)} placeholder="ex. 30" />
+                                                    <TextInput type="number" inputMode="decimal" step="0.01" min="0" className="block w-full" value={editForm.data.price_per_person} onChange={(e) => editForm.setData('price_per_person', e.target.value)} placeholder="ex. 30" />
                                                     <InputError message={editForm.errors.price_per_person} className="mt-1" />
                                                 </div>
                                                 <div className="sm:col-span-2">
                                                     <InputLabel value="Forfait / jour (optionnel)" />
-                                                    <TextInput type="number" step="0.01" min="0" className="block w-full" value={editForm.data.fixed_net_per_day} onChange={(e) => editForm.setData('fixed_net_per_day', e.target.value)} placeholder="Vide = ouvriers présents × prix par personne" />
+                                                    <TextInput type="number" inputMode="decimal" step="0.01" min="0" className="block w-full" value={editForm.data.fixed_net_per_day} onChange={(e) => editForm.setData('fixed_net_per_day', e.target.value)} placeholder="Vide = ouvriers présents × prix par personne" />
                                                     <p className="text-xs text-gray-400 mt-1">Si rempli, ce montant fixe remplace le calcul par personne, chaque jour où au moins un ouvrier de ses équipes a travaillé.</p>
                                                     <InputError message={editForm.errors.fixed_net_per_day} className="mt-1" />
                                                 </div>
@@ -251,10 +251,10 @@ export default function Vehicles({ auth, vehicles, companies, equipes = [] }) {
                                         <TextInput className="block w-full" value={createForm.data.driver_phone} onChange={(e) => createForm.setData('driver_phone', e.target.value)} placeholder="Téléphone (GSM)" />
                                     </div>
                                     <div>
-                                        <TextInput type="number" min="0" className="block w-full" value={createForm.data.capacity} onChange={(e) => createForm.setData('capacity', e.target.value)} placeholder="Capacité (places)" />
+                                        <TextInput type="number" inputMode="numeric" min="0" className="block w-full" value={createForm.data.capacity} onChange={(e) => createForm.setData('capacity', e.target.value)} placeholder="Capacité (places)" />
                                     </div>
                                     <div>
-                                        <TextInput type="number" step="0.01" min="0" className="block w-full" value={createForm.data.price_per_person} onChange={(e) => createForm.setData('price_per_person', e.target.value)} placeholder="Prix par personne (dh)" />
+                                        <TextInput type="number" inputMode="decimal" step="0.01" min="0" className="block w-full" value={createForm.data.price_per_person} onChange={(e) => createForm.setData('price_per_person', e.target.value)} placeholder="Prix par personne (dh)" />
                                         <InputError message={createForm.errors.price_per_person} />
                                     </div>
                                     <div className="flex items-start">

@@ -90,7 +90,7 @@ export default function Settings({ auth, enterprise }) {
                             <div>
                                 <label className="block text-xs font-black uppercase text-gray-400 mb-1">Salaire Brut (DH)</label>
                                 <input
-                                    type="number"
+                                    type="number" inputMode="decimal" min="0"
                                     step="0.01"
                                     className="w-full rounded border-gray-300 text-sm"
                                     value={editForm.data.default_brut_rate}

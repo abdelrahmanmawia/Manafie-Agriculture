@@ -306,7 +306,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                         <InputLabel htmlFor="quantity" value={`Quantité reçue${selectedProduct ? ` (${UNIT_TYPE_LABELS[selectedProduct.unit_type] || selectedProduct.unit_type})` : ''} *`} />
                                         <TextInput
                                             id="quantity"
-                                            type="number"
+                                            type="number" inputMode="decimal"
                                             step="0.01"
                                             min="0.01"
                                             className="mt-1 block w-full"
@@ -322,7 +322,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                         <InputLabel htmlFor="unit_cost" value="Coût Unitaire (MAD)" />
                                         <TextInput
                                             id="unit_cost"
-                                            type="number"
+                                            type="number" inputMode="decimal"
                                             step="0.01"
                                             min="0"
                                             className="mt-1 block w-full"

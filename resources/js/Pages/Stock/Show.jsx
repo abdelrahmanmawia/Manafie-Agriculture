@@ -524,7 +524,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                     <InputLabel htmlFor="edit_min_stock_level" value="Stock Minimum" />
                                     <TextInput
                                         id="edit_min_stock_level"
-                                        type="number"
+                                        type="number" inputMode="numeric" min="0"
                                         className="mt-1 block w-full"
                                         value={editForm.data.min_stock_level}
                                         onChange={(e) => editForm.setData('min_stock_level', e.target.value)}
@@ -536,7 +536,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                     <InputLabel htmlFor="edit_unit_cost" value="Coût Unitaire (MAD)" />
                                     <TextInput
                                         id="edit_unit_cost"
-                                        type="number"
+                                        type="number" inputMode="decimal" min="0"
                                         step="0.01"
                                         className="mt-1 block w-full"
                                         value={editForm.data.unit_cost}

@@ -250,7 +250,7 @@ export default function Show({ auth, stockInventory, exitTypes = [] }) {
                             <InputLabel htmlFor="counted_quantity" value="Quantité Comptée *" />
                             <TextInput
                                 id="counted_quantity"
-                                type="number"
+                                type="number" inputMode="decimal"
                                 step="0.01"
                                 min="0"
                                 className="mt-1 block w-full"

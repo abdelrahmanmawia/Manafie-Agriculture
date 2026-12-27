@@ -600,7 +600,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                     <InputLabel htmlFor="min_stock_level" value="Stock Minimum" />
                                     <TextInput
                                         id="min_stock_level"
-                                        type="number"
+                                        type="number" inputMode="numeric" min="0"
                                         className="mt-1 block w-full"
                                         value={data.min_stock_level}
                                         onChange={(e) => setData('min_stock_level', e.target.value)}
@@ -613,7 +613,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                     <InputLabel htmlFor="unit_cost" value="Coût Unitaire (MAD)" />
                                     <TextInput
                                         id="unit_cost"
-                                        type="number"
+                                        type="number" inputMode="decimal" min="0"
                                         step="0.01"
                                         className="mt-1 block w-full"
                                         value={data.unit_cost}
@@ -689,7 +689,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                             <InputLabel htmlFor="movement_quantity" value={`Quantité (${UNIT_TYPE_LABELS[movementModal.product.unit_type] || movementModal.product.unit_type}) *`} />
                                             <TextInput
                                                 id="movement_quantity"
-                                                type="number"
+                                                type="number" inputMode="decimal"
                                                 step="0.01"
                                                 min="0.01"
                                                 className="mt-1 block w-full"
@@ -705,7 +705,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                             <InputLabel htmlFor="movement_unit_cost" value="Coût Unitaire (MAD)" />
                                             <TextInput
                                                 id="movement_unit_cost"
-                                                type="number"
+                                                type="number" inputMode="decimal"
                                                 step="0.01"
                                                 min="0"
                                                 className="mt-1 block w-full"
@@ -810,7 +810,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                         <InputLabel htmlFor="sortie_quantity" value={`Quantité (${UNIT_TYPE_LABELS[movementModal.product.unit_type] || movementModal.product.unit_type}) *`} />
                                         <TextInput
                                             id="sortie_quantity"
-                                            type="number"
+                                            type="number" inputMode="decimal"
                                             step="0.01"
                                             min="0.01"
                                             className="mt-1 block w-full"
@@ -870,7 +870,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                             <InputLabel htmlFor="sortie_odometer_km" value={meterLabel(sortieSelectedVehicle?.type)} />
                                             <TextInput
                                                 id="sortie_odometer_km"
-                                                type="number"
+                                                type="number" inputMode="decimal"
                                                 step="0.01"
                                                 min="0"
                                                 className="mt-1 block w-full"

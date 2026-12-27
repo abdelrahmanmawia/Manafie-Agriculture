@@ -346,7 +346,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                 </label>
                                                 <input
                                                     id="harvest_boxes_count"
-                                                    type="number"
+                                                    type="number" inputMode="numeric" min="0"
                                                     className="w-full rounded-lg border-gray-300 text-sm"
                                                     placeholder="Ex: 50"
                                                     value={data.boxes_count}
@@ -364,7 +364,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                 </label>
                                                 <input
                                                     id="harvest_unit_price"
-                                                    type="number"
+                                                    type="number" inputMode="decimal" min="0"
                                                     step="0.01"
                                                     className="w-full rounded-lg border-gray-300 text-sm"
                                                     placeholder="Ex: 15.50"
@@ -625,7 +625,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                 </label>
                                                 <input
                                                     id="harvest_total_weight"
-                                                    type="number"
+                                                    type="number" inputMode="decimal" min="0"
                                                     step="0.01"
                                                     className="w-full rounded-lg border-gray-300 text-sm"
                                                     placeholder="Ex: 2500"
@@ -646,7 +646,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                             {h.bloc?.name} - {h.date.split('T')[0]}
                                                         </span>
                                                         <input
-                                                            type="number"
+                                                            type="number" inputMode="decimal" min="0"
                                                             step="0.01"
                                                             aria-label={`Poids (Kg) - ${h.bloc?.name} ${h.date.split('T')[0]}`}
                                                             className="flex-1 rounded-lg border-gray-300 text-sm"

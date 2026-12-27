@@ -632,7 +632,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                 <InputLabel htmlFor="maint_cost" value="Coût (MAD)" />
                                 <TextInput
                                     id="maint_cost"
-                                    type="number"
+                                    type="number" inputMode="decimal"
                                     step="0.01"
                                     min="0"
                                     className="mt-1 block w-full"
@@ -798,7 +798,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                 <InputLabel htmlFor="edit_quantity" value="Quantité" />
                                 <TextInput
                                     id="edit_quantity"
-                                    type="number"
+                                    type="number" inputMode="numeric"
                                     min="1"
                                     step="1"
                                     className="mt-1 block w-full"
@@ -827,7 +827,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                 <InputLabel htmlFor="edit_capacity_liters" value="Capacité du Réservoir (L)" />
                                 <TextInput
                                     id="edit_capacity_liters"
-                                    type="number"
+                                    type="number" inputMode="decimal"
                                     step="0.01"
                                     min="0"
                                     className="mt-1 block w-full"
@@ -906,7 +906,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     <InputLabel htmlFor="edit_default_daily_rate" value="Tarif Journalier par Défaut (DH)" />
                                     <TextInput
                                         id="edit_default_daily_rate"
-                                        type="number"
+                                        type="number" inputMode="decimal"
                                         step="0.01"
                                         min="0"
                                         className="mt-1 block w-full"

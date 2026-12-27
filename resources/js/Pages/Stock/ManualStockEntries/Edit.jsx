@@ -119,7 +119,7 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                     <InputLabel htmlFor="quantity" value="Quantité *" />
                                     <TextInput
                                         id="quantity"
-                                        type="number"
+                                        type="number" inputMode="decimal"
                                         step="0.01"
                                         min="0.01"
                                         className="mt-1 block w-full"
@@ -192,7 +192,7 @@ export default function Edit({ auth, manualStockEntry, products, employees, vehi
                                             <InputLabel htmlFor="odometer_km" value={meterLabel(selectedVehicle?.type)} />
                                             <TextInput
                                                 id="odometer_km"
-                                                type="number"
+                                                type="number" inputMode="decimal" min="0"
                                                 step="0.01"
                                                 className="mt-1 block w-full"
                                                 value={data.odometer_km}

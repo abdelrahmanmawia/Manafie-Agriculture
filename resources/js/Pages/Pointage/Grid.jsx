@@ -690,7 +690,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                             </div>
                             <div className="mt-3 flex items-center justify-between">
                                 <label htmlFor="grid_global_hours" className="text-[10px] font-black text-gray-400 uppercase">H.S:</label>
-                                <input id="grid_global_hours" type="number" value={globalHours} onChange={(e) => setGlobalHours(e.target.value)} className="w-16 h-8 text-xs font-bold rounded-lg border-gray-100 bg-gray-50" min="0" />
+                                <input id="grid_global_hours" type="number" inputMode="numeric" min="0" value={globalHours} onChange={(e) => setGlobalHours(e.target.value)} className="w-16 h-8 text-xs font-bold rounded-lg border-gray-100 bg-gray-50" min="0" />
                             </div>
                             {(!globalOperation || !globalBloc) && (
                                 <p className="mt-2 text-[10px] font-bold text-amber-600 uppercase tracking-wide">
@@ -1218,7 +1218,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                     Quantité ({Number(selectedOperation.unit_rate).toFixed(2)} DH/unité)
                                                 </label>
                                                 <div className="relative">
-                                                    <input id="cell_quantity" type="number" step="0.01" min="0" className="block w-full rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 font-black text-emerald-900 text-2xl focus:border-emerald-500 focus:ring-0 py-3 pl-6 pr-10 transition-all" value={data.quantity} onChange={e => setData('quantity', e.target.value)} />
+                                                    <input id="cell_quantity" type="number" inputMode="decimal" step="0.01" min="0" className="block w-full rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 font-black text-emerald-900 text-2xl focus:border-emerald-500 focus:ring-0 py-3 pl-6 pr-10 transition-all" value={data.quantity} onChange={e => setData('quantity', e.target.value)} />
                                                 </div>
                                                 {data.quantity > 0 && (
                                                     <p className="text-xs font-bold text-emerald-600 mt-2 ml-1">
@@ -1231,7 +1231,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                                 <div className="group">
                                                     <label htmlFor="cell_hours" className="text-[10px] font-black uppercase text-primary-500 tracking-[0.2em] mb-2 block ml-1">Heures Sup (H.S)</label>
                                                     <div className="relative">
-                                                        <input id="cell_hours" type="number" step="0.01" min="0" className="block w-full rounded-2xl border-2 border-primary-100 bg-primary-50/50 font-black text-primary-900 text-2xl focus:border-primary-500 focus:ring-0 py-3 pl-6 pr-10 transition-all" value={data.hours} onChange={e => setData('hours', e.target.value)} />
+                                                        <input id="cell_hours" type="number" inputMode="decimal" step="0.01" min="0" className="block w-full rounded-2xl border-2 border-primary-100 bg-primary-50/50 font-black text-primary-900 text-2xl focus:border-primary-500 focus:ring-0 py-3 pl-6 pr-10 transition-all" value={data.hours} onChange={e => setData('hours', e.target.value)} />
                                                         <span className="absolute right-4 top-3.5 text-primary-300 font-black text-sm">H</span>
                                                     </div>
                                                 </div>
@@ -1312,7 +1312,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                                         <option value="">Opération</option>
                                         {operations.filter(o => !o.unit_rate).map(o => <option key={o.id} value={o.id}>{o.name}{o.abbreviation ? ` (${o.abbreviation})` : ''}</option>)}
                                     </select>
-                                    <input type="number" min="0" value={l.effectif} onChange={e => setLigne(i, 'effectif', e.target.value)} className="text-xs rounded-lg border-gray-200 w-20 text-center font-black" />
+                                    <input type="number" inputMode="numeric" min="0" value={l.effectif} onChange={e => setLigne(i, 'effectif', e.target.value)} className="text-xs rounded-lg border-gray-200 w-20 text-center font-black" />
                                     <button type="button" onClick={() => setLignes(lignes.filter((_, j) => j !== i))} className="text-gray-400 hover:text-red-600 text-lg leading-none px-1" title="Retirer">×</button>
                                 </div>
                             ))}

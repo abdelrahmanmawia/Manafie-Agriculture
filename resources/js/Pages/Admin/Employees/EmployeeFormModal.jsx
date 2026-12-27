@@ -194,7 +194,7 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                         </div>
                         <div>
                             <label htmlFor="emp_base_rate" className="block text-xs font-black uppercase text-gray-400 mb-1">{t('daily_rate_dh')}</label>
-                            <input id="emp_base_rate" type="number" step="0.01" className="w-full rounded-lg border-gray-200 font-bold text-primary-700" value={data.base_rate} onChange={e => setData('base_rate', e.target.value)} />
+                            <input id="emp_base_rate" type="number" inputMode="decimal" min="0" step="0.01" className="w-full rounded-lg border-gray-200 font-bold text-primary-700" value={data.base_rate} onChange={e => setData('base_rate', e.target.value)} />
                             {errors.base_rate && <div className="text-red-500 text-xs mt-1">{errors.base_rate}</div>}
                         </div>
                         <div>
@@ -205,7 +205,7 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                         {(employee || data.site_separe) && (
                             <div>
                                 <label htmlFor="emp_salaire_mensuel" className="block text-xs font-black uppercase text-gray-400 mb-1">Salaire mensuel fixe (DH)</label>
-                                <input id="emp_salaire_mensuel" type="number" step="0.01" min="0" className="w-full rounded-lg border-gray-200 font-bold" placeholder="Vide = payé à la journée" value={data.salaire_mensuel} onChange={e => setData('salaire_mensuel', e.target.value)} />
+                                <input id="emp_salaire_mensuel" type="number" inputMode="decimal" step="0.01" min="0" className="w-full rounded-lg border-gray-200 font-bold" placeholder="Vide = payé à la journée" value={data.salaire_mensuel} onChange={e => setData('salaire_mensuel', e.target.value)} />
                                 <p className="text-[11px] text-gray-500 mt-1">{data.site_separe ? 'Payé en entier dans la 2e quinzaine du mois.' : 'Payé en entier dans la 2e quinzaine du mois ; ses jours restent pointés mais ne sont pas payés.'}</p>
                                 {errors.salaire_mensuel && <div className="text-red-500 text-xs mt-1">{errors.salaire_mensuel}</div>}
                             </div>
@@ -222,7 +222,7 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                             <>
                                 <div>
                                     <label htmlFor="emp_salaire_brut_mensuel" className="block text-xs font-black uppercase text-gray-400 mb-1">Salaire brut mensuel (DH)</label>
-                                    <input id="emp_salaire_brut_mensuel" type="number" step="0.01" min="0" className="w-full rounded-lg border-gray-200 font-bold" value={data.salaire_brut_mensuel} onChange={e => setData('salaire_brut_mensuel', e.target.value)} />
+                                    <input id="emp_salaire_brut_mensuel" type="number" inputMode="decimal" step="0.01" min="0" className="w-full rounded-lg border-gray-200 font-bold" value={data.salaire_brut_mensuel} onChange={e => setData('salaire_brut_mensuel', e.target.value)} />
                                     <p className="text-[11px] text-gray-500 mt-1">Sert au calcul du TTC facturé.</p>
                                     {errors.salaire_brut_mensuel && <div className="text-red-500 text-xs mt-1">{errors.salaire_brut_mensuel}</div>}
                                 </div>

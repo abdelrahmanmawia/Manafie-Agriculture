@@ -77,7 +77,7 @@ function ContratForm({ show, onClose, fournisseur, fournisseurs }) {
     const nombre = (id, label, key, step = '0.01') => (
         <div>
             <Label htmlFor={id}>{label}</Label>
-            <input id={id} type="number" min="0" step={step} className={champ} value={data[key]} onChange={e => setData(key, e.target.value)} />
+            <input id={id} type="number" inputMode={step && String(step) !== '1' ? 'decimal' : 'numeric'} min="0" step={step} className={champ} value={data[key]} onChange={e => setData(key, e.target.value)} />
             <Err>{errors[key]}</Err>
         </div>
     );

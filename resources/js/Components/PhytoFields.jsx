@@ -25,7 +25,7 @@ export default function PhytoFields({ idPrefix, category, form }) {
                     <InputLabel htmlFor={`${idPrefix}_dar_jours`} value="DAR (jours avant récolte)" />
                     <TextInput
                         id={`${idPrefix}_dar_jours`}
-                        type="number"
+                        type="number" inputMode="numeric"
                         min="0"
                         max="365"
                         className="mt-1 block w-full"

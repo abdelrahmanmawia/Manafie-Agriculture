@@ -76,7 +76,7 @@ export default function Index({ auth, enterprises, farm }) {
                                     <div>
                                         <label className="block text-[10px] font-black uppercase text-gray-400 mb-1 tracking-widest">Salaire Brut (DH)</label>
                                         <input
-                                            type="number"
+                                            type="number" inputMode="decimal" min="0"
                                             step="0.01"
                                             className="w-full rounded-xl border-gray-200 text-sm py-3"
                                             value={entForm.data.default_brut_rate}

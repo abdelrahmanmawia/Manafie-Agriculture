@@ -489,7 +489,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                                         <div className="relative">
                                                             <input
                                                                 aria-label={`Quantité ${index + 1}`}
-                                                                type="number"
+                                                                type="number" inputMode="decimal"
                                                                 step="0.01"
                                                                 min="0.01"
                                                                 className={`block w-full rounded-lg shadow-sm text-sm pr-14 ${over ? 'border-red-400 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-500'}`}
@@ -628,7 +628,7 @@ export default function Index({ auth, manualStockEntries, filters = {}, products
                                     <InputLabel htmlFor="odometer_km" value={meterLabel(selectedVehicle?.type)} />
                                     <TextInput
                                         id="odometer_km"
-                                        type="number"
+                                        type="number" inputMode="decimal"
                                         step="0.01"
                                         min="0"
                                         className="mt-1 block w-full"

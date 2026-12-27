@@ -147,14 +147,14 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <Label htmlFor="ot_surface">Surface à traiter (ha)</Label>
-                            <input id="ot_surface" type="number" step="0.01" min="0" className={champ} value={data.surface_ha} placeholder={formatNumber(surfaceAuto)} onChange={(e) => setData('surface_ha', e.target.value)} />
+                            <input id="ot_surface" type="number" inputMode="decimal" step="0.01" min="0" className={champ} value={data.surface_ha} placeholder={formatNumber(surfaceAuto)} onChange={(e) => setData('surface_ha', e.target.value)} />
                             <p className="text-[11px] text-gray-500 mt-1">Vide : {formatNumber(surfaceAuto)} ha, la surface {data.secteurs.length ? 'des secteurs cochés' : 'du bloc'}.</p>
                             <Err>{errors.surface_ha}</Err>
                         </div>
                         {pulverise && (
                             <div>
                                 <Label htmlFor="ot_bouillie">Bouillie (L/ha)</Label>
-                                <input id="ot_bouillie" type="number" step="1" min="0" className={champ} value={data.bouillie_l_ha} onChange={(e) => setData('bouillie_l_ha', e.target.value)} />
+                                <input id="ot_bouillie" type="number" inputMode="numeric" step="1" min="0" className={champ} value={data.bouillie_l_ha} onChange={(e) => setData('bouillie_l_ha', e.target.value)} />
                                 {Number(data.bouillie_l_ha) > 0 && <p className="text-[11px] text-gray-500 mt-1">{formatNumber(Number(data.bouillie_l_ha) * surface, 0)} L au total</p>}
                                 <Err>{errors.bouillie_l_ha}</Err>
                             </div>
@@ -215,7 +215,7 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                                             {p?.matiere_active && <p className="text-[11px] text-gray-500 mt-1">M.A. : {p.matiere_active}</p>}
                                         </div>
                                         <div className="col-span-5 sm:col-span-2">
-                                            <input aria-label="Dose" type="number" step="0.001" min="0" className={champ} value={l.dose} placeholder={`Dose ${unite(p?.unit_type)}`} onChange={(e) => setLigne(i, { dose: e.target.value })} />
+                                            <input aria-label="Dose" type="number" inputMode="decimal" step="0.001" min="0" className={champ} value={l.dose} placeholder={`Dose ${unite(p?.unit_type)}`} onChange={(e) => setLigne(i, { dose: e.target.value })} />
                                             <Err>{errors[`produits.${i}.dose`]}</Err>
                                         </div>
                                         <div className="col-span-7 sm:col-span-3">
@@ -224,7 +224,7 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                                             </select>
                                         </div>
                                         <div className="col-span-5 sm:col-span-2">
-                                            <input aria-label="DAR (jours)" type="number" min="0" max="365" className={champ} value={l.dar_jours} placeholder="DAR (j)" onChange={(e) => setLigne(i, { dar_jours: e.target.value })} />
+                                            <input aria-label="DAR (jours)" type="number" inputMode="numeric" min="0" max="365" className={champ} value={l.dar_jours} placeholder="DAR (j)" onChange={(e) => setLigne(i, { dar_jours: e.target.value })} />
                                             <Err>{errors[`produits.${i}.dar_jours`]}</Err>
                                         </div>
                                         <div className="col-span-7 sm:col-span-1 flex justify-end">
@@ -327,7 +327,7 @@ function ExecuterForm({ ordre, onClose, products, employees }) {
                                     <td className="py-2 text-right tabular-nums">{formatNumber(l.quantite_prevue)} {unite(l.unit_type)}</td>
                                     <td className={`py-2 text-right tabular-nums ${stock < Number(data.quantites[l.id] || 0) ? 'text-red-700 font-bold' : 'text-gray-600'}`}>{formatNumber(stock)}</td>
                                     <td className="py-2 text-right">
-                                        <input aria-label={`Quantité utilisée — ${l.name}`} type="number" step="0.01" min="0" className={`${champ} text-right`} value={data.quantites[l.id] ?? ''} onChange={(e) => setData('quantites', { ...data.quantites, [l.id]: e.target.value })} />
+                                        <input aria-label={`Quantité utilisée — ${l.name}`} type="number" inputMode="decimal" step="0.01" min="0" className={`${champ} text-right`} value={data.quantites[l.id] ?? ''} onChange={(e) => setData('quantites', { ...data.quantites, [l.id]: e.target.value })} />
                                         <Err>{errors[`quantites.${l.id}`]}</Err>
                                     </td>
                                 </tr>

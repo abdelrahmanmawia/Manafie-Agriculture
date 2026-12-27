@@ -101,7 +101,7 @@ export default function Locations({ auth, locations }) {
                                                 <div className="w-32 sm:w-40">
                                                     <InputLabel value="Prix / personne (dh)" />
                                                     <TextInput
-                                                        type="number" step="0.01" min="0"
+                                                        type="number" inputMode="decimal" step="0.01" min="0"
                                                         className="block w-full"
                                                         value={editForm.data.price_per_person}
                                                         onChange={(e) => editForm.setData('price_per_person', e.target.value)}
@@ -169,7 +169,7 @@ export default function Locations({ auth, locations }) {
                                         required
                                     />
                                     <TextInput
-                                        type="number" step="0.01" min="0"
+                                        type="number" inputMode="decimal" step="0.01" min="0"
                                         className="block flex-1 min-w-0 sm:flex-none sm:w-40"
                                         value={createForm.data.price_per_person}
                                         onChange={(e) => createForm.setData('price_per_person', e.target.value)}

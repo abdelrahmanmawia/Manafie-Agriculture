@@ -195,7 +195,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                         </label>
                                         <input
                                             id="farm_box_weight_kg"
-                                            type="number"
+                                            type="number" inputMode="decimal"
                                             step="0.01"
                                             min="1"
                                             max="1000"
@@ -251,7 +251,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                             onChange={e => opForm.setData('abbreviation', e.target.value)}
                                         />
                                         <input
-                                            type="number"
+                                            type="number" inputMode="decimal"
                                             step="0.01"
                                             min="0"
                                             placeholder="Prix/unité (DH)"
@@ -307,7 +307,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                         </td>
                                                         <td className="px-2 sm:px-4 py-2">
                                                             <input
-                                                                type="number"
+                                                                type="number" inputMode="decimal"
                                                                 step="0.01"
                                                                 min="0"
                                                                 placeholder="Journalier"
@@ -480,14 +480,14 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                         {sectorForm.errors.name && <div className="text-red-500 text-[10px]">{sectorForm.errors.name}</div>}
                                                                         <div className="grid grid-cols-3 gap-2">
                                                                             <input
-                                                                                type="number"
+                                                                                type="number" inputMode="decimal" step="0.01" min="0"
                                                                                 placeholder="Surface ha"
                                                                                 className="rounded-lg border-purple-300 text-xs"
                                                                                 value={sectorForm.data.area_ha}
                                                                                 onChange={e => sectorForm.setData('area_ha', e.target.value)}
                                                                             />
                                                                             <input
-                                                                                type="number"
+                                                                                type="number" inputMode="numeric" min="0"
                                                                                 placeholder="Nb arbres"
                                                                                 className="rounded-lg border-purple-300 text-xs"
                                                                                 value={sectorForm.data.total_trees}
@@ -577,28 +577,28 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                                     {parcelleForm.errors.name && <div className="text-red-500 text-[10px]">{parcelleForm.errors.name}</div>}
                                                                                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                                                                         <input
-                                                                                                            type="number"
+                                                                                                            type="number" inputMode="numeric" min="0"
                                                                                                             placeholder="Hass"
                                                                                                             className="rounded-lg border-orange-300 text-xs"
                                                                                                             value={parcelleForm.data.hass_trees}
                                                                                                             onChange={e => parcelleForm.setData('hass_trees', e.target.value)}
                                                                                                         />
                                                                                                         <input
-                                                                                                            type="number"
+                                                                                                            type="number" inputMode="numeric" min="0"
                                                                                                             placeholder="Fuerte"
                                                                                                             className="rounded-lg border-orange-300 text-xs"
                                                                                                             value={parcelleForm.data.fuerte_trees}
                                                                                                             onChange={e => parcelleForm.setData('fuerte_trees', e.target.value)}
                                                                                                         />
                                                                                                         <input
-                                                                                                            type="number"
+                                                                                                            type="number" inputMode="numeric" min="0"
                                                                                                             placeholder="Lambhass"
                                                                                                             className="rounded-lg border-orange-300 text-xs"
                                                                                                             value={parcelleForm.data.lambhass_trees}
                                                                                                             onChange={e => parcelleForm.setData('lambhass_trees', e.target.value)}
                                                                                                         />
                                                                                                         <input
-                                                                                                            type="number"
+                                                                                                            type="number" inputMode="numeric" min="0"
                                                                                                             placeholder="Zutano"
                                                                                                             className="rounded-lg border-orange-300 text-xs"
                                                                                                             value={parcelleForm.data.zutano_trees}
@@ -607,7 +607,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                                     </div>
                                                                                                     <div className="grid grid-cols-2 gap-2">
                                                                                                         <input
-                                                                                                            type="number"
+                                                                                                            type="number" inputMode="decimal" step="0.01" min="0"
                                                                                                             placeholder="Surface ha"
                                                                                                             className="rounded-lg border-orange-300 text-xs"
                                                                                                             value={parcelleForm.data.area_ha}
