@@ -28,6 +28,7 @@ export default function FarmDashboard({
     pointageDuJour = { presents: 0, a_preciser_jour: 0, jours_periode: 0, net_periode: 0, a_preciser_periode: 0 },
     technique = { dar: [], en_retard: 0 },
     achats = null,
+    miseEnRoute = null,
     error = null,
 }) {
     // A farm_manager with no farm_id assigned yet has nothing to render a dashboard for —
@@ -96,6 +97,16 @@ export default function FarmDashboard({
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-10">
+
+                    {miseEnRoute && ['super_admin', 'farm_manager'].includes(auth.user.role) && (
+                        <Link href={route('farms.mise-en-route')} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 hover:bg-amber-100 transition-colors">
+                            <div>
+                                <div className="font-black text-amber-900">Mise en route de la ferme : {miseEnRoute.faites} étape{miseEnRoute.faites > 1 ? 's' : ''} sur {miseEnRoute.total}</div>
+                                <div className="text-sm text-amber-800">Ce qu'il manque encore pour la faire tourner, étape par étape.</div>
+                            </div>
+                            <span className="text-sm font-bold text-amber-900">Continuer →</span>
+                        </Link>
+                    )}
 
                     {/* VUE D'ENSEMBLE — where things stand today, for whoever follows the farm without
                         running it: the detail is one click away on each zone's own pages. */}

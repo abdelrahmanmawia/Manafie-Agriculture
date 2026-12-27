@@ -4,13 +4,17 @@ import { useState } from 'react';
 import { t } from '@/Helpers/i18n';
 import DashboardHeader from '@/Components/DashboardHeader';
 
-export default function SuperDashboard({ auth, farms = [], enterprises = [] }) {
+export default function SuperDashboard({ auth, farms = [], enterprises = [], elements = {} }) {
     const [showFarmForm, setShowFarmForm] = useState(false);
     const [showEntForm, setShowEntForm] = useState(false);
 
+    // A new farm starts from another one's settings (NouvelleFermeService::copier()).
     const farmForm = useForm({
         name: '',
+        modele_id: farms[0]?.id ?? '',
+        copier: Object.keys(elements),
     });
+    const basculer = (cle) => farmForm.setData('copier', farmForm.data.copier.includes(cle) ? farmForm.data.copier.filter(c => c !== cle) : [...farmForm.data.copier, cle]);
 
     const entForm = useForm({
         farm_id: '',
@@ -77,6 +81,30 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [] }) {
                                         />
                                         {farmForm.errors.name && <div className="text-red-500 text-xs mt-1">{farmForm.errors.name}</div>}
                                     </div>
+                                    {farms.length > 0 && (
+                                        <div className="space-y-3">
+                                            <div>
+                                                <label htmlFor="modele_id" className="block text-[10px] font-black uppercase text-gray-400 mb-1 tracking-widest">Reprendre les réglages de</label>
+                                                <select id="modele_id" className="w-full rounded-xl border-gray-200 text-sm focus:border-primary-500 focus:ring-primary-500"
+                                                    value={farmForm.data.modele_id} onChange={e => farmForm.setData('modele_id', e.target.value)}>
+                                                    <option value="">Aucune — partir de zéro</option>
+                                                    {farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                                                </select>
+                                            </div>
+                                            {farmForm.data.modele_id && (
+                                                <fieldset className="space-y-2">
+                                                    {Object.entries(elements).map(([cle, label]) => (
+                                                        <label key={cle} className="flex items-start gap-2 text-sm text-gray-700">
+                                                            <input type="checkbox" className="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                                                                checked={farmForm.data.copier.includes(cle)} onChange={() => basculer(cle)} />
+                                                            <span>{label}</span>
+                                                        </label>
+                                                    ))}
+                                                    <p className="text-xs text-gray-500">Jamais copiés : ouvriers, pointage, stock, fournisseurs, factures, comptes.</p>
+                                                </fieldset>
+                                            )}
+                                        </div>
+                                    )}
                                     <button
                                         type="submit"
                                         disabled={farmForm.processing}
@@ -106,6 +134,15 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [] }) {
                                     </div>
                                 </div>
                                 
+                                {farm.mise_en_route && farm.mise_en_route[0] < farm.mise_en_route[1] && (
+                                    <Link method="post" as="button" href={route('farms.activate', farm.id)} data={{ suite: 'mise-en-route' }}
+                                        className="w-full text-left rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 hover:bg-amber-100 transition-colors">
+                                        <span className="block text-xs font-black uppercase tracking-wide text-amber-900">Mise en route : {farm.mise_en_route[0]} / {farm.mise_en_route[1]}</span>
+                                        <span className="block mt-1.5 h-1.5 rounded-full bg-white overflow-hidden">
+                                            <span className="block h-full bg-amber-500" style={{ width: `${(farm.mise_en_route[0] / farm.mise_en_route[1]) * 100}%` }} />
+                                        </span>
+                                    </Link>
+                                )}
                                 <div className="flex flex-col gap-3 mt-8">
                                     <Link
                                         method="post"

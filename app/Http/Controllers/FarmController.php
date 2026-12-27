@@ -8,6 +8,7 @@ use App\Models\Farm;
 use App\Models\Operation;
 use App\Models\Parcelle;
 use App\Models\Sector;
+use App\Services\NouvelleFermeService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -51,15 +52,48 @@ class FarmController extends Controller
     {
         abort_unless($request->user()->role === 'super_admin', 403);
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:farms,name',
+            // Another farm's settings to start from (NouvelleFermeService::copier()).
+            'modele_id' => 'nullable|integer|exists:farms,id',
+            'copier' => 'array',
+            'copier.*' => ['string', Rule::in(array_keys(NouvelleFermeService::ELEMENTS))],
+        ], ['name.unique' => 'Une ferme porte déjà ce nom.']);
 
-        Farm::create([
-            'name' => $request->name,
-        ]);
+        $farm = Farm::create(['name' => $validated['name']]);
+        $message = 'Ferme créée.';
+        if (! empty($validated['modele_id']) && ! empty($validated['copier'])) {
+            $modele = Farm::findOrFail($validated['modele_id']);
+            $copie = app(NouvelleFermeService::class)->copier($modele, $farm, $validated['copier']);
+            $parts = collect(['cultures' => 'cultures', 'operations' => 'opérations', 'categories' => 'catégories', 'produits' => 'produits'])
+                ->filter(fn ($l, $k) => isset($copie[$k]))->map(fn ($l, $k) => "{$copie[$k]} {$l}");
+            $message .= " Repris de {$modele->name} : ".$parts->push(isset($copie['reglages']) ? 'les réglages' : null)->filter()->implode(', ').'.';
+        }
 
-        return redirect()->back()->with('success', 'Ferme créée.');
+        // Straight into its setup: the new farm becomes the active one.
+        session(['active_farm_id' => $farm->id]);
+
+        return redirect()->route('farms.mise-en-route')->with('success', $message);
+    }
+
+    /**
+     * The active farm's "Mise en route": what it still lacks before it can be run, each step
+     * opening the page that does it. For whoever sets a farm up or follows it (super_admin,
+     * responsable); the steps' links are filtered by the reader's own access in the page.
+     */
+    public function miseEnRoute(Request $request, NouvelleFermeService $service)
+    {
+        abort_unless(in_array($request->user()->role, ['super_admin', 'farm_manager'], true), 403);
+        $farm = Farm::findOrFail($this->scopedFarmId($request));
+        $etapes = $service->etapes($farm);
+        [$faites, $total] = $service->avancement($etapes);
+
+        return Inertia::render('Admin/MiseEnRoute', [
+            'farm' => $farm->only(['id', 'name']),
+            'etapes' => $etapes,
+            'faites' => $faites,
+            'total' => $total,
+        ]);
     }
 
     /**
@@ -72,7 +106,7 @@ class FarmController extends Controller
 
         session(['active_farm_id' => $farm->id]);
 
-        return redirect()->route('dashboard');
+        return $request->input('suite') === 'mise-en-route' ? redirect()->route('farms.mise-en-route') : redirect()->route('dashboard');
     }
 
     public function deactivate(Request $request)

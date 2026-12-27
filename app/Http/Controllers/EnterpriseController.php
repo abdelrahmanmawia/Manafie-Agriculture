@@ -97,8 +97,12 @@ class EnterpriseController extends Controller
                 ]));
             }
 
+            $nouvelle = app(\App\Services\NouvelleFermeService::class);
+
             return Inertia::render('Admin/SuperDashboard', [
-                'farms' => \App\Models\Farm::withCount('enterprises')->get(),
+                'farms' => \App\Models\Farm::withCount('enterprises')->orderBy('name')->get()
+                    ->each(fn ($f) => $f->mise_en_route = $nouvelle->avancement($nouvelle->etapes($f))),
+                'elements' => \App\Services\NouvelleFermeService::ELEMENTS,
             ]);
         }
 
@@ -207,7 +211,14 @@ class EnterpriseController extends Controller
         $harvestQuery = Harvest::where('farm_id', $farm->id)
             ->when($periodStart, fn ($q) => $q->where('date', '>=', $periodStart));
 
+        $nouvelle = app(\App\Services\NouvelleFermeService::class);
+        [$faites, $total] = $nouvelle->avancement($nouvelle->etapes($farm));
+
         return [
+            // A farm still being set up says so (shown to whoever sets it up or follows it) — until
+            // it has closed a period: a farm that runs reads its progress on the Hub, not every day.
+            'miseEnRoute' => $faites < $total && ! Quinzaine::whereHas('enterprise', fn ($q) => $q->where('farm_id', $farm->id))->where('is_closed', true)->exists()
+                ? ['faites' => $faites, 'total' => $total] : null,
             'payrollTrend' => $payrollTrend,
             'harvestSummary' => [
                 'total_kg' => (float) (clone $harvestQuery)->sum('quantity_kg'),

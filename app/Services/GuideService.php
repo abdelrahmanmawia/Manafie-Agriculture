@@ -154,6 +154,7 @@ class GuideService
             'nePeutPas' => [],
             'etapes' => array_values(array_filter([
                 $this->etape('Activez la ferme sur laquelle vous voulez travailler (« Changer de Ferme » dans le menu de votre nom pour en changer).', 'dashboard', "Aller à l'accueil"),
+                $this->etape("Une nouvelle ferme se crée depuis l'accueil (sans ferme active) en reprenant les réglages d'une autre : opérations, cultures, catégories et catalogue. Sa « Mise en route » dit ensuite ce qu'il lui manque, étape par étape.", 'dashboard', "Aller à l'accueil"),
                 $this->etape('Créez un compte par personne : nom, e-mail, ferme, division si besoin, puis son niveau sur Pointage, Stock, Technique, Irrigation et Achats. Le pointeur a la saisie sur Pointage, le magasinier sur Stock, le responsable seulement la consultation.', 'users.index', 'Utilisateurs'),
                 $this->etape('Donnez le mot de passe à la personne de vive voix et demandez-lui de le changer dans son profil.', 'profile.edit', 'Profil'),
                 $farmId ? $this->etape('Structure de la ferme : blocs, secteurs, ce qui y est planté, cultures, opérations, divisions et début de campagne.', 'farms.settings', 'Paramètres Système', $farmId) : null,

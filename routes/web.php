@@ -117,6 +117,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
     Route::middleware('farm.selected')->group(function () {
+    // What the active farm still lacks before it can be run (super_admin, responsable).
+    Route::get('/mise-en-route', [FarmController::class, 'miseEnRoute'])->name('farms.mise-en-route');
     Route::middleware('access.domain:pointage')->group(function () {
     // Pointage
     Route::get('/pointage', [PointageController::class, 'dashboard'])->name('pointage.index');
