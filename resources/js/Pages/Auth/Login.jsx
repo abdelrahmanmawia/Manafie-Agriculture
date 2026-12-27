@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import Logo from '@/Components/Logo';
+import HorsLigne from '@/Components/HorsLigne';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { t } from '@/Helpers/i18n';
 
@@ -32,6 +33,7 @@ export default function Login({ status, canResetPassword }) {
     return (
         <>
             <Head title={t('login')} />
+            <HorsLigne />
 
             <div className="min-h-screen w-full flex bg-white">
                 {/* Brand panel — hidden below lg, this is a desktop-first split-screen layout */}
