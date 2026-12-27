@@ -370,8 +370,8 @@ export default function Authenticated({ user, header, children }) {
 
                 <div className="flex-1 min-w-0">
                     {header && (
-                        <header className="border-b border-primary-100">
-                            <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">{header}</div>
+                        <header className="entete-page border-b border-primary-100" /* one title size on a phone: app.css */>
+                            <div className="max-w-7xl mx-auto py-4 sm:py-6 px-4 sm:px-6 lg:px-8">{header}</div>
                         </header>
                     )}
 

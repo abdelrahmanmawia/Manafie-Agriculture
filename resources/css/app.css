@@ -86,6 +86,28 @@
     }
 }
 
+/* Every page's header (the layout's <header class="entete-page">) on a phone: one title size
+   whatever the page wrote for the desktop, the line under it small and two lines at most (cut
+   with "…" when it's a long description), so the page itself starts high on the screen. */
+@media (max-width: 639.98px) {
+    .entete-page h2 {
+        font-size: 1.125rem;
+        line-height: 1.5rem;
+        letter-spacing: -0.01em;
+    }
+    .entete-page h2 ~ p {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        margin-top: 0.125rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    /* Its buttons without the desktop's wide letter-spacing, so two fit on a line. */
+    .entete-page :is(a, button) { letter-spacing: 0.01em; }
+}
+
 /* A filter bar marked `barre-filtres` (fields side by side from 640px) is two equal columns on
    a phone, each field the column's width; a wider item (search, a note, a checkbox line, the
    "Effacer" link) takes the whole line. */
