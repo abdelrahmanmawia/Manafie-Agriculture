@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { router } from '@inertiajs/react';
+import { ouvrirFenetre } from '@/utils/retourFenetre';
 
 // The search at the top of every page: workers, quinzaines, équipes, products, matériel,
 // suppliers, bills, treatment orders (the server's RechercheService, each kind only for an account
@@ -84,6 +85,12 @@ export default function RechercheGlobale({ ouvert, setOuvert, pages = [] }) {
 
     // Any visit closes it.
     useEffect(() => router.on('start', () => setOuvert(false)), [setOuvert]);
+
+    // The phone's back button too.
+    useEffect(() => {
+        if (!ouvert) return undefined;
+        return ouvrirFenetre(() => { setOuvert(false); return true; });
+    }, [ouvert, setOuvert]);
 
     useEffect(() => {
         if (!ouvert) {

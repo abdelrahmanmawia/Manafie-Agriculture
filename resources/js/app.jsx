@@ -2,6 +2,7 @@ import './bootstrap';
 import '../css/app.css';
 import './utils/pwa'; // registers the app's service worker and keeps the install prompt
 import './utils/tableCartes'; // list tables read as cards on a phone (class table-cartes)
+import './utils/retourFenetre'; // the back button closes an open window (before Inertia's own listener)
 import { chargerPage } from './utils/nouvelleVersion'; // a tab left open across a deploy reloads instead of failing
 
 import { createRoot } from 'react-dom/client';

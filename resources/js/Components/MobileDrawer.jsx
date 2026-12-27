@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, router } from '@inertiajs/react';
 import Logo from '@/Components/Logo';
 import { SidebarNav } from '@/Components/AppSidebar';
+import { ouvrirFenetre } from '@/utils/retourFenetre';
 
 // The sidebar on phones and tablets (below lg): slides in from the left over the page, with who
 // is connected and on which farm at the top, the same collapsible tree as the desktop sidebar
@@ -15,7 +16,9 @@ export default function MobileDrawer({ open, onClose, user, farmName, divisionNa
         const previous = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         window.addEventListener('keydown', onKey);
+        const fermee = ouvrirFenetre(() => { onClose(); return true; });
         return () => {
+            fermee();
             off();
             window.removeEventListener('keydown', onKey);
             document.body.style.overflow = previous;

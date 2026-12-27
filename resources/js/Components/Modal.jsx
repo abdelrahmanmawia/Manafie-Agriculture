@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { saisieEnCours } from '@/utils/saisieEnCours';
+import { ouvrirFenetre } from '@/utils/retourFenetre';
 
 export default function Modal({ children, show = false, maxWidth = '2xl', closeable = true, onClose = () => {} }) {
     const panneau = useRef(null);
@@ -21,6 +22,22 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
         }
         onClose();
     };
+
+    // The phone's back button closes it the same way (utils/retourFenetre).
+    const surRetour = useRef(null);
+    surRetour.current = () => {
+        if (!closeable) return false;
+        if (panneau.current && saisieEnCours(panneau.current)) {
+            setDemande(true);
+            return false;
+        }
+        onClose();
+        return true;
+    };
+    useEffect(() => {
+        if (!show) return undefined;
+        return ouvrirFenetre(() => surRetour.current());
+    }, [show]);
 
     const maxWidthClass = {
         sm: 'sm:max-w-sm',
