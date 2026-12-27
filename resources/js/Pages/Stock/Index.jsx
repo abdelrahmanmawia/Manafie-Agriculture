@@ -334,7 +334,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                 )}
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
+                            <div className="overflow-x-auto liste-longue">
                                 <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>

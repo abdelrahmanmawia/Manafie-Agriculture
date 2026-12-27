@@ -236,7 +236,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                             ))}
                             {suivi.lignes.length === 0 && <li className="px-4 py-10 text-center text-gray-500 italic">Aucune facture pour {suivi.annee}.</li>}
                         </ul>
-                        <div className="hidden sm:block overflow-x-auto">
+                        <div className="hidden sm:block overflow-x-auto liste-longue">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">

@@ -335,7 +335,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                             )}
                         </div>
 
-                        <div className="hidden md:block overflow-x-auto -mx-6 sm:mx-0">
+                        <div className="hidden md:block overflow-x-auto -mx-6 sm:mx-0 liste-longue">
                             <div className="inline-block min-w-full align-middle">
                                 <table className="min-w-full divide-y divide-gray-200 text-sm">
                             <thead className="bg-gray-50">

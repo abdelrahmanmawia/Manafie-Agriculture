@@ -111,7 +111,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                         {filtered.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucun fournisseur trouvé.</p>
                         ) : (
-                            <div className="overflow-x-auto"><table className="table-cartes w-full text-sm">
+                            <div className="overflow-x-auto liste-longue"><table className="table-cartes w-full text-sm">
                                 <thead>
                                     <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                         <th className="px-6 py-3 font-semibold">Nom</th>

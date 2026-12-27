@@ -128,7 +128,7 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                 <p className="mt-4 text-gray-500">Aucune transaction trouvée</p>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
+                            <div className="overflow-x-auto liste-longue">
                                 <table className="table-cartes min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
