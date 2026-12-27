@@ -14,6 +14,7 @@ use App\Models\Farm;
 use App\Models\Operation;
 use App\Models\PointageRecord;
 use App\Models\Quinzaine;
+use App\Services\CoutFermeService;
 use App\Services\JourFerieService;
 use App\Services\PayrollService;
 use App\Services\RepartitionService;
@@ -187,8 +188,17 @@ class PointageController extends Controller
 
         $dayRecords = PointageRecord::whereIn('quinzaine_id', $quinzaines->pluck('id'))
             ->where('nature', PointageRecord::NATURE_JOUR)->where('present', true)->whereDate('date', $date)
-            ->get(['employee_id', 'quinzaine_id', 'operation_id']);
+            ->with('operation:id,name,abbreviation', 'bloc:id,name')
+            ->get(['employee_id', 'quinzaine_id', 'operation_id', 'bloc_id']);
         $present = $dayRecords->pluck('employee_id')->flip();
+        // The day's work: each operation with its blocs and headcount, biggest first (as on the Accueil).
+        $operations = $dayRecords->whereNotNull('operation_id')->groupBy('operation_id')
+            ->map(fn ($days) => [
+                'operation' => $days->first()->operation->name ?? '',
+                'abreviation' => $days->first()->operation->abbreviation ?? null,
+                'blocs' => $days->map(fn ($d) => $d->bloc->name ?? null)->filter()->unique()->sort()->values(),
+                'effectif' => $days->pluck('employee_id')->unique()->count(),
+            ])->sortByDesc('effectif')->values();
         $aPreciser = $dayRecords->whereNull('operation_id')->pluck('employee_id')->flip();
 
         $employees = Employee::where('farm_id', $farmId)->where('is_active', true)->whereNull('site_separe')
@@ -222,6 +232,8 @@ class PointageController extends Controller
         ]);
 
         return Inertia::render('Pointage/Aujourdhui', [
+            'operations' => $operations,
+            'couts' => $this->coutsDuJour($quinzaines, $date, $farmId, ! $user->enterprise_id),
             'date' => $date,
             'today' => now()->toDateString(),
             'reference' => ($quinzaines->firstWhere('is_closed', false) ?? $quinzaines->first())?->only(['id', 'label', 'start_date', 'end_date']),
@@ -229,6 +241,39 @@ class PointageController extends Controller
             'divisions' => $divisions,
             'totals' => ['effectif' => $employees->count(), 'presents' => $present->count(), 'a_preciser' => $aPreciser->count()],
         ]);
+    }
+
+    /**
+     * What the day costs (Aujourd'hui): `net` — what its days pay the workers (fixed monthly
+     * salaries aren't a day's); `main_oeuvre` — what the farm pays for them, each division as its
+     * fiche bills it (an invoiced division's days at its quinzaine's TTC over its net, the way
+     * Charges de la ferme shares it, a non-declared one + 4 %, a declared one its net);
+     * `transport` — that day's vehicles + the transporter's 10 %, farm-wide, so null for a
+     * division-locked user.
+     */
+    private function coutsDuJour($quinzaines, string $date, int $farmId, bool $avecTransport): array
+    {
+        $couts = $quinzaines->isEmpty() ? [] : app(CoutFermeService::class)->parQuinzaine($quinzaines);
+        $nets = PointageRecord::whereIn('quinzaine_id', $quinzaines->pluck('id'))
+            ->where('nature', PointageRecord::NATURE_JOUR)->whereDate('date', $date)
+            ->groupBy('quinzaine_id')->selectRaw('quinzaine_id, SUM(net) as net')->pluck('net', 'quinzaine_id');
+
+        $net = 0.0;
+        $mainOeuvre = 0.0;
+        foreach ($nets as $quinzaineId => $jour) {
+            $c = $couts[$quinzaineId];
+            $net += (float) $jour;
+            $mainOeuvre += (float) $jour * ($c['net'] > 0 ? $c['cout'] / $c['net'] : 1.0);
+        }
+
+        $transport = null;
+        if ($avecTransport) {
+            $jour = Carbon::parse($date);
+            $transport = round(collect(app(TransportService::class)->daily($jour, $jour, $farmId)['days'])
+                ->sum(fn ($parJour) => $parJour[$date]['cost'] ?? 0) * TransportService::FACTURATION, 2);
+        }
+
+        return ['net' => round($net, 2), 'main_oeuvre' => round($mainOeuvre, 2), 'transport' => $transport];
     }
 
     /**

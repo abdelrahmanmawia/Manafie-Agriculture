@@ -10,7 +10,10 @@ use App\Models\Farm;
 use App\Models\Operation;
 use App\Models\PointageRecord;
 use App\Models\Quinzaine;
+use App\Models\TransportCompany;
+use App\Models\TransportVehicle;
 use App\Models\User;
+use App\Services\CoutFermeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -80,6 +83,36 @@ class AujourdhuiTest extends TestCase
             ->where('divisions', fn ($list) => collect($list)->map(fn ($d) => [$d['name'], $d['presents'], $d['a_preciser'], $d['a_preciser_periode']])->all() === [
                 ['A', 1, 0, 1], ['B', 2, 1, 1],
             ]));
+    }
+
+    public function test_the_day_lists_its_operations_with_their_headcount(): void
+    {
+        $this->actingAs($this->manager)->get(route('pointage.today', ['date' => '2026-11-02']))->assertInertia(fn ($p) => $p
+            ->where('operations', fn ($list) => collect($list)->map(fn ($o) => [$o['operation'], $o['abreviation'], collect($o['blocs'])->all(), $o['effectif']])->all() === [
+                ['Irrigation', 'Irr', ['B1'], 2],
+            ]));
+    }
+
+    public function test_the_day_costs_each_division_as_its_fiche_bills_it_plus_its_transport(): void
+    {
+        // A is invoiced (its TTC over its net), B a non-declared division (net + 4 %).
+        $this->a->update(['invoiced_to_client' => true]);
+        $this->b->update(['invoiced_to_client' => false, 'mo_declaree' => false]);
+        $company = TransportCompany::create(['farm_id' => $this->farm->id, 'name' => 'Transporteur']);
+        $bus = TransportVehicle::create(['farm_id' => $this->farm->id, 'transport_company_id' => $company->id, 'code' => 'BUS', 'price_per_person' => 20, 'is_active' => true]);
+        PointageRecord::where('employee_id', Employee::where('matricule', '1')->value('id'))->sole()->update(['transport_vehicle_id' => $bus->id]);
+
+        $ttcA = (float) app(CoutFermeService::class)->parQuinzaine(collect([$this->qa->fresh('enterprise')]))[$this->qa->id]['ttc'];
+        $this->actingAs($this->manager)->get(route('pointage.today', ['date' => '2026-11-02']))->assertInertia(fn ($p) => $p
+            ->where('couts.net', 300)
+            // A: its one day of 100 out of the 200 its quinzaine pays; B: 200 + 4 %.
+            ->where('couts.main_oeuvre', fn ($v) => abs($v - (round($ttcA / 2, 2) + 208)) < 0.02)
+            ->where('couts.transport', 22)); // one rider × 20 + 10 %
+
+        $pointeur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'enterprise_id' => $this->a->id, 'acces_pointage' => 'saisie']);
+        $this->actingAs($pointeur)->get(route('pointage.today', ['date' => '2026-11-02']))->assertInertia(fn ($p) => $p
+            ->where('couts.net', 100)
+            ->where('couts.transport', null)); // farm-wide: not for a division-locked account
     }
 
     public function test_a_day_outside_every_period_says_so(): void
