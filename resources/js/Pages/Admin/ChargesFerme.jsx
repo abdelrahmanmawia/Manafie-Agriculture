@@ -266,6 +266,53 @@ export default function ChargesFerme({ auth, donnees, period, blocs, groupes, cl
                         </div>
                     )}
 
+                    {d.cultures?.length > 0 && (
+                        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                            <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2">
+                                <h3 className="font-black text-gray-800 uppercase tracking-tight text-sm">Par culture{blocChoisi ? ` — ${blocChoisi.name}` : ''}</h3>
+                                <span className="text-xs text-gray-500">Une opération d'une culture lui revient ; le reste se partage selon la surface plantée</span>
+                            </div>
+                            <table className="w-full text-sm table-cartes">
+                                <thead>
+                                    <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
+                                        <th className="px-4 py-3">Culture</th>
+                                        <th className="px-4 py-3 text-right">Total</th>
+                                        <th className="px-4 py-3 text-right">/ ha</th>
+                                        <th className="px-4 py-3 text-right">/ plant</th>
+                                        <th className="px-4 py-3 text-right">Récolte</th>
+                                        <th className="px-4 py-3 text-right">/ kg</th>
+                                        <th className="px-4 py-3 text-right">Ventes</th>
+                                        <th className="px-4 py-3 text-right">Marge</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                    {d.cultures.map(c => (
+                                        <tr key={c.id ?? 'sans'} className={c.id === null ? 'bg-gray-50' : ''}>
+                                            <td className="px-4 py-3">
+                                                <div className={`font-black ${c.id === null ? 'text-gray-500' : 'text-gray-900'}`}>{c.name}</div>
+                                                <div className="text-xs text-gray-500">
+                                                    {c.surface > 0 ? `${formatNumber(c.surface)} ha` : ''}{c.plants > 0 ? `${c.surface > 0 ? ' · ' : ''}${formatNumber(c.plants, 0)} ${c.comptage === 'pieds' ? 'pieds' : 'arbres'}` : ''}
+                                                    {c.id === null ? 'Blocs où rien n\'est planté' : (c.surface > 0 || c.plants > 0 ? '' : 'Non saisie dans les plantations : ses opérations seulement')}
+                                                </div>
+                                                {c.total > 0 && <div className="w-28 mt-1"><Barre groupes={c.groupes} total={c.total} hauteur="h-1.5" /></div>}
+                                            </td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap font-black text-gray-900" title={c.principal ? `Surtout : ${c.principal}` : undefined}>{dh(c.total)}</td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">{c.par_ha !== null ? formatNumber(c.par_ha) : '—'}</td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">{c.par_plant !== null ? formatNumber(c.par_plant) : '—'}</td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                                                {c.kg > 0 ? `${formatNumber(c.kg, 0)} kg` : '—'}
+                                                {c.kg_non_vendu > 0 && <div className="text-[10px] text-amber-700">dont {formatNumber(c.kg_non_vendu, 0)} kg non vendus</div>}
+                                            </td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">{c.cout_kg !== null ? formatNumber(c.cout_kg) : '—'}</td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap">{c.revenu > 0 ? dh(c.revenu) : '—'}</td>
+                                            <td className={`px-4 py-3 text-right whitespace-nowrap ${c.marge !== null && c.marge < 0 ? 'text-red-700 font-bold' : ''}`}>{c.marge !== null ? formatNumber(c.marge) : '—'}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
                     {blocChoisi && (
                         <button type="button" onClick={() => visiter({ bloc_id: '' })} className="text-sm font-bold text-primary-700 hover:underline">← Toute la ferme</button>
                     )}

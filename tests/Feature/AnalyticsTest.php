@@ -256,6 +256,24 @@ class AnalyticsTest extends TestCase
         $this->assertSame(1, $p['recoltesHorsPeriode']);
     }
 
+    public function test_the_harvest_by_culture_keeps_what_wasnt_sold_apart(): void
+    {
+        $avocat = \App\Models\Culture::create(['farm_id' => $this->farm->id, 'name' => 'Avocat']);
+        $banane = \App\Models\Culture::create(['farm_id' => $this->farm->id, 'name' => 'Banane']);
+        $this->recolte('2026-10-20', 100, 5000);
+        Harvest::latest('id')->first()->update(['culture_id' => $avocat->id]);
+        Harvest::create(['farm_id' => $this->farm->id, 'bloc_id' => $this->b1->id, 'culture_id' => $banane->id, 'date' => '2026-10-21', 'variety' => 'Williams', 'quantity_kg' => 40, 'destination' => 'non_vendu', 'total_revenue_dh' => 0]);
+
+        $p = $this->props(['quinzaine_id' => $this->octobre[$this->interim->id]->id]);
+        $parCulture = collect($p['harvestByCulture'])->keyBy('culture');
+        $this->assertEqualsWithDelta(100, $parCulture['Avocat']['total_kg'], 0.01);
+        $this->assertEqualsWithDelta(40, $parCulture['Banane']['kg_non_vendu'], 0.01);
+        $this->assertEqualsWithDelta(0, $parCulture['Banane']['total_revenue'], 0.01);
+        // Two cultures harvested: each variety says its culture.
+        $this->assertEqualsCanonicalizing(['Avocat · Hass', 'Banane · Williams'], collect($p['harvestByVariety'])->pluck('variety')->all());
+        $this->assertEqualsWithDelta(140, $p['totalHarvestKg'], 0.01);
+    }
+
     public function test_a_division_or_a_secteur_alone_has_no_figure_against_the_farms_harvest(): void
     {
         $sector = Sector::create(['bloc_id' => $this->b1->id, 'name' => 'S1', 'area_ha' => 4]);

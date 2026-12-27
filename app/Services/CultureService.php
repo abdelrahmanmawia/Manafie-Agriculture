@@ -79,4 +79,63 @@ class CultureService
 
         return $culture;
     }
+
+    /**
+     * Where each culture grows, as weights to share a cost by: per secteur and per bloc, each
+     * culture's share of the planted area ([id => [culture_id => weight]], adding up to 1), and
+     * each culture's area and plants on each bloc. A plantation's area is its own when typed;
+     * otherwise what's left of its parcelle (or, on the whole secteur, of the secteur outside its
+     * planted parcelles), shared among such lines by their number of plants. A place with plants
+     * but no area to go by is shared by plants.
+     */
+    public static function repartition(int $farmId): array
+    {
+        $sectors = Sector::with(['parcelles:id,sector_id,area_ha', 'plantations.culture:id,comptage'])
+            ->whereHas('bloc', fn ($q) => $q->where('farm_id', $farmId))->get(['id', 'bloc_id', 'area_ha']);
+
+        $parSecteur = [];
+        $parBloc = [];
+        foreach ($sectors as $sector) {
+            $surfaces = [];
+            $plants = [];
+            $lieux = $sector->plantations->groupBy(fn ($p) => (int) $p->parcelle_id);
+            $airesParcelles = $sector->parcelles->pluck('area_ha', 'id');
+            $occupee = $lieux->keys()->filter()->sum(fn ($id) => (float) ($airesParcelles[$id] ?? 0));
+            foreach ($lieux as $parcelleId => $lignes) {
+                $aire = $parcelleId ? (float) ($airesParcelles[$parcelleId] ?? 0) : max((float) $sector->area_ha - $occupee, 0);
+                $reste = max($aire - (float) $lignes->sum('surface_ha'), 0);
+                $sansAire = $lignes->filter(fn ($p) => ! $p->surface_ha);
+                $nombre = (float) $sansAire->sum(fn ($p) => $p->nombre ?: 1);
+                foreach ($lignes as $p) {
+                    $surfaces[$p->culture_id] = ($surfaces[$p->culture_id] ?? 0)
+                        + ($p->surface_ha ? (float) $p->surface_ha : ($nombre > 0 ? $reste * ($p->nombre ?: 1) / $nombre : 0));
+                    if ($p->culture?->comptage !== 'surface') {
+                        $plants[$p->culture_id] = ($plants[$p->culture_id] ?? 0) + (int) $p->nombre;
+                    }
+                }
+            }
+            if (! $surfaces) {
+                continue;
+            }
+            $parSecteur[$sector->id] = self::normaliser(array_sum($surfaces) > 0 ? $surfaces : $plants);
+            foreach ($surfaces as $cultureId => $ha) {
+                $parBloc[$sector->bloc_id]['surface'][$cultureId] = ($parBloc[$sector->bloc_id]['surface'][$cultureId] ?? 0) + $ha;
+                $parBloc[$sector->bloc_id]['plants'][$cultureId] = ($parBloc[$sector->bloc_id]['plants'][$cultureId] ?? 0) + ($plants[$cultureId] ?? 0);
+            }
+        }
+
+        return [
+            'secteurs' => array_filter($parSecteur),
+            'blocs' => array_filter(array_map(fn ($b) => self::normaliser(array_sum($b['surface']) > 0 ? $b['surface'] : $b['plants']), $parBloc)),
+            'surfaces' => array_map(fn ($b) => $b['surface'], $parBloc),
+            'plants' => array_map(fn ($b) => $b['plants'], $parBloc),
+        ];
+    }
+
+    private static function normaliser(array $valeurs): array
+    {
+        $total = array_sum($valeurs);
+
+        return $total > 0 ? array_map(fn ($v) => $v / $total, $valeurs) : [];
+    }
 }

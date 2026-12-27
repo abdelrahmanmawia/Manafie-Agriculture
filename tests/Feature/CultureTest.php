@@ -215,4 +215,41 @@ class CultureTest extends TestCase
         $this->assertSame(53, $this->p2->fresh()->total_trees);
         $this->assertSame(1053, $this->sector->fresh()->total_trees);
     }
+
+    public function test_an_operation_can_belong_to_one_culture(): void
+    {
+        $banane = $this->culture('Banane', 'pieds');
+        $this->actingAs($this->pointeur)->post(route('farms.operations.store', $this->farm), ['name' => 'Récolte banane', 'culture_id' => $banane->id])->assertSessionHasNoErrors();
+        $op = \App\Models\Operation::where('name', 'Récolte banane')->first();
+        $this->assertSame($banane->id, $op->culture_id);
+
+        // Cleared on an edit without one; another farm's culture is refused.
+        $this->actingAs($this->pointeur)->put(route('farms.operations.update', $op), ['name' => 'Récolte banane', 'culture_id' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($op->fresh()->culture_id);
+        $ailleurs = Culture::create(['farm_id' => Farm::create(['name' => 'Autre'])->id, 'name' => 'Datte']);
+        $this->actingAs($this->pointeur)->put(route('farms.operations.update', $op), ['name' => 'Récolte banane', 'culture_id' => $ailleurs->id])->assertSessionHasErrors('culture_id');
+
+        // A culture with operations isn't deleted.
+        $op->fresh()->update(['culture_id' => $banane->id]);
+        $this->actingAs($this->pointeur)->delete(route('farms.cultures.destroy', $banane))->assertSessionHas('error');
+        $this->assertDatabaseHas('cultures', ['id' => $banane->id]);
+    }
+
+    public function test_the_migration_tags_the_banana_and_garden_operations(): void
+    {
+        $ops = collect(['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre', 'Jardin', 'Récolte', 'Irrigation'])
+            ->mapWithKeys(fn ($n) => [$n => \App\Models\Operation::create(['farm_id' => $this->farm->id, 'name' => $n])]);
+        (require database_path('migrations/2026_01_01_000068_add_culture_id_to_operations.php'))->tagger();
+
+        $banane = Culture::where('farm_id', $this->farm->id)->where('name', 'Banane')->first();
+        $legumes = Culture::where('farm_id', $this->farm->id)->where('name', 'Légumes')->first();
+        $this->assertSame('pieds', $banane->comptage);
+        $this->assertSame('surface', $legumes->comptage);
+        foreach (['Récolte banane', 'CONTRÔLE SERRE BANNANIER', 'Contrôle Serre'] as $n) {
+            $this->assertSame($banane->id, $ops[$n]->fresh()->culture_id, $n);
+        }
+        $this->assertSame($legumes->id, $ops['Jardin']->fresh()->culture_id);
+        $this->assertNull($ops['Récolte']->fresh()->culture_id);
+        $this->assertNull($ops['Irrigation']->fresh()->culture_id);
+    }
 }

@@ -32,6 +32,16 @@ class ProductionSheet extends FeuilleAnalyses
         }
 
         $row += 1;
+        $cultures = collect($this->d['harvestByCulture'] ?? []);
+        if ($cultures->count() > 1 || $cultures->sum('kg_non_vendu') > 0) {
+            $this->section($row, 'PAR CULTURE', 4);
+            $this->entete($row + 1, ['Culture', 'Kg', 'dont non vendus (kg)', "Chiffre d'affaires"]);
+            $first = $row + 2;
+            $total = $this->lignes($first, $cultures->map(fn ($h) => [(string) $h->culture, (float) $h->total_kg, (float) $h->kg_non_vendu ?: null, (float) $h->total_revenue])->all(), [null, self::NOMBRE, self::NOMBRE, self::MONEY]);
+            $this->total($total, 'TOTAL', ['B', 'C', 'D'], $first, 4);
+            $this->style("B{$total}:C{$total}", ['numberFormat' => ['formatCode' => self::NOMBRE]]);
+            $row = $total + 2;
+        }
         $this->section($row, 'PAR VARIÉTÉ', 3);
         $this->entete($row + 1, ['Variété', 'Kg', "Chiffre d'affaires"]);
         $first = $row + 2;

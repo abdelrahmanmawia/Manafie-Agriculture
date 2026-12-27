@@ -291,12 +291,25 @@ class AnalyticsService
         $harvestQuery = $toutesRecoltes()
             ->when($fromDate && $toDate, fn ($q) => $q->whereBetween('harvests.date', [$fromDate->toDateString(), $toDate->toDateString()]));
 
-        // Total harvest by variety
-        $harvestByVariety = (clone $harvestQuery)
-            ->select('variety', DB::raw('SUM(quantity_kg) as total_kg'), DB::raw('SUM(total_revenue_dh) as total_revenue'))
-            ->groupBy('variety')
+        // Total harvest by culture (kg not sold apart: no revenue), and by variety — named with its
+        // culture when the farm harvests more than one.
+        $harvestByCulture = (clone $harvestQuery)
+            ->leftJoin('cultures', 'cultures.id', '=', 'harvests.culture_id')
+            ->selectRaw("COALESCE(cultures.name, 'Sans culture') as culture, SUM(harvests.quantity_kg) as total_kg, SUM(harvests.total_revenue_dh) as total_revenue, SUM(CASE WHEN harvests.destination = 'non_vendu' THEN harvests.quantity_kg ELSE 0 END) as kg_non_vendu")
+            ->groupByRaw("COALESCE(cultures.name, 'Sans culture')")
             ->orderByDesc('total_kg')
             ->get();
+        $harvestByVariety = (clone $harvestQuery)
+            ->leftJoin('cultures', 'cultures.id', '=', 'harvests.culture_id')
+            ->select('cultures.name as culture', 'harvests.variety', DB::raw('SUM(harvests.quantity_kg) as total_kg'), DB::raw('SUM(harvests.total_revenue_dh) as total_revenue'))
+            ->groupBy('cultures.name', 'harvests.variety')
+            ->orderByDesc('total_kg')
+            ->get()
+            ->each(function ($h) use ($harvestByCulture) {
+                if ($harvestByCulture->count() > 1 && $h->culture && $h->culture !== $h->variety) {
+                    $h->variety = "{$h->culture} · {$h->variety}";
+                }
+            });
 
         // Total harvest by bloc with yield/ha
         $harvestByBloc = (clone $harvestQuery)
@@ -349,6 +362,7 @@ class AnalyticsService
         $ratiosComparables = ! $enterpriseId && ! $sectorId;
 
         return [
+            'harvestByCulture' => $harvestByCulture,
             'harvestByVariety' => $harvestByVariety,
             'harvestByBloc' => $harvestByBloc,
             'harvestBySector' => $harvestBySector,

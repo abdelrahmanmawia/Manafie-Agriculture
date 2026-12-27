@@ -63,6 +63,7 @@ export default function Analytics({
     blocs = [],
     sectors = [],
     // Harvest analytics
+    harvestByCulture = [],
     harvestByVariety = [],
     harvestByBloc = [],
     harvestBySector = [],
@@ -383,7 +384,32 @@ export default function Analytics({
                             {ratioNote && <p className="text-xs font-bold text-gray-500">{ratioNote}</p>}
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                                <Carte titre="Récolte par variété">
+                                {(harvestByCulture.length > 1 || harvestByCulture.some(c => Number(c.kg_non_vendu) > 0)) && (
+                                    <Carte titre="Récolte par culture">
+                                        <table className="table-cartes w-full text-sm">
+                                            <thead>
+                                                <tr className="border-b-2 border-gray-100">
+                                                    <th className={`${TH} text-left`}>Culture</th>
+                                                    <th className={`${TH} text-right`}>Récolte</th>
+                                                    <th className={`${TH} text-right`}>dont non vendue</th>
+                                                    <th className={`${TH} text-right`}>Ventes</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {harvestByCulture.map(c => (
+                                                    <tr key={c.culture} className="border-b border-gray-50">
+                                                        <td className="py-2 px-3 font-bold text-gray-800">{c.culture}</td>
+                                                        <td className="py-2 px-3 text-right whitespace-nowrap">{formatNumber(c.total_kg, 0)} kg</td>
+                                                        <td className="py-2 px-3 text-right whitespace-nowrap text-amber-700">{Number(c.kg_non_vendu) > 0 ? `${formatNumber(c.kg_non_vendu, 0)} kg` : '—'}</td>
+                                                        <td className="py-2 px-3 text-right whitespace-nowrap">{dh(c.total_revenue)}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </Carte>
+                                )}
+
+                                <Carte titre={harvestByCulture.length > 1 ? 'Récolte par culture et variété' : 'Récolte par variété'}>
                                     <div className="h-64">
                                         <ResponsiveContainer width="100%" height="100%">
                                             <BarChart data={harvestByVariety} margin={{ top: 18 }}>

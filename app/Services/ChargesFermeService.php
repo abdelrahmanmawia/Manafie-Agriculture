@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exports\PointageExport;
 use App\Models\Bloc;
+use App\Models\Culture;
 use App\Models\Facture;
 use App\Models\FuelTransaction;
 use App\Models\Harvest;
@@ -66,7 +67,7 @@ class ChargesFermeService
     private const ACHATS = ['achats', 'carburant'];
 
     /** How the common charges are spread over the blocs. */
-    public const CLES = ['surface' => 'la surface (ha)', 'arbres' => "le nombre d'arbres", 'jours' => 'les jours de travail'];
+    public const CLES = ['surface' => 'la surface (ha)', 'arbres' => "le nombre d'arbres et de pieds", 'jours' => 'les jours de travail'];
 
     /** A bloc costing more than the farm's average per ha by this much is flagged. */
     public const SEUIL_ANOMALIE = 0.20;
@@ -124,6 +125,7 @@ class ChargesFermeService
         }
 
         if ($comparer) {
+            $resultat['cultures'] = $this->tableCultures($farmId, $from, $to, $parBloc, $selection->pluck('id')->all());
             // The period before: given (the month, quinzaine or campaign before), else as long.
             [$avantDebut, $avantFin] = $options['precedente'] ?? [$from->copy()->subDays($from->diffInDays($to) + 1), $from->copy()->subDay()];
             $avant = $this->calculer($farmId, $avantDebut, $avantFin, $options, false);
@@ -134,7 +136,7 @@ class ChargesFermeService
                 'par_ha' => $avant['par_ha'],
                 'ecart' => $avant['total'] > 0 ? round(($total - $avant['total']) / $avant['total'] * 100, 1) : null,
             ];
-            $resultat['fiabilite'] = $this->fiabilite($farmId, $from, $to, $lignes, $poids);
+            $resultat['fiabilite'] = $this->fiabilite($farmId, $from, $to, $lignes, $poids, $resultat['cultures']);
         }
 
         return $resultat;
@@ -162,10 +164,12 @@ class ChargesFermeService
             ->concat($this->factures($farmId, $from, $to));
     }
 
-    private function ligne(string $composant, $blocId, float $montant, $date, string $detail): array
+    /** @param  array{culture_id?: ?int, sector_id?: ?int}  $ou  the culture it's for, the secteur it went to */
+    private function ligne(string $composant, $blocId, float $montant, $date, string $detail, array $ou = []): array
     {
         return ['composant' => $composant, 'bloc_id' => $blocId ? (int) $blocId : null, 'montant' => $montant,
-            'date' => $date instanceof Carbon ? $date->toDateString() : (string) $date, 'detail' => $detail];
+            'date' => $date instanceof Carbon ? $date->toDateString() : (string) $date, 'detail' => $detail,
+            'culture_id' => $ou['culture_id'] ?? null, 'sector_id' => $ou['sector_id'] ?? null];
     }
 
     /**
@@ -182,7 +186,7 @@ class ChargesFermeService
             return collect();
         }
         $couts = $this->cout->parQuinzaine($quinzaines);
-        $records = PointageRecord::with('operation:id,name')->whereIn('quinzaine_id', $quinzaines->pluck('id'))
+        $records = PointageRecord::with('operation:id,name,culture_id')->whereIn('quinzaine_id', $quinzaines->pluck('id'))
             ->get(['id', 'employee_id', 'quinzaine_id', 'operation_id', 'bloc_id', 'date', 'present', 'nature', 'net'])
             ->groupBy('quinzaine_id');
         $dansPeriode = fn ($r) => $r->date->betweenIncluded($from, $to);
@@ -216,7 +220,8 @@ class ChargesFermeService
 
                     continue;
                 }
-                $lignes->push($this->ligne($composant, $r->bloc_id, (float) $r->net * $facteur, $r->date, $r->operation?->name ?? ($r->present ? 'À préciser' : 'Jour férié non travaillé')));
+                $lignes->push($this->ligne($composant, $r->bloc_id, (float) $r->net * $facteur, $r->date, $r->operation?->name ?? ($r->present ? 'À préciser' : 'Jour férié non travaillé'),
+                    ['culture_id' => $r->operation?->culture_id]));
             }
         }
 
@@ -240,12 +245,12 @@ class ChargesFermeService
     {
         return ManualStockEntry::with(['stockMovement:id,reference_id,reference_type,total_cost', 'product:id,name,category_id', 'product.category:id,is_engrais,is_phyto'])
             ->where('farm_id', $farmId)->whereDate('date', '>=', $from->toDateString())->whereDate('date', '<=', $to->toDateString())
-            ->get(['id', 'product_id', 'entry_type', 'bloc_id', 'date'])
+            ->get(['id', 'product_id', 'entry_type', 'bloc_id', 'sector_id', 'date'])
             ->map(function ($e) {
                 $categorie = $e->product?->category;
                 $composant = $categorie?->is_engrais ? 'engrais' : ($categorie?->is_phyto ? 'phyto' : 'autres_intrants');
 
-                return $this->ligne($composant, $e->bloc_id, (float) ($e->stockMovement->total_cost ?? 0), $e->date, $e->product?->name ?? 'Produit');
+                return $this->ligne($composant, $e->bloc_id, (float) ($e->stockMovement->total_cost ?? 0), $e->date, $e->product?->name ?? 'Produit', ['sector_id' => $e->sector_id]);
             })->filter(fn ($l) => $l['montant'] != 0.0);
     }
 
@@ -428,6 +433,68 @@ class ChargesFermeService
     }
 
     /**
+     * What each culture cost over the blocs shown (each bloc's lines as the bloc table has them,
+     * common shares included): a day on an operation done for one culture is that culture's; any
+     * other charge is shared among the cultures of its secteur (a sortie on one), else of its
+     * bloc, by their planted area (CultureService::repartition()). A bloc with nothing planted
+     * puts its charges under "Sans culture". With the harvest of each culture (revenue: sold only).
+     */
+    private function tableCultures(int $farmId, Carbon $from, Carbon $to, Collection $parBloc, array $blocIds): array
+    {
+        $cultures = Culture::where('farm_id', $farmId)->orderBy('name')->get(['id', 'name', 'comptage', 'unite_recolte']);
+        if ($cultures->isEmpty()) {
+            return [];
+        }
+        $rep = CultureService::repartition($farmId);
+        $groupes = [];
+        $composants = [];
+        foreach ($blocIds as $blocId) {
+            foreach ($parBloc[$blocId] ?? [] as $l) {
+                $parts = $l['culture_id'] ? [$l['culture_id'] => 1.0]
+                    : (($l['sector_id'] && ! ($l['commune'] ?? false) && ! empty($rep['secteurs'][$l['sector_id']])) ? $rep['secteurs'][$l['sector_id']]
+                        : ($rep['blocs'][$blocId] ?? [0 => 1.0]));
+                foreach ($parts as $cultureId => $poids) {
+                    $groupe = self::COMPOSANTS[$l['composant']]['groupe'];
+                    $groupes[$cultureId][$groupe] = ($groupes[$cultureId][$groupe] ?? 0) + $l['montant'] * $poids;
+                    $composants[$cultureId][$l['composant']] = ($composants[$cultureId][$l['composant']] ?? 0) + $l['montant'] * $poids;
+                }
+            }
+        }
+        $recoltes = Harvest::where('farm_id', $farmId)->whereIn('bloc_id', $blocIds)
+            ->whereDate('date', '>=', $from->toDateString())->whereDate('date', '<=', $to->toDateString())
+            ->selectRaw("COALESCE(culture_id, 0) as culture_id, SUM(quantity_kg) as kg, SUM(total_revenue_dh) as revenu, SUM(CASE WHEN destination = 'non_vendu' THEN quantity_kg ELSE 0 END) as kg_non_vendu")
+            ->groupByRaw('COALESCE(culture_id, 0)')->get()->keyBy('culture_id');
+        $somme = fn (string $cle, $cultureId) => (float) collect($blocIds)->sum(fn ($b) => $rep[$cle][$b][$cultureId] ?? 0);
+
+        $lignes = $cultures->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'comptage' => $c->comptage, 'surface' => $somme('surfaces', $c->id), 'plants' => (int) $somme('plants', $c->id)])
+            ->push(['id' => null, 'name' => 'Sans culture', 'comptage' => null, 'surface' => 0.0, 'plants' => 0]);
+
+        return $lignes->map(function ($c) use ($groupes, $composants, $recoltes) {
+            $cle = $c['id'] ?? 0;
+            $total = round(array_sum($groupes[$cle] ?? []), 2);
+            $r = $recoltes[$cle] ?? null;
+            $kg = round((float) ($r->kg ?? 0), 2);
+            $revenu = round((float) ($r->revenu ?? 0), 2);
+            $principal = collect($composants[$cle] ?? [])->sortDesc()->keys()->first();
+
+            return $c + [
+                'surface' => round($c['surface'], 2),
+                'total' => $total,
+                'groupes' => collect(self::GROUPES)->map(fn ($l, $g) => round((float) ($groupes[$cle][$g] ?? 0), 2))->all(),
+                'principal' => $principal ? self::COMPOSANTS[$principal]['label'] : null,
+                'par_ha' => $c['surface'] > 0 ? round($total / $c['surface'], 2) : null,
+                'par_plant' => $c['plants'] > 0 ? round($total / $c['plants'], 2) : null,
+                'kg' => $kg,
+                'kg_non_vendu' => round((float) ($r->kg_non_vendu ?? 0), 2),
+                'revenu' => $revenu,
+                'cout_kg' => $kg > 0 ? round($total / $kg, 2) : null,
+                'marge' => $kg > 0 ? round($revenu - $total, 2) : null,
+            ];
+        })->filter(fn ($c) => $c['id'] !== null ? ($c['surface'] > 0 || $c['plants'] > 0 || $c['total'] != 0 || $c['kg'] > 0) : ($c['total'] != 0 || $c['kg'] > 0))
+            ->values()->all();
+    }
+
+    /**
      * The blocs costing over the farm's average per ha by more than SEUIL_ANOMALIE, each with the
      * charge that weighs most in the gap (its cost per ha against the farm's for that charge).
      */
@@ -464,9 +531,14 @@ class ChargesFermeService
      * bloc, days "à préciser", periods still open, bills missing, no irrigation sheet to spread the
      * electricity, no harvest for a cost per kg.
      */
-    private function fiabilite(int $farmId, Carbon $from, Carbon $to, Collection $lignes, array $poids): array
+    private function fiabilite(int $farmId, Carbon $from, Carbon $to, Collection $lignes, array $poids, array $cultures = []): array
     {
         $points = [];
+        $sansCulture = collect($cultures)->firstWhere('id', null);
+        if ($sansCulture && $sansCulture['total'] > 0) {
+            $points[] = ['niveau' => 'info', 'texte' => number_format($sansCulture['total'], 2, ',', ' ').' DH sur des Blocs où rien n\'est planté dans Paramètres : comptés « Sans culture ».',
+                'lien' => ['route' => 'farms.settings', 'params' => ['farm' => $farmId], 'domaine' => 'pointage']];
+        }
         $sansBloc = $lignes->whereIn('composant', ['engrais', 'phyto', 'autres_intrants'])->whereNull('bloc_id');
         if ($sansBloc->isNotEmpty()) {
             $points[] = ['niveau' => 'info', 'texte' => "{$sansBloc->count()} sortie(s) de stock sans Bloc (".number_format($sansBloc->sum('montant'), 2, ',', ' ').' DH) : réparties comme charges communes.',

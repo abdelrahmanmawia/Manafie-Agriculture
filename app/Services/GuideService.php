@@ -177,7 +177,7 @@ class GuideService
             $this->etape('Ouvrez la période suivante avec « + Ouvrir une Période » (plusieurs divisions à la fois).', 'pointage.quinzaines', 'Quinzaines'),
             $this->etape("Un nouvel ouvrier s'ajoute dans « Employés » (CIN, RIB de 24 chiffres, division) puis dans son équipe.", 'employees.index', 'Employés'),
             $this->etape('Les équipes (chef, membres, véhicule de transport) se gèrent dans « Équipes ».', 'equipes.index', 'Équipes'),
-            $this->etape("Les cultures de la ferme (avocat, banane, légumes…) et ce qui est planté dans chaque secteur se saisissent dans Paramètres (onglets Cultures et Structure). Une récolte choisit sa culture, sa variété, et si elle est vendue ou non.", 'harvests.index', 'Récoltes'),
+            $this->etape("Les cultures de la ferme (avocat, banane, légumes…) et ce qui est planté dans chaque secteur se saisissent dans Paramètres (onglets Cultures et Structure). Une récolte choisit sa culture, sa variété, et si elle est vendue ou non. Une opération faite pour une seule culture (Récolte banane, Jardin…) porte cette culture dans l'onglet Opérations.", 'harvests.index', 'Récoltes'),
         ];
         if (! $verrou) {
             $etapes[] = $this->etape("Le transport se calcule seul depuis la présence. N'indiquez que les jours où un véhicule n'est pas venu, dans la grille transport.", 'transport.summary.index', 'Transport');
@@ -222,7 +222,7 @@ class GuideService
                 $this->etape('« Quinzaines » donne chaque période, division par division, et son coût pour la ferme.', 'pointage.quinzaines', 'Quinzaines'),
                 $this->etape('« Analyses » compare les périodes, les opérations et les blocs.', 'analytics.index', 'Analyses'),
                 $this->etape('« Historique de paie » donne le net de chaque ouvrier par période.', 'payroll.history', 'Historique de paie'),
-                ! $verrou && $user->peutConsulter('stock') ? $this->etape('« Charges de la ferme » réunit toutes les charges, bloc par bloc.', 'analytics.charges', 'Charges de la ferme') : null,
+                ! $verrou && $user->peutConsulter('stock') ? $this->etape('« Charges de la ferme » réunit toutes les charges, bloc par bloc et culture par culture.', 'analytics.charges', 'Charges de la ferme') : null,
             ])),
             'regles' => [
                 "Un montant d'une période non clôturée peut encore changer.",

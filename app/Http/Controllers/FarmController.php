@@ -127,12 +127,14 @@ class FarmController extends Controller
             'name' => 'required|string|max:255',
             'abbreviation' => 'nullable|string|max:50',
             'unit_rate' => 'nullable|numeric|min:0',
+            'culture_id' => ['nullable', \Illuminate\Validation\Rule::exists('cultures', 'id')->where('farm_id', $farm->id)],
         ]);
 
         Operation::create([
             'name' => $validated['name'],
             'abbreviation' => $validated['abbreviation'] ?? null,
             'unit_rate' => $validated['unit_rate'] ?? null,
+            'culture_id' => $validated['culture_id'] ?? null,
             'farm_id' => $farm->id,
         ]);
 
@@ -152,9 +154,10 @@ class FarmController extends Controller
             'name' => 'required|string|max:255',
             'abbreviation' => 'nullable|string|max:50',
             'unit_rate' => 'nullable|numeric|min:0',
+            'culture_id' => ['nullable', \Illuminate\Validation\Rule::exists('cultures', 'id')->where('farm_id', $operation->farm_id)],
         ]);
 
-        $operation->update($validated);
+        $operation->update($validated + ['culture_id' => null]);
 
         return redirect()->back()->with('success', 'Opération mise à jour.');
     }

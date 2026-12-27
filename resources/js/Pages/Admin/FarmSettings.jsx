@@ -37,8 +37,9 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
         setExpandedSectors(prev => ({ ...prev, [sectorId]: !prev[sectorId] }));
     };
 
-    const opForm = useForm({ name: '', abbreviation: '', unit_rate: '' });
-    const editOpForm = useForm({ name: '', abbreviation: '', unit_rate: '' });
+    const opForm = useForm({ name: '', abbreviation: '', unit_rate: '', culture_id: '' });
+    const editOpForm = useForm({ name: '', abbreviation: '', unit_rate: '', culture_id: '' });
+    const nomCulture = (id) => cultures.find(c => c.id === id)?.name;
     const [editingOpId, setEditingOpId] = useState(null);
     const blocForm = useForm({ name: '' });
     const sectorForm = useForm({ bloc_id: '', name: '', description: '', area_m2: '', area_ha: '', spacing: '' });
@@ -79,6 +80,7 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
             name: op.name,
             abbreviation: op.abbreviation || '',
             unit_rate: op.unit_rate ?? '',
+            culture_id: op.culture_id ?? '',
         });
     };
 
@@ -274,6 +276,10 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                             value={opForm.data.unit_rate}
                                             onChange={e => opForm.setData('unit_rate', e.target.value)}
                                         />
+                                        <select aria-label="Culture" className="col-span-2 sm:col-auto sm:w-40 rounded-lg border-gray-300 text-sm" value={opForm.data.culture_id} onChange={e => opForm.setData('culture_id', e.target.value)}>
+                                            <option value="">Toutes cultures</option>
+                                            {cultures.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                        </select>
                                         <button type="submit" className="col-span-2 sm:col-auto bg-primary-600 text-white px-4 py-2 rounded-lg font-bold" disabled={opForm.processing}>Ajouter</button>
                                     </form>
                                 )}
@@ -282,6 +288,7 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                 )}
                                 <p className="text-[10px] text-gray-400 mb-3 max-w-2xl">
                                     Laissez le prix/unité vide pour une opération payée au tarif journalier normal de l'employé. Renseignez-le pour une opération payée à la quantité (ex: 10 DH/mètre) — la grille de pointage demandera alors une quantité au lieu des heures.
+                                    {' '}Une opération faite pour une seule culture (Récolte banane, Jardin…) porte cette culture : ses jours sont son coût dans Charges de la ferme ; les autres se partagent entre les cultures du Bloc selon leur surface.
                                 </p>
                                 <div className="bg-gray-50 rounded-lg overflow-hidden">
                                     <table className="w-full text-sm">
@@ -290,6 +297,7 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                                 <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600">Opération</th>
                                                 <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600">Abréviation</th>
                                                 <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600"><span className="sm:hidden">Prix</span><span className="hidden sm:inline">Prix/unité</span></th>
+                                                <th className="px-2 sm:px-4 py-2 text-left font-bold text-gray-600">Culture</th>
                                                 <th className="px-2 sm:px-4 py-2 text-right font-bold text-gray-600"><span className="hidden sm:inline">Actions</span></th>
                                             </tr>
                                         </thead>
@@ -299,7 +307,7 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                                     <Fragment key={op.id}>
                                                     {Object.keys(editOpForm.errors).length > 0 && (
                                                         <tr className="bg-primary-50">
-                                                            <td colSpan="4" className="px-4 pb-2 text-red-500 text-xs">{Object.values(editOpForm.errors).join(' ')}</td>
+                                                            <td colSpan="5" className="px-4 pb-2 text-red-500 text-xs">{Object.values(editOpForm.errors).join(' ')}</td>
                                                         </tr>
                                                     )}
                                                     <tr className="bg-primary-50">
@@ -331,6 +339,12 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                                                 onChange={e => editOpForm.setData('unit_rate', e.target.value)}
                                                             />
                                                         </td>
+                                                        <td className="px-2 sm:px-4 py-2">
+                                                            <select aria-label="Culture" className="w-full rounded-lg border-gray-300 text-sm" value={editOpForm.data.culture_id} onChange={e => editOpForm.setData('culture_id', e.target.value)}>
+                                                                <option value="">Toutes</option>
+                                                                {cultures.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                                            </select>
+                                                        </td>
                                                         <td className="px-2 sm:px-4 py-3 text-right sm:whitespace-nowrap">
                                                             <button
                                                                 onClick={submitEditOp}
@@ -354,6 +368,9 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                                         <td className="px-2 sm:px-4 py-3 text-xs text-gray-500 font-mono">{op.abbreviation || '-'}</td>
                                                         <td className="px-2 sm:px-4 py-3 text-xs text-gray-600">
                                                             {op.unit_rate ? <>{Number(op.unit_rate).toFixed(2)} DH<span className="hidden sm:inline">/unité</span></> : 'Journalier'}
+                                                        </td>
+                                                        <td className="px-2 sm:px-4 py-3 text-xs">
+                                                            {op.culture_id ? <span className="font-bold text-emerald-700">{nomCulture(op.culture_id)}</span> : <span className="text-gray-400">—</span>}
                                                         </td>
                                                         <td className="px-2 sm:px-4 py-3 text-right whitespace-nowrap">
                                                             <div className="flex items-center justify-end gap-2 sm:gap-3">
@@ -389,7 +406,7 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                                             ))}
                                             {operations.length === 0 && (
                                                 <tr>
-                                                    <td colSpan="4" className="px-2 sm:px-4 py-8 text-center text-gray-400 italic">Aucune opération</td>
+                                                    <td colSpan="5" className="px-2 sm:px-4 py-8 text-center text-gray-400 italic">Aucune opération</td>
                                                 </tr>
                                             )}
                                         </tbody>

@@ -81,8 +81,9 @@ class CultureController extends Controller
     public function destroy(Request $request, Culture $culture)
     {
         $this->assertFerme($request, $culture->farm_id);
-        if ($culture->plantations()->exists() || \App\Models\Harvest::where('culture_id', $culture->id)->exists()) {
-            return redirect()->back()->with('error', "Impossible de supprimer « {$culture->name} » : elle est plantée ou a des récoltes. Désactivez-la plutôt.");
+        if ($culture->plantations()->exists() || \App\Models\Harvest::where('culture_id', $culture->id)->exists()
+            || \App\Models\Operation::where('culture_id', $culture->id)->exists()) {
+            return redirect()->back()->with('error', "Impossible de supprimer « {$culture->name} » : elle est plantée, a des récoltes ou des opérations. Désactivez-la plutôt.");
         }
         $culture->delete();
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Bloc;
+use App\Models\Culture;
 use App\Models\Employee;
 use App\Models\Enterprise;
 use App\Models\Equipe;
@@ -14,6 +15,7 @@ use App\Models\JournalIrrigation;
 use App\Models\JournalIrrigationSecteur;
 use App\Models\ManualStockEntry;
 use App\Models\Operation;
+use App\Models\Plantation;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Quinzaine;
@@ -328,5 +330,67 @@ class ChargesFermeTest extends TestCase
         $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id]);
         $this->actingAs($responsable)->get(route('analytics.charges', ['periode' => 'campagne', 'campagne' => 2026]))
             ->assertInertia(fn (Assert $page) => $page->where('donnees.periode.from', '2026-10-01')->where('donnees.precedente.from', '2025-10-01'));
+    }
+
+    public function test_each_culture_gets_its_operations_and_a_share_of_the_rest_by_area(): void
+    {
+        $avocat = Culture::create(['farm_id' => $this->farm->id, 'name' => 'Avocat', 'comptage' => 'arbres']);
+        $banane = Culture::create(['farm_id' => $this->farm->id, 'name' => 'Banane', 'comptage' => 'pieds']);
+        // B1 (10 ha): avocado only. B2 (30 ha): 2 000 avocado trees, and 10 ha of banana typed —
+        // so 20 ha of avocado, 10 of banana.
+        $s1 = Sector::where('bloc_id', $this->b1->id)->first();
+        Plantation::create(['sector_id' => $s1->id, 'culture_id' => $avocat->id, 'nombre' => 1000]);
+        Plantation::create(['sector_id' => $this->s2->id, 'culture_id' => $avocat->id, 'nombre' => 2000]);
+        Plantation::create(['sector_id' => $this->s2->id, 'culture_id' => $banane->id, 'surface_ha' => 10]);
+
+        // A day on an operation done for the banana goes to it, whatever its bloc.
+        $recolte = Operation::create(['farm_id' => $this->farm->id, 'name' => 'Récolte banane', 'culture_id' => $banane->id]);
+        $w = Employee::where('matricule', 'non_declare')->first();
+        $this->actingAs($this->pointeur)->post('/pointage/cell', [
+            'employee_id' => $w->id, 'quinzaine_id' => $this->q['non_declare']->id, 'date' => '2026-10-18', 'operation_id' => $recolte->id, 'bloc_id' => $this->b1->id, 'hours' => 0,
+        ])->assertSessionHasNoErrors();
+        // A sortie on B2's secteur is shared there by area; one on B3, where nothing is planted, has no culture.
+        $this->sortie($this->b2, 300);
+        ManualStockEntry::latest('id')->first()->update(['sector_id' => $this->s2->id]);
+        $b3 = Bloc::create(['farm_id' => $this->farm->id, 'name' => 'B3', 'area_ha' => 5]);
+        $this->sortie($b3, 50);
+        Harvest::create(['farm_id' => $this->farm->id, 'bloc_id' => $this->b1->id, 'culture_id' => $avocat->id, 'date' => '2026-10-20', 'variety' => 'Hass', 'quantity_kg' => 500, 'total_revenue_dh' => 6000]);
+        Harvest::create(['farm_id' => $this->farm->id, 'bloc_id' => $this->b2->id, 'culture_id' => $banane->id, 'date' => '2026-10-20', 'variety' => 'Banane', 'quantity_kg' => 100, 'destination' => 'non_vendu', 'total_revenue_dh' => 0]);
+
+        $d = $this->calculer();
+        $cultures = collect($d['cultures'])->keyBy('name');
+        $blocs = collect($d['blocs'])->keyBy('name');
+        $jourRecolte = collect(collect($d['composants'])->firstWhere('cle', 'mo_directe')['details'])->firstWhere('detail', 'Récolte banane')['montant'];
+
+        $this->assertEqualsWithDelta($blocs['B2']['total'] / 3 + $jourRecolte, $cultures['Banane']['total'], 0.02);
+        $this->assertEqualsWithDelta($blocs['B1']['total'] - $jourRecolte + $blocs['B2']['total'] * 2 / 3, $cultures['Avocat']['total'], 0.02);
+        $this->assertEqualsWithDelta($blocs['B3']['total'], $cultures['Sans culture']['total'], 0.01);
+        $this->assertEqualsWithDelta($d['total'], $cultures->sum('total'), 0.03);
+        $this->assertEquals(30, $cultures['Avocat']['surface']);
+        $this->assertSame(3000, $cultures['Avocat']['plants']);
+        $this->assertEquals(10, $cultures['Banane']['surface']);
+        $this->assertEqualsWithDelta($cultures['Avocat']['total'] / 3000, $cultures['Avocat']['par_plant'], 0.01);
+        $this->assertEquals(6000, $cultures['Avocat']['revenu']);
+        $this->assertEquals(100, $cultures['Banane']['kg_non_vendu']);
+        $this->assertEqualsWithDelta(-$cultures['Banane']['total'], $cultures['Banane']['marge'], 0.01); // nothing sold
+        $this->assertTrue(collect($d['fiabilite'])->contains(fn ($p) => str_contains($p['texte'], 'Sans culture')));
+
+        // One bloc: only its charges, by its cultures.
+        $b2 = collect($this->calculer(['bloc_id' => $this->b2->id])['cultures'])->keyBy('name');
+        $this->assertEqualsWithDelta($blocs['B2']['total'] / 3, $b2['Banane']['total'], 0.02);
+        $this->assertEquals(20, $b2['Avocat']['surface']);
+        $this->assertFalse($b2->has('Sans culture'));
+
+        // The export has a sheet for them.
+        $wb = IOFactory::load($this->actingAs(User::factory()->create(['role' => 'super_admin']))->withSession(['active_farm_id' => $this->farm->id])
+            ->get(route('analytics.charges.export', ['periode' => 'dates', 'from' => '2026-10-16', 'to' => '2026-10-31']))->assertOk()->baseResponse->getFile()->getPathname());
+        $this->assertSame(['CHARGES', 'BLOCS', 'CULTURES', 'MOIS'], $wb->getSheetNames());
+        $feuille = $wb->getSheetByName('CULTURES');
+        $this->assertSame(['Avocat', 'Banane', 'Sans culture'], [$feuille->getCell('A5')->getValue(), $feuille->getCell('A6')->getValue(), $feuille->getCell('A7')->getValue()]);
+    }
+
+    public function test_a_farm_without_cultures_has_no_culture_table(): void
+    {
+        $this->assertSame([], $this->calculer()['cultures']);
     }
 }
