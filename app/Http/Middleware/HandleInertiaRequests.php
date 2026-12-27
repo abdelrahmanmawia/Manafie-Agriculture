@@ -17,11 +17,16 @@ class HandleInertiaRequests extends Middleware
     protected $rootView = 'app';
 
     /**
-     * Determine the current asset version.
+     * Determine the current asset version: the build's manifest, so a page left open across a
+     * deploy is reloaded on its next visit (Inertia answers 409) instead of asking for files the
+     * new build no longer has. Not the parent's: `app.asset_url` is set ('/'), and the parent
+     * then hashes that — the same for every build, so the version never changed.
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        $manifest = public_path('build/manifest.json');
+
+        return file_exists($manifest) ? md5_file($manifest) : parent::version($request);
     }
 
     /**

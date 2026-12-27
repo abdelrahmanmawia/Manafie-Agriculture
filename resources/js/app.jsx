@@ -2,6 +2,7 @@ import './bootstrap';
 import '../css/app.css';
 import './utils/pwa'; // registers the app's service worker and keeps the install prompt
 import './utils/tableCartes'; // list tables read as cards on a phone (class table-cartes)
+import { chargerPage } from './utils/nouvelleVersion'; // a tab left open across a deploy reloads instead of failing
 
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
@@ -28,7 +29,7 @@ if ('serviceWorker' in navigator) {
 
 createInertiaApp({
     title: (title) => (title ? `${title} · ${appName}` : appName),
-    resolve: (name) => resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx')),
+    resolve: (name) => chargerPage(() => resolvePageComponent(`./Pages/${name}.jsx`, import.meta.glob('./Pages/**/*.jsx'))),
     setup({ el, App, props }) {
         const root = createRoot(el);
 
