@@ -69,6 +69,49 @@ export default function Aujourdhui({ auth, date, today, reference, equipes, divi
                             </div>
 
                             <section>
+                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-3">Opérations du jour</h3>
+                                {totals.presents === 0 ? (
+                                    <p className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-8 text-center text-sm text-gray-500">Aucun ouvrier pointé ce jour pour le moment.</p>
+                                ) : (
+                                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                                        <table className="min-w-full text-sm">
+                                            <thead>
+                                                <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50">
+                                                    <th className="px-4 sm:px-6 py-2.5">Opération</th>
+                                                    <th className="px-4 sm:px-6 py-2.5">Blocs</th>
+                                                    <th className="px-4 sm:px-6 py-2.5 text-right">Effectif</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-100">
+                                                {operations.map((op) => (
+                                                    <tr key={op.operation}>
+                                                        <td className="px-4 sm:px-6 py-2.5 font-medium text-gray-900">
+                                                            {op.operation}
+                                                            {op.abreviation && <span className="ml-2 text-xs text-gray-400">{op.abreviation}</span>}
+                                                        </td>
+                                                        <td className="px-4 sm:px-6 py-2.5 text-gray-600">{op.blocs.join(' · ')}</td>
+                                                        <td className="px-4 sm:px-6 py-2.5 text-right font-semibold text-gray-900 tabular-nums">{op.effectif}</td>
+                                                    </tr>
+                                                ))}
+                                                {totals.a_preciser > 0 && (
+                                                    <tr className="bg-amber-50">
+                                                        <td className="px-4 sm:px-6 py-2.5 font-medium text-amber-800" colSpan={2}>Présents, opération à préciser</td>
+                                                        <td className="px-4 sm:px-6 py-2.5 text-right font-semibold text-amber-800 tabular-nums">{totals.a_preciser}</td>
+                                                    </tr>
+                                                )}
+                                            </tbody>
+                                            <tfoot>
+                                                <tr className="border-t border-gray-200 bg-gray-50">
+                                                    <td className="px-4 sm:px-6 py-2.5 font-bold text-gray-900" colSpan={2}>Total présents</td>
+                                                    <td className="px-4 sm:px-6 py-2.5 text-right font-bold text-gray-900 tabular-nums">{totals.presents}</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                )}
+                            </section>
+
+                            <section>
                                 <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-3">1. Présence par équipe</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                                     {equipes.map(e => {
@@ -126,49 +169,6 @@ export default function Aujourdhui({ auth, date, today, reference, equipes, divi
                                         </div>
                                     ))}
                                 </div>
-                            </section>
-
-                            <section>
-                                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter mb-3">3. Opérations du jour</h3>
-                                {totals.presents === 0 ? (
-                                    <p className="bg-white rounded-2xl border border-gray-100 shadow-sm px-6 py-8 text-center text-sm text-gray-500">Aucun ouvrier pointé ce jour pour le moment.</p>
-                                ) : (
-                                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                                        <table className="min-w-full text-sm">
-                                            <thead>
-                                                <tr className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50">
-                                                    <th className="px-4 sm:px-6 py-2.5">Opération</th>
-                                                    <th className="px-4 sm:px-6 py-2.5">Blocs</th>
-                                                    <th className="px-4 sm:px-6 py-2.5 text-right">Effectif</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-100">
-                                                {operations.map((op) => (
-                                                    <tr key={op.operation}>
-                                                        <td className="px-4 sm:px-6 py-2.5 font-medium text-gray-900">
-                                                            {op.operation}
-                                                            {op.abreviation && <span className="ml-2 text-xs text-gray-400">{op.abreviation}</span>}
-                                                        </td>
-                                                        <td className="px-4 sm:px-6 py-2.5 text-gray-600">{op.blocs.join(' · ')}</td>
-                                                        <td className="px-4 sm:px-6 py-2.5 text-right font-semibold text-gray-900 tabular-nums">{op.effectif}</td>
-                                                    </tr>
-                                                ))}
-                                                {totals.a_preciser > 0 && (
-                                                    <tr className="bg-amber-50">
-                                                        <td className="px-4 sm:px-6 py-2.5 font-medium text-amber-800" colSpan={2}>Présents, opération à préciser</td>
-                                                        <td className="px-4 sm:px-6 py-2.5 text-right font-semibold text-amber-800 tabular-nums">{totals.a_preciser}</td>
-                                                    </tr>
-                                                )}
-                                            </tbody>
-                                            <tfoot>
-                                                <tr className="border-t border-gray-200 bg-gray-50">
-                                                    <td className="px-4 sm:px-6 py-2.5 font-bold text-gray-900" colSpan={2}>Total présents</td>
-                                                    <td className="px-4 sm:px-6 py-2.5 text-right font-bold text-gray-900 tabular-nums">{totals.presents}</td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
-                                )}
                             </section>
                         </>
                     )}
