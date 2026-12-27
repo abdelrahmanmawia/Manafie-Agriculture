@@ -14,6 +14,8 @@ class Harvest extends Model
         'bloc_id',
         'sector_id',
         'parcelle_id',
+        'culture_id',
+        'variete_id',
         'date',
         'variety',
         'quantity_kg',
@@ -21,6 +23,7 @@ class Harvest extends Model
         'actual_kg',
         'boxes_count',
         'grade',
+        'destination',
         'unit_price_dh',
         'total_revenue_dh',
         'comments',
@@ -59,5 +62,15 @@ class Harvest extends Model
     public function sector()
     {
         return $this->belongsTo(Sector::class);
+    }
+
+    public function culture()
+    {
+        return $this->belongsTo(Culture::class);
+    }
+
+    public function variete()
+    {
+        return $this->belongsTo(Variete::class);
     }
 }

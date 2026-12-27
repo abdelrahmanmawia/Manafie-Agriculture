@@ -6,6 +6,8 @@ import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import { peutSaisir } from '@/utils/acces';
+import CulturesTab from '@/Components/Parametres/CulturesTab';
+import PlantationsSecteur from '@/Components/Parametres/PlantationsSecteur';
 
 // Same path strings as AuthenticatedLayout.jsx's ICONS.sliders/pencil/map — reused directly
 // rather than picking new emoji, so this page's tabs match the app's SVG icon system instead
@@ -13,15 +15,19 @@ import { peutSaisir } from '@/utils/acces';
 const TAB_ICONS = {
     general: 'M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4',
     operations: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z',
+    cultures: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
     structure: 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7',
 };
 
-export default function FarmSettings({ auth, farm, operations, blocs }) {
+export default function FarmSettings({ auth, farm, operations, blocs, cultures = [], comptages = {}, gradesDefaut = [] }) {
     // Changed by the pointeur (Pointage saisie); everyone else only consults.
     const canWrite = peutSaisir(auth.user, 'pointage');
     const [activeTab, setActiveTab] = useState('general');
     const [expandedBlocs, setExpandedBlocs] = useState({});
     const [expandedSectors, setExpandedSectors] = useState({});
+
+    // A secteur's count is its trees and, with a culture counted in plants (banana), its plants.
+    const plants = cultures.some(c => c.comptage === 'pieds') ? 'arbres/pieds' : 'arbres';
 
     const toggleBloc = (blocId) => {
         setExpandedBlocs(prev => ({ ...prev, [blocId]: !prev[blocId] }));
@@ -35,10 +41,12 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const editOpForm = useForm({ name: '', abbreviation: '', unit_rate: '' });
     const [editingOpId, setEditingOpId] = useState(null);
     const blocForm = useForm({ name: '' });
-    const sectorForm = useForm({ bloc_id: '', name: '', description: '', area_m2: '', area_ha: '', total_trees: '', spacing: '' });
-    const parcelleForm = useForm({ bloc_id: '', sector_id: '', name: '', hass_trees: '', fuerte_trees: '', lambhass_trees: '', zutano_trees: '', area_m2: '', area_ha: '', spacing: '', total_trees: '' });
+    const sectorForm = useForm({ bloc_id: '', name: '', description: '', area_m2: '', area_ha: '', spacing: '' });
+    const parcelleForm = useForm({ bloc_id: '', sector_id: '', name: '', area_m2: '', area_ha: '', spacing: '' });
     const farmSettingsForm = useForm({ name: farm.name, box_weight_kg: farm.box_weight_kg || 50, campagne_debut_mois: farm.campagne_debut_mois || 9 });
 
+    // Saves keep the page's state (open tab, expanded blocs/secteurs): it used to fall back on
+    // « Général » after every one.
     // Single shared delete-confirmation modal for every destructive action on this page
     // (farm/operation/bloc/sector/parcelle) instead of a native confirm() per entity type.
     const [deleteTarget, setDeleteTarget] = useState(null); // { routeName, routeParam, heading, message }
@@ -49,6 +57,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const executeDelete = (e) => {
         e.preventDefault();
         destroy(route(deleteTarget.routeName, deleteTarget.routeParam), {
+            preserveState: true,
             preserveScroll: true,
             onSuccess: closeDeleteModal,
             onError: closeDeleteModal,
@@ -59,6 +68,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const submitOp = (e) => {
         e.preventDefault();
         opForm.post(route('farms.operations.store', farm.id), {
+            preserveState: true,
             onSuccess: () => opForm.reset(),
         });
     };
@@ -75,6 +85,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const submitEditOp = (e) => {
         e.preventDefault();
         editOpForm.put(route('farms.operations.update', editingOpId), {
+            preserveState: true,
             onSuccess: () => setEditingOpId(null),
         });
     };
@@ -82,6 +93,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const submitBloc = (e) => {
         e.preventDefault();
         blocForm.post(route('farms.blocs.store', farm.id), {
+            preserveState: true,
             onSuccess: () => blocForm.reset(),
         });
     };
@@ -89,6 +101,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const submitSector = (e) => {
         e.preventDefault();
         sectorForm.post(route('farms.sectors.store', farm.id), {
+            preserveState: true,
             onSuccess: () => sectorForm.reset(),
         });
     };
@@ -96,6 +109,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
     const submitParcelle = (e) => {
         e.preventDefault();
         parcelleForm.post(route('farms.parcelles.store', farm.id), {
+            preserveState: true,
             onSuccess: () => parcelleForm.reset(),
         });
     };
@@ -148,6 +162,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                             {[
                                 { id: 'general', label: 'Général', icon: TAB_ICONS.general },
                                 { id: 'operations', label: 'Opérations', icon: TAB_ICONS.operations },
+                                { id: 'cultures', label: 'Cultures', icon: TAB_ICONS.cultures },
                                 { id: 'structure', label: 'Structure', icon: TAB_ICONS.structure },
                             ].map(tab => (
                                 <button
@@ -191,7 +206,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                     </div>
                                     <div>
                                         <label htmlFor="farm_box_weight_kg" className="block text-xs font-black uppercase text-gray-500 mb-1">
-                                            Poids estimé par caisse (Kg)
+                                            Poids par caisse par défaut (Kg)
                                         </label>
                                         <input
                                             id="farm_box_weight_kg"
@@ -204,7 +219,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                             onChange={e => farmSettingsForm.setData('box_weight_kg', e.target.value)}
                                             required
                                         />
-                                        <p className="text-[10px] text-gray-400 mt-1">Utilisé pour l'estimation du poids des récoltes</p>
+                                        <p className="text-[10px] text-gray-400 mt-1">Chaque culture a son unité de récolte et son poids (onglet Cultures) ; celui-ci sert à celles qui n'en ont pas</p>
                                         {farmSettingsForm.errors.box_weight_kg && <div className="text-red-500 text-xs mt-1">{farmSettingsForm.errors.box_weight_kg}</div>}
                                     </div>
                                     <div>
@@ -383,6 +398,10 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                             </div>
                         )}
 
+                        {activeTab === 'cultures' && (
+                            <CulturesTab farm={farm} cultures={cultures} comptages={comptages} gradesDefaut={gradesDefaut} canWrite={canWrite} />
+                        )}
+
                         {activeTab === 'structure' && (
                             <div>
                                 <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Structure de la Ferme</h3>
@@ -478,7 +497,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                             required
                                                                         />
                                                                         {sectorForm.errors.name && <div className="text-red-500 text-[10px]">{sectorForm.errors.name}</div>}
-                                                                        <div className="grid grid-cols-3 gap-2">
+                                                                        <div className="grid grid-cols-2 gap-2">
                                                                             <input
                                                                                 type="number" inputMode="decimal" step="0.01" min="0"
                                                                                 placeholder="Surface ha"
@@ -486,20 +505,12 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                 value={sectorForm.data.area_ha}
                                                                                 onChange={e => sectorForm.setData('area_ha', e.target.value)}
                                                                             />
-                                                                            <input
-                                                                                type="number" inputMode="numeric" min="0"
-                                                                                placeholder="Nb arbres"
-                                                                                className="rounded-lg border-purple-300 text-xs"
-                                                                                value={sectorForm.data.total_trees}
-                                                                                onChange={e => sectorForm.setData('total_trees', e.target.value)}
-                                                                            />
                                                                             <button type="submit" className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1 rounded-lg font-bold text-xs transition-colors" disabled={sectorForm.processing}>
                                                                                 Ajouter
                                                                             </button>
                                                                         </div>
-                                                                        {(sectorForm.errors.area_ha || sectorForm.errors.total_trees) && (
-                                                                            <div className="text-red-500 text-[10px]">{sectorForm.errors.area_ha || sectorForm.errors.total_trees}</div>
-                                                                        )}
+                                                                        {sectorForm.errors.area_ha && <div className="text-red-500 text-[10px]">{sectorForm.errors.area_ha}</div>}
+                                                                        <p className="text-[10px] text-purple-700/70">Les arbres se comptent depuis ce qui est planté, saisi dans le secteur une fois créé.</p>
                                                                     </form>
                                                                 </div>
                                                             )}
@@ -530,11 +541,11 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                             <span className="font-bold text-purple-900 text-sm">{sector.name}</span>
                                                                                             <span className="ml-2 text-xs text-purple-600 whitespace-nowrap">({sectorParcelles.length} parcelle{sectorParcelles.length !== 1 ? 's' : ''})</span>
                                                                                             {/* On a phone the area and trees go under the name. */}
-                                                                                            <span className="block sm:hidden text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} arbres</span>
+                                                                                            <span className="block sm:hidden text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} {plants}</span>
                                                                                         </div>
                                                                                     </div>
                                                                                     <div className="flex items-center gap-2">
-                                                                                        <span className="hidden sm:inline text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} arbres</span>
+                                                                                        <span className="hidden sm:inline text-xs text-gray-500">{sector.area_ha} Ha • {sector.total_trees} {plants}</span>
                                                                                         {canWrite && <button
                                                                                             type="button"
                                                                                             onClick={() => confirmDelete({
@@ -556,6 +567,7 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                 {/* SECTEUR CONTENT - PARCELLES */}
                                                                                 {isSectorExpanded && (
                                                                                     <div className="p-3 bg-white">
+                                                                                        <PlantationsSecteur sector={sector} parcelles={sectorParcelles} cultures={cultures} canWrite={canWrite} />
                                                                                         {/* ADD PARCELLE FORM */}
                                                                                         {canWrite && (
                                                                                             <div className="mb-3 bg-orange-50 p-3 rounded-lg border border-orange-200">
@@ -575,36 +587,6 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                                         required
                                                                                                     />
                                                                                                     {parcelleForm.errors.name && <div className="text-red-500 text-[10px]">{parcelleForm.errors.name}</div>}
-                                                                                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                                                                                        <input
-                                                                                                            type="number" inputMode="numeric" min="0"
-                                                                                                            placeholder="Hass"
-                                                                                                            className="rounded-lg border-orange-300 text-xs"
-                                                                                                            value={parcelleForm.data.hass_trees}
-                                                                                                            onChange={e => parcelleForm.setData('hass_trees', e.target.value)}
-                                                                                                        />
-                                                                                                        <input
-                                                                                                            type="number" inputMode="numeric" min="0"
-                                                                                                            placeholder="Fuerte"
-                                                                                                            className="rounded-lg border-orange-300 text-xs"
-                                                                                                            value={parcelleForm.data.fuerte_trees}
-                                                                                                            onChange={e => parcelleForm.setData('fuerte_trees', e.target.value)}
-                                                                                                        />
-                                                                                                        <input
-                                                                                                            type="number" inputMode="numeric" min="0"
-                                                                                                            placeholder="Lambhass"
-                                                                                                            className="rounded-lg border-orange-300 text-xs"
-                                                                                                            value={parcelleForm.data.lambhass_trees}
-                                                                                                            onChange={e => parcelleForm.setData('lambhass_trees', e.target.value)}
-                                                                                                        />
-                                                                                                        <input
-                                                                                                            type="number" inputMode="numeric" min="0"
-                                                                                                            placeholder="Zutano"
-                                                                                                            className="rounded-lg border-orange-300 text-xs"
-                                                                                                            value={parcelleForm.data.zutano_trees}
-                                                                                                            onChange={e => parcelleForm.setData('zutano_trees', e.target.value)}
-                                                                                                        />
-                                                                                                    </div>
                                                                                                     <div className="grid grid-cols-2 gap-2">
                                                                                                         <input
                                                                                                             type="number" inputMode="decimal" step="0.01" min="0"
@@ -638,11 +620,8 @@ export default function FarmSettings({ auth, farm, operations, blocs }) {
                                                                                                         <div>
                                                                                                             <span className="font-bold text-orange-900 text-sm">{parcelle.name}</span>
                                                                                                             <span className="text-xs text-orange-600 ml-2">
-                                                                                                                {parcelle.area_ha} Ha • {parcelle.total_trees} arbres
+                                                                                                                {parcelle.area_ha} Ha • {parcelle.total_trees} {plants}
                                                                                                             </span>
-                                                                                                            <div className="text-xs text-gray-500 mt-1">
-                                                                                                                H:{parcelle.hass_trees || 0} • F:{parcelle.fuerte_trees || 0} • L:{parcelle.lambhass_trees || 0} • Z:{parcelle.zutano_trees || 0}
-                                                                                                            </div>
                                                                                                         </div>
                                                                                                         {canWrite && <button
                                                                                                             type="button"

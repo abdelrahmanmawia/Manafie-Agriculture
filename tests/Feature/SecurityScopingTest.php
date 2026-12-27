@@ -454,7 +454,7 @@ class SecurityScopingTest extends TestCase
         $this->actingAs($this->dataEntryA)
             ->withSession(['active_farm_id' => $this->farmA->id])
             ->post('/harvests', [
-                'bloc_id' => $this->blocB->id, 'date' => '2026-01-05', 'variety' => 'Hass', 'boxes_count' => 10,
+                'bloc_id' => $this->blocB->id, 'date' => '2026-01-05', 'culture_id' => \App\Models\Culture::create(['farm_id' => $this->farmA->id, 'name' => 'Avocat'])->id, 'boxes_count' => 10,
             ])
             ->assertForbidden();
 
@@ -465,7 +465,7 @@ class SecurityScopingTest extends TestCase
     {
         $this->actingAs($this->dataEntryA)
             ->post('/harvests', [
-                'bloc_id' => $this->blocA->id, 'date' => '2026-01-05', 'variety' => 'Hass', 'boxes_count' => 10,
+                'bloc_id' => $this->blocA->id, 'date' => '2026-01-05', 'culture_id' => \App\Models\Culture::create(['farm_id' => $this->farmA->id, 'name' => 'Avocat'])->id, 'boxes_count' => 10,
             ])
             ->assertRedirect();
 

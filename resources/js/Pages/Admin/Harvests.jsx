@@ -9,7 +9,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import { peutSaisir } from '@/utils/acces';
 
-export default function Harvests({ auth, harvests, blocs, sectors = [], parcelles = [], varieties = [], grades = [], selectedFarmId, farm, farms = [], error }) {
+export default function Harvests({ auth, harvests, blocs, sectors = [], parcelles = [], cultures = [], selectedFarmId, farm, farms = [], error }) {
     // Changed by the pointeur (Pointage saisie); everyone else only consults.
     const canWrite = peutSaisir(auth.user, 'pointage');
     const [confirmingHarvestDeletion, setConfirmingHarvestDeletion] = useState(null);
@@ -32,9 +32,11 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
         sector_id: '',
         parcelle_id: '',
         date: new Date().toISOString().split('T')[0],
-        variety: varieties[0] || 'Hass',
+        culture_id: cultures[0]?.id ?? '',
+        variete_id: '',
         boxes_count: '',
-        grade: grades[0] || 'Catégorie 1',
+        grade: cultures[0]?.grades?.[0] ?? '',
+        destination: 'vendu',
         unit_price_dh: '',
         comments: '',
         // Recorded anyway while a treatment's DAR still runs on the zone (the server asks first).
@@ -66,6 +68,18 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
     const availableParcelles = data.sector_id
         ? parcelles.filter(p => p.sector_id === parseInt(data.sector_id))
         : [];
+
+    // The culture picked gives the varieties, grades and harvest unit; a secteur's planted
+    // varieties come first in its list.
+    const culture = cultures.find(c => c.id === Number(data.culture_id)) || null;
+    const planteesIci = (culture && data.sector_id && culture.secteurs?.[data.sector_id]) || [];
+    const varietesCulture = culture
+        ? [...culture.varietes].sort((a, b) => (planteesIci.includes(b.id) ? 1 : 0) - (planteesIci.includes(a.id) ? 1 : 0))
+        : [];
+    const choisirCulture = (id) => {
+        const c = cultures.find(x => x.id === Number(id));
+        setData(d => ({ ...d, culture_id: id, variete_id: '', grade: c?.grades?.[0] ?? '' }));
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -306,21 +320,42 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                 {errors.date && <div className="text-red-500 text-xs mt-1">{errors.date}</div>}
                                             </div>
 
+                                            {/* Culture */}
+                                            <div>
+                                                <label htmlFor="harvest_culture" className="block text-xs font-black uppercase text-gray-500 mb-1">
+                                                    Culture *
+                                                </label>
+                                                <select
+                                                    id="harvest_culture"
+                                                    className="w-full rounded-lg border-gray-300 text-sm"
+                                                    value={data.culture_id}
+                                                    onChange={e => choisirCulture(e.target.value)}
+                                                    required
+                                                >
+                                                    {cultures.length === 0 && <option value="">Aucune culture — à ajouter dans Paramètres</option>}
+                                                    {cultures.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                                </select>
+                                                {errors.culture_id && <div className="text-red-500 text-xs mt-1">{errors.culture_id}</div>}
+                                            </div>
+
                                             {/* Variety */}
                                             <div>
                                                 <label htmlFor="harvest_variety" className="block text-xs font-black uppercase text-gray-500 mb-1">
-                                                    {t('variety')} *
+                                                    {t('variety')}
                                                 </label>
                                                 <select
                                                     id="harvest_variety"
                                                     className="w-full rounded-lg border-gray-300 text-sm"
-                                                    value={data.variety}
-                                                    onChange={e => setData('variety', e.target.value)}
-                                                    required
+                                                    value={data.variete_id}
+                                                    onChange={e => setData('variete_id', e.target.value)}
+                                                    disabled={varietesCulture.length === 0}
                                                 >
-                                                    {varieties.map(v => <option key={v} value={v}>{v}</option>)}
+                                                    <option value="">{varietesCulture.length === 0 ? '— aucune variété —' : '— non précisée —'}</option>
+                                                    {varietesCulture.map(v => (
+                                                        <option key={v.id} value={v.id}>{v.name}{planteesIci.includes(v.id) ? ' · plantée ici' : ''}</option>
+                                                    ))}
                                                 </select>
-                                                {errors.variety && <div className="text-red-500 text-xs mt-1">{errors.variety}</div>}
+                                                {errors.variete_id && <div className="text-red-500 text-xs mt-1">{errors.variete_id}</div>}
                                             </div>
 
                                             {/* Grade */}
@@ -334,7 +369,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                     value={data.grade}
                                                     onChange={e => setData('grade', e.target.value)}
                                                 >
-                                                    {grades.map(g => <option key={g} value={g}>{g}</option>)}
+                                                    {(culture?.grades || []).map(g => <option key={g} value={g}>{g}</option>)}
                                                 </select>
                                                 {errors.grade && <div className="text-red-500 text-xs mt-1">{errors.grade}</div>}
                                             </div>
@@ -342,7 +377,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                             {/* Boxes */}
                                             <div>
                                                 <label htmlFor="harvest_boxes_count" className="block text-xs font-black uppercase text-gray-500 mb-1">
-                                                    {t('boxes_count')} *
+                                                    Nombre de {culture?.unite || 'caisses'}s *
                                                 </label>
                                                 <input
                                                     id="harvest_boxes_count"
@@ -354,11 +389,25 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                     required
                                                 />
                                                 {errors.boxes_count && <div className="text-red-500 text-xs mt-1">{errors.boxes_count}</div>}
-                                                <p className="text-[10px] text-gray-400 mt-1">Estimation: {data.boxes_count * (farm?.box_weight_kg || 50)} Kg ({farm?.box_weight_kg || 50} Kg/box)</p>
+                                                <p className="text-[10px] text-gray-400 mt-1">Estimation : {(Number(data.boxes_count) || 0) * (culture?.poids_unite_kg || 50)} kg ({culture?.poids_unite_kg || 50} kg par {culture?.unite || 'caisse'})</p>
+                                            </div>
+
+                                            {/* Sold or not */}
+                                            <div>
+                                                <span className="block text-xs font-black uppercase text-gray-500 mb-1">Destination</span>
+                                                <div className="flex gap-2">
+                                                    {[['vendu', 'Vendue'], ['non_vendu', 'Non vendue']].map(([v, l]) => (
+                                                        <label key={v} className={`flex-1 text-center cursor-pointer rounded-lg border px-3 py-2 text-sm font-bold ${data.destination === v ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-gray-300 text-gray-600'}`}>
+                                                            <input type="radio" name="harvest_destination" value={v} className="sr-only" checked={data.destination === v} onChange={() => setData('destination', v)} />
+                                                            {l}
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                                <p className="text-[10px] text-gray-400 mt-1">Non vendue : gardée, consommée sur la ferme ou donnée — sans prix ni chiffre d'affaires</p>
                                             </div>
 
                                             {/* Price */}
-                                            <div>
+                                            {data.destination === 'vendu' && <div>
                                                 <label htmlFor="harvest_unit_price" className="block text-xs font-black uppercase text-gray-500 mb-1">
                                                     {t('unit_price')} (optionnel)
                                                 </label>
@@ -372,7 +421,7 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                                     onChange={e => setData('unit_price_dh', e.target.value)}
                                                 />
                                                 {errors.unit_price_dh && <div className="text-red-500 text-xs mt-1">{errors.unit_price_dh}</div>}
-                                            </div>
+                                            </div>}
 
                                             {/* Comments */}
                                             <div className="md:col-span-2">
@@ -475,10 +524,10 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                         </th>
                                         <th className="px-4 py-3">Date</th>
                                         <th className="px-4 py-3">Bloc / Parcelle</th>
-                                        <th className="px-4 py-3">Variété</th>
+                                        <th className="px-4 py-3">Culture / Variété</th>
                                         <th className="px-4 py-3 text-right">Est. (Kg)</th>
                                         <th className="px-4 py-3 text-right">Actuel (Kg)</th>
-                                        <th className="px-4 py-3 text-right">Caisses</th>
+                                        <th className="px-4 py-3 text-right">Unités</th>
                                         <th className="px-4 py-3">Grade</th>
                                         <th className="px-4 py-3 text-right">Prix Unitaire</th>
                                         <th className="px-4 py-3 text-right">Revenu</th>
@@ -520,8 +569,9 @@ export default function Harvests({ auth, harvests, blocs, sectors = [], parcelle
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap">
                                                 <span className="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary-50 text-primary-700 uppercase tracking-tight">
-                                                    {h.variety}
+                                                    {h.culture && h.variete ? `${h.culture.name} · ${h.variete.name}` : (h.culture?.name || h.variety)}
                                                 </span>
+                                                {h.destination === 'non_vendu' && <div className="text-[10px] text-amber-700 font-bold mt-1">Non vendue</div>}
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-right text-gray-500 font-medium">
                                                 {h.estimated_kg ? `${formatNumber(h.estimated_kg)} Kg` : '-'}

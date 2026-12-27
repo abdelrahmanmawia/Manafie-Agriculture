@@ -13,10 +13,6 @@ class Parcelle extends Model
         'bloc_id',
         'sector_id',
         'name',
-        'hass_trees',
-        'fuerte_trees',
-        'lambhass_trees',
-        'zutano_trees',
         'area_m2',
         'area_ha',
         'spacing',
@@ -46,5 +42,10 @@ class Parcelle extends Model
     public function harvests()
     {
         return $this->hasMany(Harvest::class);
+    }
+
+    public function plantations()
+    {
+        return $this->hasMany(Plantation::class);
     }
 }

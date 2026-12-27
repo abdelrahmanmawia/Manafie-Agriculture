@@ -291,7 +291,7 @@ class OrdreTraitementTest extends TestCase
 
         // A harvest there is held until confirmed.
         $pointeur = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_pointage' => 'saisie']);
-        $harvest = ['bloc_id' => $this->bloc->id, 'sector_id' => $this->s1->id, 'date' => '2026-11-10', 'variety' => 'Hass', 'boxes_count' => 10];
+        $harvest = ['bloc_id' => $this->bloc->id, 'sector_id' => $this->s1->id, 'date' => '2026-11-10', 'culture_id' => \App\Models\Culture::create(['farm_id' => $this->farm->id, 'name' => 'Avocat'])->id, 'boxes_count' => 10];
         $this->actingAs($pointeur)->post(route('harvests.store'), $harvest)
             ->assertSessionHasErrors(['dar' => 'Délai avant récolte en cours : B2 (S1) traité le 05/11/2026 (OT-000001), récolte autorisée à partir du 19/11/2026.']);
         $this->assertSame(0, Harvest::count());

@@ -43,4 +43,9 @@ class Sector extends Model
     {
         return $this->hasManyThrough(Harvest::class, Parcelle::class);
     }
+
+    public function plantations()
+    {
+        return $this->hasMany(Plantation::class);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\CultureService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -49,11 +50,15 @@ class CurrentDataSeeder extends Seeder
     {
         DB::transaction(function () {
             DB::table('equipes')->delete();
+            DB::table('plantations')->delete();
+            DB::table('varietes')->delete();
+            DB::table('cultures')->delete();
             foreach (array_reverse(self::TABLES) as $table) {
                 DB::table($table)->delete();
             }
 
             $ridersByVehicle = [];
+            $avocats = [];
             foreach (self::TABLES as $table) {
                 $rows = json_decode(file_get_contents(__DIR__ . "/data/{$table}.json"), true);
 
@@ -69,11 +74,27 @@ class CurrentDataSeeder extends Seeder
                     unset($row);
                 }
 
+                // The snapshot predates cultures (migration 000067): its parcelles still carry their
+                // avocado trees in four columns, which become plantations below.
+                if ($table === 'parcelles') {
+                    foreach ($rows as &$row) {
+                        foreach (CultureService::COLONNES_AVOCAT as $colonne => $nom) {
+                            $avocats[$row['id']][$nom] = (int) ($row[$colonne] ?? 0);
+                            unset($row[$colonne]);
+                        }
+                    }
+                    unset($row);
+                }
+
                 // One multi-row INSERT per chunk, not per table — pointage_records alone is
                 // 650+ rows and SQLite caps the number of bound parameters per statement.
                 foreach (array_chunk($rows, 100) as $chunk) {
                     DB::table($table)->insert($chunk);
                 }
+            }
+
+            foreach (DB::table('farms')->pluck('id') as $farmId) {
+                CultureService::planterAvocat($farmId, $avocats);
             }
 
             // Same as migration 000049: before it, a record without an operation was always an

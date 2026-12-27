@@ -40,4 +40,9 @@ class Farm extends Model
     {
         return $this->hasMany(Operation::class);
     }
+
+    public function cultures()
+    {
+        return $this->hasMany(Culture::class)->orderBy('name');
+    }
 }

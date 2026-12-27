@@ -156,7 +156,7 @@ class GuideService
                 $this->etape('Activez la ferme sur laquelle vous voulez travailler (« Changer de Ferme » dans le menu de votre nom pour en changer).', 'dashboard', "Aller à l'accueil"),
                 $this->etape('Créez un compte par personne : nom, e-mail, ferme, division si besoin, puis son niveau sur Pointage, Stock, Technique, Irrigation et Achats. Le pointeur a la saisie sur Pointage, le magasinier sur Stock, le responsable seulement la consultation.', 'users.index', 'Utilisateurs'),
                 $this->etape('Donnez le mot de passe à la personne de vive voix et demandez-lui de le changer dans son profil.', 'profile.edit', 'Profil'),
-                $farmId ? $this->etape('Structure de la ferme : blocs, secteurs, opérations, divisions et début de campagne.', 'farms.settings', 'Paramètres Système', $farmId) : null,
+                $farmId ? $this->etape('Structure de la ferme : blocs, secteurs, ce qui y est planté, cultures, opérations, divisions et début de campagne.', 'farms.settings', 'Paramètres Système', $farmId) : null,
             ])),
             'regles' => [
                 "Un compte n'a que ce qu'il lui faut : la consultation suffit à qui suit la ferme sans la tenir.",
@@ -177,6 +177,7 @@ class GuideService
             $this->etape('Ouvrez la période suivante avec « + Ouvrir une Période » (plusieurs divisions à la fois).', 'pointage.quinzaines', 'Quinzaines'),
             $this->etape("Un nouvel ouvrier s'ajoute dans « Employés » (CIN, RIB de 24 chiffres, division) puis dans son équipe.", 'employees.index', 'Employés'),
             $this->etape('Les équipes (chef, membres, véhicule de transport) se gèrent dans « Équipes ».', 'equipes.index', 'Équipes'),
+            $this->etape("Les cultures de la ferme (avocat, banane, légumes…) et ce qui est planté dans chaque secteur se saisissent dans Paramètres (onglets Cultures et Structure). Une récolte choisit sa culture, sa variété, et si elle est vendue ou non.", 'harvests.index', 'Récoltes'),
         ];
         if (! $verrou) {
             $etapes[] = $this->etape("Le transport se calcule seul depuis la présence. N'indiquez que les jours où un véhicule n'est pas venu, dans la grille transport.", 'transport.summary.index', 'Transport');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Harvest;
 use App\Models\Bloc;
 use App\Models\Parcelle;
+use App\Services\CultureService;
 use App\Services\OrdreTraitementService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -23,17 +24,13 @@ class HarvestController extends Controller
             return Inertia::render('Admin/Harvests', [
                 'harvests' => [],
                 'blocs' => [],
-                'varieties' => ['Hass', 'Fuerte', 'Lambhass', 'Zutano'],
-                'grades' => ['Generale', 'Catégorie 1', 'Catégorie 2', 'Écart de tri'],
+                'cultures' => [],
                 'selectedFarmId' => null,
                 'error' => 'Aucune ferme ne vous est assignée.'
             ]);
         }
 
-        // Define grades with 'Generale' as an option
-        $gradesOptions = ['Generale', 'Catégorie 1', 'Catégorie 2', 'Écart de tri'];
-
-        $harvests = Harvest::with(['bloc', 'sector', 'parcelle'])
+        $harvests = Harvest::with(['bloc', 'sector', 'parcelle', 'culture:id,name,unite_recolte', 'variete:id,name'])
             ->where('farm_id', $farmId)
             ->orderBy('date', 'desc')
             ->paginate(15)
@@ -59,11 +56,34 @@ class HarvestController extends Controller
             'blocs' => $blocs,
             'sectors' => $sectors,
             'parcelles' => $parcelles,
-            'varieties' => ['Hass', 'Fuerte', 'Lambhass', 'Zutano'],
-            'grades' => $gradesOptions,
+            'cultures' => $this->culturesRecolte($farmId),
             'selectedFarmId' => $farmId,
             'farm' => \App\Models\Farm::find($farmId),
         ]);
+    }
+
+    /**
+     * The farm's active cultures as the harvest form needs them: varieties, grades, harvest unit
+     * and weight, and which varieties grow on each secteur (suggested first there).
+     */
+    private function culturesRecolte(int $farmId): array
+    {
+        $farm = \App\Models\Farm::find($farmId);
+        $plantees = \App\Models\Plantation::whereIn('culture_id', \App\Models\Culture::where('farm_id', $farmId)->pluck('id'))
+            ->get(['sector_id', 'culture_id', 'variete_id']);
+
+        return \App\Models\Culture::where('farm_id', $farmId)->where('is_active', true)->with('varietes:id,culture_id,name')
+            ->orderBy('name')->get()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'unite' => $c->unite_recolte ?: 'caisse',
+                'poids_unite_kg' => CultureService::poidsUnite($c, $farm),
+                'grades' => $c->grades ?: CultureService::GRADES_DEFAUT,
+                'varietes' => $c->varietes->map(fn ($v) => ['id' => $v->id, 'name' => $v->name])->values(),
+                'secteurs' => $plantees->where('culture_id', $c->id)->groupBy('sector_id')
+                    ->map(fn ($l) => $l->pluck('variete_id')->filter()->unique()->values())->all(),
+            ])->values()->all();
     }
 
     public function store(Request $request)
@@ -75,9 +95,11 @@ class HarvestController extends Controller
             'sector_id' => 'nullable|exists:sectors,id',
             'parcelle_id' => 'nullable|exists:parcelles,id',
             'date' => 'required|date',
-            'variety' => 'required|string',
+            'culture_id' => ['required', \Illuminate\Validation\Rule::exists('cultures', 'id')->where('farm_id', $farmId)],
+            'variete_id' => ['nullable', \Illuminate\Validation\Rule::exists('varietes', 'id')->where('culture_id', $request->input('culture_id'))],
             'boxes_count' => 'nullable|integer|min:0',
             'grade' => 'nullable|string',
+            'destination' => 'nullable|in:vendu,non_vendu',
             'unit_price_dh' => 'nullable|numeric|min:0',
             'comments' => 'nullable|string',
             'confirmer_dar' => 'nullable|boolean',
@@ -116,19 +138,26 @@ class HarvestController extends Controller
             }
         }
 
-        // Calculate estimated_kg based on boxes and farm's box weight
+        // Estimated from the units counted and the culture's unit weight (the farm's when it has none).
+        $culture = \App\Models\Culture::find($validated['culture_id']);
+        $variete = ! empty($validated['variete_id']) ? \App\Models\Variete::find($validated['variete_id']) : null;
         $boxesCount = $validated['boxes_count'] ?? 0;
-        $farm = \App\Models\Farm::find($farmId);
-        $boxWeightKg = $farm ? $farm->box_weight_kg : 50; // Default to 50kg if not set
-        $estimatedKg = $boxesCount * $boxWeightKg;
+        $estimatedKg = $boxesCount * CultureService::poidsUnite($culture, \App\Models\Farm::find($farmId));
 
         // Use estimated_kg as quantity_kg for now (will be updated when weighed)
         $quantity = $estimatedKg > 0 ? $estimatedKg : ($validated['quantity_kg'] ?? 0);
-        $price = $validated['unit_price_dh'] ?? 0;
-        $totalRevenue = $quantity * $price;
+        // Not sold (kept, eaten on the farm, given): no price, no revenue.
+        $destination = $validated['destination'] ?? 'vendu';
+        if ($destination === 'non_vendu') {
+            $validated['unit_price_dh'] = null;
+        }
+        $totalRevenue = $quantity * ($validated['unit_price_dh'] ?? 0);
 
         Harvest::create(array_merge($validated, [
             'farm_id' => $farmId,
+            'destination' => $destination,
+            // The old text column, still read by the reports' "par variété".
+            'variety' => $variete?->name ?? $culture->name,
             'quantity_kg' => $quantity,
             'estimated_kg' => $estimatedKg,
             'actual_kg' => null,

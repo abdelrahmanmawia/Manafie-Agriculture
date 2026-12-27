@@ -89,7 +89,10 @@ class FarmController extends Controller
         $this->assertFarmManagerAccess($request, $farm->id);
 
         return Inertia::render('Admin/FarmSettings', [
-            'farm' => $farm->load(['sectors.parcelles', 'parcelles']),
+            'farm' => $farm->load(['sectors.parcelles', 'sectors.plantations', 'parcelles']),
+            'cultures' => $farm->cultures()->with('varietes:id,culture_id,name')->get(),
+            'comptages' => \App\Services\CultureService::COMPTAGES,
+            'gradesDefaut' => \App\Services\CultureService::GRADES_DEFAUT,
             'operations' => Operation::where('farm_id', $farm->id)->get(),
             'blocs' => Bloc::where('farm_id', $farm->id)->get(),
         ]);
@@ -101,14 +104,15 @@ class FarmController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'box_weight_kg' => 'required|numeric|min:1|max:1000',
+            // Each culture has its own harvest unit weight now; this one stays the fallback.
+            'box_weight_kg' => 'nullable|numeric|min:1|max:1000',
             // The month the campaign (season) starts, for "Campagne" in the reports.
             'campagne_debut_mois' => 'nullable|integer|min:1|max:12',
         ]);
 
         $farm->update([
             'name' => $request->name,
-            'box_weight_kg' => $request->box_weight_kg,
+            'box_weight_kg' => $request->box_weight_kg ?? $farm->box_weight_kg,
             'campagne_debut_mois' => $request->campagne_debut_mois ?? $farm->campagne_debut_mois,
         ]);
 
@@ -183,17 +187,17 @@ class FarmController extends Controller
             'description' => 'nullable|string',
             'area_m2' => 'nullable|numeric',
             'area_ha' => 'nullable|numeric',
-            'total_trees' => 'nullable|integer',
             'spacing' => 'nullable|string|max:50',
         ]);
 
+        // Its trees/plants are its plantations' (CultureService::recalculer()), added afterwards.
         Sector::create([
             'bloc_id' => $request->bloc_id,
             'name' => $request->name,
             'description' => $request->description,
             'area_m2' => $request->area_m2 ?? 0,
             'area_ha' => $request->area_ha ?? 0,
-            'total_trees' => $request->total_trees ?? 0,
+            'total_trees' => 0,
             'spacing' => $request->spacing,
         ]);
 
@@ -209,28 +213,19 @@ class FarmController extends Controller
             'bloc_id' => ['required', Rule::exists('blocs', 'id')->where('farm_id', $farm->id)],
             'sector_id' => ['required', Rule::exists('sectors', 'id')->where('bloc_id', $request->bloc_id)],
             'name' => 'required|string|max:255',
-            'hass_trees' => 'nullable|integer',
-            'fuerte_trees' => 'nullable|integer',
-            'lambhass_trees' => 'nullable|integer',
-            'zutano_trees' => 'nullable|integer',
             'area_m2' => 'nullable|numeric',
             'area_ha' => 'nullable|numeric',
             'spacing' => 'nullable|string|max:50',
-            'total_trees' => 'nullable|integer',
         ]);
 
         Parcelle::create([
             'bloc_id' => $request->bloc_id,
             'sector_id' => $request->sector_id,
             'name' => $request->name,
-            'hass_trees' => $request->hass_trees ?? 0,
-            'fuerte_trees' => $request->fuerte_trees ?? 0,
-            'lambhass_trees' => $request->lambhass_trees ?? 0,
-            'zutano_trees' => $request->zutano_trees ?? 0,
             'area_m2' => $request->area_m2 ?? 0,
             'area_ha' => $request->area_ha ?? 0,
             'spacing' => $request->spacing ?? '6*3',
-            'total_trees' => $request->total_trees ?? 0,
+            'total_trees' => 0,
         ]);
 
         return redirect()->back()->with('success', 'Parcelle ajoutée.');
@@ -247,7 +242,14 @@ class FarmController extends Controller
     {
         $this->assertFarmManagerAccess($request, $parcelle->bloc->farm_id);
 
-        return $this->deleteUnlessReferenced($parcelle, 'Parcelle supprimée.', 'cette parcelle');
+        $sectorId = $parcelle->sector_id;
+        $reponse = $this->deleteUnlessReferenced($parcelle, 'Parcelle supprimée.', 'cette parcelle');
+        // Its plantations went with it.
+        if ($sectorId) {
+            \App\Services\CultureService::recalculer($sectorId);
+        }
+
+        return $reponse;
     }
 
     public function deleteOperation(Request $request, Operation $operation)

@@ -11,6 +11,7 @@ use App\Http\Controllers\EnterpriseController;
 use App\Http\Controllers\ChargesFermeController;
 use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FactureController;
+use App\Http\Controllers\CultureController;
 use App\Http\Controllers\FarmController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\UserController;
@@ -95,6 +96,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/farms/blocs/{bloc}', [FarmController::class, 'deleteBloc'])->name('farms.blocs.destroy');
         Route::delete('/farms/sectors/{sector}', [FarmController::class, 'deleteSector'])->name('farms.sectors.destroy');
         Route::delete('/farms/parcelles/{parcelle}', [FarmController::class, 'deleteParcelle'])->name('farms.parcelles.destroy');
+        // A farm's crops and what is planted where (CultureController).
+        Route::post('/farms/{farm}/cultures', [CultureController::class, 'store'])->name('farms.cultures.store');
+        Route::put('/farms/cultures/{culture}', [CultureController::class, 'update'])->name('farms.cultures.update');
+        Route::delete('/farms/cultures/{culture}', [CultureController::class, 'destroy'])->name('farms.cultures.destroy');
+        Route::delete('/farms/varietes/{variete}', [CultureController::class, 'destroyVariete'])->name('farms.varietes.destroy');
+        Route::post('/farms/sectors/{sector}/plantations', [CultureController::class, 'storePlantation'])->name('farms.plantations.store');
+        Route::put('/farms/plantations/{plantation}', [CultureController::class, 'updatePlantation'])->name('farms.plantations.update');
+        Route::delete('/farms/plantations/{plantation}', [CultureController::class, 'destroyPlantation'])->name('farms.plantations.destroy');
 
         Route::post('/enterprises', [EnterpriseController::class, 'store'])->name('enterprises.store');
         Route::patch('/enterprises/{enterprise}', [EnterpriseController::class, 'update'])->name('enterprises.update');
