@@ -125,7 +125,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
             <div className="py-6 sm:py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                     <Onglets user={auth.user} actif="factures" />
-                    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); filtrer({ q: recherche.trim() }); }}>
+                    <form data-sans-garde className="flex gap-2" onSubmit={(e) => { e.preventDefault(); filtrer({ q: recherche.trim() }); }}>
                         <input type="search" aria-label="Rechercher" className="flex-1 min-w-0 rounded-lg border-gray-300 text-sm" placeholder="N° de facture ou fournisseur…"
                             value={recherche} onChange={e => { setRecherche(e.target.value); if (e.target.value === '' && filtres.q) filtrer({ q: '' }); }} />
                         <button type="submit" className="px-4 py-2 rounded-lg bg-gray-800 text-white text-sm font-bold">Rechercher</button>

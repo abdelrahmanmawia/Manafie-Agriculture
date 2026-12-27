@@ -125,11 +125,13 @@ export default function SearchSelect({
                     : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />}
             </svg>
             {open && (
-                <div ref={liste} className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                <div ref={liste} role="listbox" className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto">
                     {choix.map((option, i) => (
                         <button
                             key={option.vide ? '__vide' : option.value}
                             type="button"
+                            role="option"
+                            aria-selected={String(option.value) === String(value ?? '') && !option.vide}
                             data-index={i}
                             disabled={option.disabled}
                             // mousedown would blur the field first and close the list before the click

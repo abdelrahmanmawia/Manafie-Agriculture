@@ -171,7 +171,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                         <option value="none">Sans équipe — {equipeCount('none')}</option>
                                     </select>
                                 )}
-                                <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
+                                <form data-sans-garde onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
                                     <input
                                         type="text"
                                         placeholder="Rechercher..."

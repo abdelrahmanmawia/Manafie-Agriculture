@@ -106,7 +106,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                             ))}
                         </select>
 
-                        <form onSubmit={applyCustomRange} className="flex items-center gap-2">
+                        <form data-sans-garde onSubmit={applyCustomRange} className="flex items-center gap-2">
                             <input
                                 type="date"
                                 value={customStart}

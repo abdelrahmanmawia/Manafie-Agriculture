@@ -1,11 +1,25 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { saisieEnCours } from '@/utils/saisieEnCours';
 
 export default function Modal({ children, show = false, maxWidth = '2xl', closeable = true, onClose = () => {} }) {
+    const panneau = useRef(null);
+    // The backdrop or Escape closing a form the user has typed in asks first (utils/saisieEnCours);
+    // the modal's own Annuler/close buttons call onClose themselves and don't.
+    const [demande, setDemande] = useState(false);
+    useEffect(() => { if (!show) setDemande(false); }, [show]);
+
     const close = () => {
-        if (closeable) {
-            onClose();
+        if (!closeable) return;
+        if (demande) {
+            setDemande(false);
+            return;
         }
+        if (panneau.current && saisieEnCours(panneau.current)) {
+            setDemande(true);
+            return;
+        }
+        onClose();
     };
 
     const maxWidthClass = {
@@ -55,9 +69,29 @@ export default function Modal({ children, show = false, maxWidth = '2xl', closea
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
                             <Dialog.Panel
-                                className={`w-full bg-white rounded-2xl sm:rounded-lg overflow-hidden shadow-xl transform transition-all sm:mx-auto ${maxWidthClass}`}
+                                ref={panneau}
+                                data-garde=""
+                                className={`relative w-full bg-white rounded-2xl sm:rounded-lg overflow-hidden shadow-xl transform transition-all sm:mx-auto ${maxWidthClass}`}
                             >
                                 {children}
+                                {demande && (
+                                    <div className="absolute inset-0 z-10 bg-white/90 backdrop-blur-[1px] p-4">
+                                        <div role="alertdialog" aria-labelledby="fermer-sans-enregistrer" className="sticky top-4 mx-auto max-w-sm rounded-2xl border border-amber-200 bg-white shadow-lg p-5">
+                                            <p id="fermer-sans-enregistrer" className="font-black text-gray-900">Fermer sans enregistrer ?</p>
+                                            <p className="mt-1 text-sm text-gray-600">Ce que vous avez saisi n'est pas enregistré et sera perdu.</p>
+                                            <div className="mt-4 flex flex-wrap justify-end gap-2">
+                                                <button type="button" onClick={() => setDemande(false)}
+                                                    className="px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">
+                                                    Continuer la saisie
+                                                </button>
+                                                <button type="button" onClick={() => { setDemande(false); onClose(); }}
+                                                    className="px-4 py-2.5 rounded-xl bg-red-600 text-sm font-bold text-white hover:bg-red-700">
+                                                    Fermer sans enregistrer
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
                             </Dialog.Panel>
                         </Transition.Child>
                     </div>
