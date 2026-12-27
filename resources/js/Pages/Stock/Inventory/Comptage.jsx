@@ -80,6 +80,21 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
         });
     };
 
+    // Enter (the phone keyboard's "suivant") goes to the next product's field, so a whole sheet
+    // is typed without closing the keyboard.
+    const suivant = (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const champs = [...document.querySelectorAll('input[data-comptage]')];
+        const next = champs[champs.indexOf(e.currentTarget) + 1];
+        if (next) {
+            next.focus();
+            next.select();
+        } else {
+            e.currentTarget.blur();
+        }
+    };
+
     const pdfHref = (aveugle) => route('stock.inventory.comptage.pdf', { ...(categoryId ? { category_id: categoryId } : {}), ...(aveugle ? { aveugle: 1 } : {}) });
     const input = 'border border-gray-300 rounded-lg text-sm px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500';
     const unit = (type) => UNIT_TYPE_LABELS[type] || type;
@@ -89,24 +104,24 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <div className="flex flex-wrap justify-between items-center gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-wrap justify-between items-center gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <Link href={route('stock.inventory.index')} className="text-gray-500 hover:text-gray-700 transition-colors">
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Comptage d'inventaire</h2>
-                            <p className="text-sm text-gray-500 mt-1">Saisissez les quantités comptées : les écarts deviennent des ajustements datés du jour du comptage.</p>
+                            <h2 className="font-bold text-lg sm:text-2xl text-gray-900 tracking-tight leading-tight">Comptage d'inventaire</h2>
+                            <p className="hidden sm:block text-sm text-gray-500 mt-1">Saisissez les quantités comptées : les écarts deviennent des ajustements datés du jour du comptage.</p>
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <a href={pdfHref(false)} className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-2.5 rounded-xl font-black uppercase tracking-widest shadow-sm text-xs">
-                            Fiche de comptage (PDF)
+                        <a href={pdfHref(false)} className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-black uppercase tracking-wider sm:tracking-widest shadow-sm text-xs">
+                            <span className="sm:hidden">Fiche PDF</span><span className="hidden sm:inline">Fiche de comptage (PDF)</span>
                         </a>
-                        <a href={pdfHref(true)} className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-4 py-2.5 rounded-xl font-black uppercase tracking-widest shadow-sm text-xs" title="Sans le stock système, pour ne pas influencer le comptage">
-                            Fiche à l'aveugle
+                        <a href={pdfHref(true)} className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl font-black uppercase tracking-wider sm:tracking-widest shadow-sm text-xs" title="Sans le stock système, pour ne pas influencer le comptage">
+                            <span className="sm:hidden">À l'aveugle</span><span className="hidden sm:inline">Fiche à l'aveugle</span>
                         </a>
                     </div>
                 </div>
@@ -114,9 +129,9 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
         >
             <Head title="Comptage d'inventaire" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 flex flex-wrap items-end gap-4 barre-filtres">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-3 sm:p-4 flex flex-wrap items-end gap-3 sm:gap-4 barre-filtres">
                         <div>
                             <label className="block text-xs font-medium text-gray-600 mb-1">Date du comptage</label>
                             <input type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => e.target.value && visit({ date: e.target.value })} className={input} />
@@ -187,9 +202,12 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                                                         min="0"
                                                         step="0.01"
                                                         inputMode="decimal"
+                                                        enterKeyHint="next"
+                                                        data-comptage
                                                         value={row.counted ?? ''}
                                                         onChange={(e) => setCount(row.product_id, e.target.value)}
-                                                        className="w-[4.5rem] sm:w-28 border border-gray-300 rounded-lg text-sm px-2 py-1.5 text-right focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                                        onKeyDown={suivant}
+                                                        className="w-[4.5rem] sm:w-28 border border-gray-300 rounded-lg text-sm px-2 py-2 sm:py-1.5 text-right focus:ring-2 focus:ring-green-500 focus:border-green-500"
                                                     />
                                                 </td>
                                                 <td className={`px-2 sm:px-4 py-2 text-right whitespace-nowrap text-xs sm:text-sm font-semibold ${row.ecart === null || Math.abs(row.ecart) < 0.001 ? 'text-gray-400' : row.ecart > 0 ? 'text-green-700' : 'text-red-700'}`}>
@@ -206,19 +224,21 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                         </table>
                     </div>
                     <div className="sticky bottom-0 z-20 bg-white/95 backdrop-blur border border-gray-200 shadow-lg sm:rounded-2xl">
-                        <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                            <div className="text-sm text-gray-600">
-                                <span className="font-semibold text-gray-900">{saisis.length}</span> produit(s) saisi(s)
+                        <div className="px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+                            <div className="text-xs sm:text-sm text-gray-600 min-w-0">
+                                <span className="font-semibold text-gray-900">{saisis.length}</span>{horsListe === 0 && <> / {lignes.length}</>} saisi(s)
                                 {horsListe > 0 && <span className="text-gray-400"> (dont {horsListe} hors de cette liste)</span>}
                                 {' · '}<span className="font-semibold text-gray-900">{ecarts.length}</span> écart(s)
                                 {ecarts.length > 0 && <> · valeur nette <span className={`font-semibold ${valeurNette < 0 ? 'text-red-700' : 'text-green-700'}`}>{formatMAD(valeurNette)}</span></>}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 shrink-0">
                                 {saisis.length > 0 && (
-                                    <SecondaryButton onClick={() => setCounts({})}>Effacer la saisie</SecondaryButton>
+                                    <SecondaryButton onClick={() => setCounts({})} className="max-sm:!px-3">
+                                        Effacer<span className="hidden sm:inline">&nbsp;la saisie</span>
+                                    </SecondaryButton>
                                 )}
-                                <PrimaryButton disabled={saisis.length === 0} onClick={() => setConfirming(true)} className="bg-green-600 hover:bg-green-700">
-                                    Enregistrer le comptage
+                                <PrimaryButton disabled={saisis.length === 0} onClick={() => setConfirming(true)} className="bg-green-600 hover:bg-green-700 max-sm:!px-3">
+                                    Enregistrer<span className="hidden sm:inline">&nbsp;le comptage</span>
                                 </PrimaryButton>
                             </div>
                         </div>

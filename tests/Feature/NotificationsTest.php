@@ -158,12 +158,14 @@ class NotificationsTest extends TestCase
     public function test_le_stock_faible_est_signale_une_fois(): void
     {
         $magasinier = $this->compte(['acces_stock' => 'saisie']);
-        $produit = Product::create(['farm_id' => $this->farm->id, 'name' => 'NPK', 'unit_type' => 'kg', 'min_stock_level' => 10, 'unit_cost' => 10, 'is_active' => true]);
+        $produit = Product::create(['farm_id' => $this->farm->id, 'name' => 'NPK', 'unit_type' => 'liters', 'min_stock_level' => 10, 'unit_cost' => 10, 'is_active' => true]);
         $stock = StockInventory::create(['product_id' => $produit->id, 'quantity_on_hand' => 5]);
 
         StockAlertService::syncLowStock($produit);
         StockAlertService::syncLowStock($produit);
         $this->assertSame(['stock_faible'], $this->recues($magasinier));
+        $data = DatabaseNotification::where('notifiable_id', $magasinier->id)->first()->data;
+        $this->assertSame('Il reste 5 litres (minimum 10 litres).', $data['texte'], 'the unit in French, as the app shows it');
 
         $stock->update(['quantity_on_hand' => 50]);
         StockAlertService::syncLowStock($produit);

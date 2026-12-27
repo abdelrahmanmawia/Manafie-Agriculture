@@ -65,8 +65,8 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
             header={
                 <div className="flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Fournisseurs</h2>
-                        <p className="text-sm text-gray-500 mt-1">Une seule liste pour les factures et les réceptions de stock</p>
+                        <h2 className="font-bold text-lg sm:text-2xl text-gray-900 tracking-tight leading-tight">Fournisseurs</h2>
+                        <p className="hidden sm:block text-sm text-gray-500 mt-1">Une seule liste pour les factures et les réceptions de stock</p>
                     </div>
                     {peutSaisir(auth.user, 'achats') && (
                         <button
@@ -84,10 +84,10 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
         >
             <Head title="Fournisseurs" />
 
-            <div className="py-8">
-                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
+            <div className="py-4 sm:py-8">
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+                    <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-3 sm:p-6">
+                        <label className="hidden sm:block text-sm font-medium text-gray-700 mb-2">Rechercher</label>
                         <div className="relative max-w-md">
                             <input
                                 type="text"
@@ -103,8 +103,8 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                     </div>
 
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                            <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Liste des Fournisseurs</h3>
+                        <div className="px-4 py-3 sm:p-6 border-b border-gray-100 flex justify-between items-center">
+                            <h3 className="text-sm sm:text-lg font-black text-gray-800 uppercase tracking-tighter">Liste des Fournisseurs</h3>
                             <span className="text-sm text-gray-500">{filtered.length} fournisseur(s)</span>
                         </div>
 
@@ -123,24 +123,40 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {filtered.map((supplier) => (
+                                    {filtered.map((supplier) => {
+                                        const total = Number(supplier.factures_sum_montant_ttc) > 0
+                                            ? `${Number(supplier.factures_sum_montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`
+                                            : null;
+                                        const statut = (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleActive(supplier)}
+                                                disabled={!peutSaisir(auth.user, 'achats')}
+                                                className={`text-[10px] font-black uppercase px-2 py-1 rounded ${supplier.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}
+                                            >
+                                                {supplier.is_active ? 'Actif' : 'Inactif'}
+                                            </button>
+                                        );
+                                        const resume = [
+                                            supplier.receptions_count ? `${supplier.receptions_count} réception(s)` : null,
+                                            voitFactures && supplier.factures_count ? `${supplier.factures_count} facture(s)` : null,
+                                            voitFactures ? total : null,
+                                        ].filter(Boolean).join(' · ');
+                                        return (
                                         <tr key={supplier.id} className={supplier.is_active ? '' : 'opacity-60 bg-gray-50'}>
-                                            <td className="px-6 py-4 font-medium text-gray-800">{supplier.name}</td>
-                                            <td className="px-6 py-4 text-right text-gray-600">{supplier.receptions_count || '—'}</td>
-                                            {voitFactures && <td className="px-6 py-4 text-right text-gray-600">{supplier.factures_count || '—'}</td>}
-                                            {voitFactures && <td className="px-6 py-4 text-right font-semibold text-gray-800 whitespace-nowrap">{Number(supplier.factures_sum_montant_ttc) > 0 ? `${Number(supplier.factures_sum_montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH` : '—'}</td>}
-                                            <td className="px-6 py-4 text-center">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleActive(supplier)}
-                                                    disabled={!peutSaisir(auth.user, 'achats')}
-                                                    className={`text-[10px] font-black uppercase px-2 py-1 rounded ${supplier.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}
-                                                >
-                                                    {supplier.is_active ? 'Actif' : 'Inactif'}
-                                                </button>
+                                            <td className="px-6 py-4 font-medium text-gray-800">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span>{supplier.name}</span>
+                                                    <span className="sm:hidden shrink-0">{statut}</span>
+                                                </div>
+                                                <div className="sm:hidden mt-0.5 text-xs font-normal text-gray-500">{resume || 'Aucune réception ni facture'}</div>
                                             </td>
+                                            <td className="px-6 py-4 text-right text-gray-600 max-sm:!hidden">{supplier.receptions_count || '—'}</td>
+                                            {voitFactures && <td className="px-6 py-4 text-right text-gray-600 max-sm:!hidden">{supplier.factures_count || '—'}</td>}
+                                            {voitFactures && <td className="px-6 py-4 text-right font-semibold text-gray-800 whitespace-nowrap max-sm:!hidden">{total || '—'}</td>}
+                                            <td className="px-6 py-4 text-center max-sm:!hidden">{statut}</td>
                                             <td className="px-6 py-4">
-                                                <div className="flex items-center justify-end gap-3">
+                                                <div className="flex items-center justify-end gap-3 max-sm:gap-6 max-sm:[&_svg]:w-5 max-sm:[&_svg]:h-5">
                                                     <Link href={route('achats.fournisseurs.show', supplier.id)} className="text-gray-400 hover:text-gray-700 transition-colors" title="Voir">
                                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -175,7 +191,8 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
                                                 )}
                                             </td>
                                         </tr>
-                                    ))}
+                                        );
+                                    })}
                                 </tbody>
                             </table></div>
                         )}
@@ -185,7 +202,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
 
             {/* Create modal */}
             <Modal show={isCreating} onClose={() => setIsCreating(false)}>
-                <form onSubmit={submitCreate} className="p-8">
+                <form onSubmit={submitCreate} className="p-4 sm:p-8">
                     <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Nouveau Fournisseur</h3>
                     <InputLabel htmlFor="new_supplier_name" value="Nom" />
                     <TextInput
@@ -207,7 +224,7 @@ export default function Index({ auth, suppliers, voitFactures = false }) {
 
             {/* Rename modal */}
             <Modal show={renamingSupplier !== null} onClose={() => setRenamingSupplier(null)}>
-                <form onSubmit={submitRename} className="p-8">
+                <form onSubmit={submitRename} className="p-4 sm:p-8">
                     <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Renommer le Fournisseur</h3>
                     <InputLabel htmlFor="rename_supplier_name" value="Nom" />
                     <TextInput

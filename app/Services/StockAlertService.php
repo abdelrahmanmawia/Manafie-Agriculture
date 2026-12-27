@@ -7,6 +7,9 @@ use App\Models\StockAlert;
 
 class StockAlertService
 {
+    /** The units as the app writes them (`UNIT_TYPE_LABELS` in stockLabels.js): the notification is read as is. */
+    private const UNITES = ['kg' => 'kg', 'tonnes' => 'tonnes', 'liters' => 'litres', 'meters' => 'mètres', 'units' => 'unités', 'boxes' => 'boîtes', 'bags' => 'sacs', 'rolls' => 'rouleaux'];
+
     /**
      * Keep the low_stock alert for a product in sync with its current stock level.
      * Called after every write that changes quantity_on_hand, since alerts were previously
@@ -40,7 +43,7 @@ class StockAlertService
                 ]);
                 // Told once, when it goes under: the alert stays open until the stock is back up.
                 if ($product->farm_id) {
-                    $unite = $product->unit_type ?? '';
+                    $unite = self::UNITES[$product->unit_type] ?? (string) $product->unit_type;
                     NotificationService::diffuser('stock_faible', $product->farm_id, 'Stock faible : '.$product->name,
                         'Il reste '.rtrim(rtrim(number_format($currentStock, 2, ',', ' '), '0'), ',').' '.$unite.' (minimum '.rtrim(rtrim(number_format($minStock, 2, ',', ' '), '0'), ',').' '.$unite.').',
                         route('stock.inventory.index', ['low_stock' => 1], false), 'stock_faible:'.$alert->id);

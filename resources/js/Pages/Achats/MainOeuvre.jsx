@@ -45,6 +45,9 @@ function Jours({ jours, attendu, ecart }) {
     );
 }
 
+// The same, as a few words for a phone card's line.
+const joursTexte = (label, jours, attendu, ecart) => `${label} ${jours ?? 0}${attendu === null ? '' : ecart === 0 ? ' (conforme)' : ` (${ecart > 0 ? '+' : ''}${ecart} sur ${attendu})`}`;
+
 // A bill against the app's figure: close enough reads as conforming.
 function Ecart({ ecart }) {
     if (ecart === null) return <span className="text-xs font-bold text-amber-700">Hors des périodes</span>;
@@ -176,8 +179,8 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
         <AuthenticatedLayout user={auth.user} header={
             <div className="flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Factures</h2>
-                    <p className="text-sm text-gray-500 mt-1">Main-d'œuvre externe, intérim, transport : les factures qui touchent le pointage</p>
+                    <h2 className="font-bold text-lg sm:text-2xl text-gray-900 tracking-tight leading-tight">Factures</h2>
+                    <p className="hidden sm:block text-sm text-gray-500 mt-1">Main-d'œuvre externe, intérim, transport : les factures qui touchent le pointage</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <a href={route('achats.main-oeuvre.export', actifs)} className="px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50">Exporter en Excel</a>
@@ -251,14 +254,28 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                     {suivi.lignes.map(l => (
                                         <tr key={l.id} className="align-top">
                                             <td className="px-4 py-3 font-bold text-gray-900 whitespace-nowrap">
-                                                {l.periode}
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <span>{l.periode}</span>
+                                                    <span className="sm:hidden font-black">{dh(l.montant_ttc)}</span>
+                                                </div>
                                                 {/* Dates matching no pay period: in the year's total, in no period's cost for the farm. */}
                                                 {!l.periode_cout && <div className="text-[11px] font-bold text-amber-700 whitespace-normal">Hors des périodes : pas dans le coût d'une période</div>}
+                                                <div className="sm:hidden mt-0.5 text-xs font-normal text-gray-500 whitespace-normal">{l.prestataire}{l.service ? ` · ${l.service}` : ''}</div>
+                                                <div className="sm:hidden mt-1 flex items-start justify-between gap-2 text-xs font-normal text-gray-600 whitespace-normal">
+                                                    <span>
+                                                        {joursTexte('Nuit', l.jours_nuit, l.attendu_nuit, l.ecart_nuit)} · {joursTexte('Jour', l.jours_jour, l.attendu_jour, l.ecart_jour)}
+                                                        {l.cout_jour !== null && ` · ${formatNumber(l.cout_jour)} / j`}
+                                                        {l.ecart_montant !== null && Math.abs(l.ecart_montant) >= 0.01 && (
+                                                            <span className={`font-bold ${l.ecart_montant > 0 ? 'text-red-700' : 'text-amber-700'}`}> · {l.ecart_montant > 0 ? '+' : ''}{formatNumber(l.ecart_montant)} / contrat</span>
+                                                        )}
+                                                    </span>
+                                                    <span className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold ${STATUT_CLASSES[l.statut]}`}>{statuts[l.statut]}</span>
+                                                </div>
                                             </td>
-                                            <td className="px-4 py-3"><div className="font-semibold text-gray-800">{l.prestataire}</div><div className="text-xs text-gray-500">{l.service}</div></td>
-                                            <td className="px-4 py-3"><Jours jours={l.jours_nuit} attendu={l.attendu_nuit} ecart={l.ecart_nuit} /></td>
-                                            <td className="px-4 py-3"><Jours jours={l.jours_jour} attendu={l.attendu_jour} ecart={l.ecart_jour} /></td>
-                                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                                            <td className="px-4 py-3 max-sm:!hidden"><div className="font-semibold text-gray-800">{l.prestataire}</div><div className="text-xs text-gray-500">{l.service}</div></td>
+                                            <td className="px-4 py-3 max-sm:!hidden"><Jours jours={l.jours_nuit} attendu={l.attendu_nuit} ecart={l.ecart_nuit} /></td>
+                                            <td className="px-4 py-3 max-sm:!hidden"><Jours jours={l.jours_jour} attendu={l.attendu_jour} ecart={l.ecart_jour} /></td>
+                                            <td className="px-4 py-3 text-right whitespace-nowrap max-sm:!hidden">
                                                 <div className="font-black text-gray-900">{dh(l.montant_ttc)}</div>
                                                 {l.ecart_montant !== null && Math.abs(l.ecart_montant) >= 0.01 && (
                                                     <div className={`text-[11px] font-bold ${l.ecart_montant > 0 ? 'text-red-700' : 'text-amber-700'}`} title={`Selon le contrat : ${dh(l.montant_contrat)}`}>
@@ -266,18 +283,21 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-right whitespace-nowrap">{l.cout_jour !== null ? formatNumber(l.cout_jour) : '—'}</td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-4 py-3 text-right whitespace-nowrap max-sm:!hidden">{l.cout_jour !== null ? formatNumber(l.cout_jour) : '—'}</td>
+                                            <td className="px-4 py-3 max-sm:!hidden">
                                                 <span className={`px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap ${STATUT_CLASSES[l.statut]}`}>{statuts[l.statut]}</span>
                                                 {(l.numero || l.date_facture) && <div className="text-xs text-gray-500 mt-1 whitespace-nowrap">{l.numero}{l.numero && l.date_facture ? ' · ' : ''}{dateFr(l.date_facture)}</div>}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className={`px-4 py-3 ${canManage ? 'max-sm:!hidden' : ''}`}>
                                                 <FactureFichier facture={l} titre={`${l.prestataire}${l.numero ? ` — n° ${l.numero}` : ''}`} sousTitre={`${l.periode} · ${dh(l.montant_ttc)}`} />
                                             </td>
                                             {canManage && (
-                                                <td className="px-4 py-3 whitespace-nowrap text-right">
+                                                <td className="px-4 py-3 whitespace-nowrap text-right max-sm:!flex max-sm:!justify-between max-sm:items-center">
+                                                    <span className="sm:hidden"><FactureFichier facture={l} titre={`${l.prestataire}${l.numero ? ` — n° ${l.numero}` : ''}`} sousTitre={`${l.periode} · ${dh(l.montant_ttc)}`} /></span>
+                                                    <span>
                                                     <button type="button" onClick={() => setForm({ ligne: l })} className="text-xs font-bold text-primary-700 hover:underline mr-3">Modifier</button>
                                                     <button type="button" onClick={() => setSupprimer({ ...l, libelle: `${l.prestataire} — ${l.periode}` })} className="text-xs font-bold text-red-600 hover:underline">Supprimer</button>
+                                                    </span>
                                                 </td>
                                             )}
                                         </tr>
@@ -335,19 +355,30 @@ export default function MainOeuvre({ auth, suivi, filtres, controles, controlesM
                                         {controles.map(c => (
                                             <tr key={c.id} className="align-top">
                                                 <td className="px-4 py-3 whitespace-nowrap">
-                                                    <div className="font-bold text-gray-900">{c.periode}</div>
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <span className="font-bold text-gray-900">{c.periode}</span>
+                                                        <span className="sm:hidden font-black text-gray-900">{dh(c.montant)}</span>
+                                                    </div>
                                                     {c.periodes_labels.length > 1 && <div className="text-[11px] text-gray-500">{c.periodes_labels.join(' + ')}</div>}
+                                                    <div className="sm:hidden mt-0.5 text-xs text-gray-500 whitespace-normal">{c.fournisseur} · {c.type_label}</div>
+                                                    <div className="sm:hidden mt-1 flex items-center justify-between gap-2 text-xs text-gray-600 whitespace-normal">
+                                                        <span>Calcul {c.calcule !== null ? dh(c.calcule) : '—'} · <Ecart ecart={c.ecart} /></span>
+                                                        <span className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold ${STATUT_CLASSES[c.statut]}`}>{statuts[c.statut]}</span>
+                                                    </div>
                                                 </td>
-                                                <td className="px-4 py-3"><div className="font-semibold text-gray-800">{c.fournisseur}</div><div className="text-xs text-gray-500">{c.type_label}</div></td>
-                                                <td className="px-4 py-3 text-right font-black whitespace-nowrap">{dh(c.montant)}</td>
-                                                <td className="px-4 py-3 text-right whitespace-nowrap">{c.calcule !== null ? dh(c.calcule) : '—'}</td>
-                                                <td className="px-4 py-3 text-right whitespace-nowrap"><Ecart ecart={c.ecart} /></td>
-                                                <td className="px-4 py-3"><span className={`px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap ${STATUT_CLASSES[c.statut]}`}>{statuts[c.statut]}</span></td>
-                                                <td className="px-4 py-3"><FactureFichier facture={c.ligne} titre={`${c.fournisseur}${c.numero ? ` — n° ${c.numero}` : ''}`} sousTitre={`${c.type_label} · ${c.periode} · ${dh(c.montant)}`} /></td>
+                                                <td className="px-4 py-3 max-sm:!hidden"><div className="font-semibold text-gray-800">{c.fournisseur}</div><div className="text-xs text-gray-500">{c.type_label}</div></td>
+                                                <td className="px-4 py-3 text-right font-black whitespace-nowrap max-sm:!hidden">{dh(c.montant)}</td>
+                                                <td className="px-4 py-3 text-right whitespace-nowrap max-sm:!hidden">{c.calcule !== null ? dh(c.calcule) : '—'}</td>
+                                                <td className="px-4 py-3 text-right whitespace-nowrap max-sm:!hidden"><Ecart ecart={c.ecart} /></td>
+                                                <td className="px-4 py-3 max-sm:!hidden"><span className={`px-2 py-0.5 rounded text-xs font-bold whitespace-nowrap ${STATUT_CLASSES[c.statut]}`}>{statuts[c.statut]}</span></td>
+                                                <td className={`px-4 py-3 ${canManage ? 'max-sm:!hidden' : ''}`}><FactureFichier facture={c.ligne} titre={`${c.fournisseur}${c.numero ? ` — n° ${c.numero}` : ''}`} sousTitre={`${c.type_label} · ${c.periode} · ${dh(c.montant)}`} /></td>
                                                 {canManage && (
-                                                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                                                    <td className="px-4 py-3 whitespace-nowrap text-right max-sm:!flex max-sm:!justify-between max-sm:items-center">
+                                                        <span className="sm:hidden"><FactureFichier facture={c.ligne} titre={`${c.fournisseur}${c.numero ? ` — n° ${c.numero}` : ''}`} sousTitre={`${c.type_label} · ${c.periode} · ${dh(c.montant)}`} /></span>
+                                                        <span>
                                                         <button type="button" onClick={() => setForm({ ligne: c.ligne })} className="text-xs font-bold text-primary-700 hover:underline mr-3">Modifier</button>
                                                         <button type="button" onClick={() => setSupprimer({ ...c, libelle: `${c.fournisseur} — ${c.periode}`, montant_ttc: c.montant })} className="text-xs font-bold text-red-600 hover:underline">Supprimer</button>
+                                                        </span>
                                                     </td>
                                                 )}
                                             </tr>

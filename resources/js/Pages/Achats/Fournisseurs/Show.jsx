@@ -61,16 +61,16 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <div className="flex flex-wrap justify-between items-center gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-wrap justify-between items-center gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4">
                         <Link href={route('achats.fournisseurs.index')} className="text-gray-500 hover:text-gray-700 transition-colors">
                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </Link>
                         <div>
-                            <h2 className="font-bold text-2xl text-gray-900 tracking-tight leading-tight">Détails du fournisseur</h2>
-                            <p className="text-sm text-gray-500 mt-1">{factures ? 'Factures et réceptions' : 'Historique des réceptions'}</p>
+                            <h2 className="font-bold text-lg sm:text-2xl text-gray-900 tracking-tight leading-tight">Détails du fournisseur</h2>
+                            <p className="hidden sm:block text-sm text-gray-500 mt-1">{factures ? 'Factures et réceptions' : 'Historique des réceptions'}</p>
                         </div>
                     </div>
                     {peutSaisir(auth.user, 'achats') && (
@@ -78,7 +78,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                             <button
                                 type="button"
                                 onClick={openRename}
-                                className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-xl font-black uppercase tracking-widest shadow-md transition-all flex items-center gap-2"
+                                className="bg-primary-600 hover:bg-primary-700 text-white px-3 sm:px-4 py-2 rounded-xl font-black uppercase tracking-wider sm:tracking-widest text-xs sm:text-base shadow-md transition-all flex items-center gap-2"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -93,21 +93,21 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
         >
             <Head title={`Fournisseur: ${supplier.name}`} />
 
-            <div className="py-8">
-                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div className="py-4 sm:py-8">
+                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
                     {/* Header Card */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6">
-                            <div className="flex items-start justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="flex-shrink-0 h-16 w-16 bg-gray-100 rounded-xl flex items-center justify-center">
-                                        <svg className="h-8 w-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="p-4 sm:p-6">
+                            <div className="flex items-center sm:items-start justify-between gap-3">
+                                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                                    <div className="flex-shrink-0 h-11 w-11 sm:h-16 sm:w-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                                        <svg className="h-6 w-6 sm:h-8 sm:w-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                         </svg>
                                     </div>
-                                    <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">{supplier.name}</h3>
+                                    <h3 className="text-lg sm:text-2xl font-black text-gray-900 uppercase tracking-tighter leading-tight break-words min-w-0">{supplier.name}</h3>
                                 </div>
-                                <div className="px-4 py-2 rounded-lg flex items-center gap-3 bg-gray-50">
+                                <div className="px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2 sm:gap-3 bg-gray-50 shrink-0">
                                     <span className={`font-semibold text-sm ${supplier.is_active ? 'text-green-600' : 'text-gray-500'}`}>
                                         {supplier.is_active ? 'Actif' : 'Inactif'}
                                     </span>
@@ -123,7 +123,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
 
                     {/* Its labour contract, managed on the Main-d'œuvre tab of Factures. */}
                     {factures && supplier.mode_facturation && (
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6 flex flex-wrap justify-between items-start gap-3">
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6 flex flex-wrap justify-between items-start gap-3">
                             <div className="text-sm text-gray-700 space-y-1">
                                 <div className="text-xs font-bold uppercase tracking-wide text-gray-500">Contrat de main-d'œuvre{supplier.service ? ` — ${supplier.service}` : ''}</div>
                                 <div>{supplier.mode_facturation === 'forfait'
@@ -135,31 +135,33 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                         </div>
                     )}
 
-                    {/* Quick Stats */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Total Livraisons</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.total_deliveries)}</p>
+                    {/* Quick Stats — the réceptions'; left out for a supplier that only sends bills. */}
+                    {(stats.total_deliveries > 0 || !factures) && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Total Livraisons</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.total_deliveries)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Valeur Totale</p>
-                            <p className="text-2xl font-bold text-green-700 mt-1">{formatMAD(stats.total_value)}</p>
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Valeur Totale</p>
+                            <p className="text-lg sm:text-2xl font-bold text-green-700 mt-1">{formatMAD(stats.total_value)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Produits Distincts</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.distinct_products)}</p>
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Produits Distincts</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.distinct_products)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
-                            <p className="text-sm text-gray-500">Dernière Livraison</p>
-                            <p className="text-2xl font-bold text-gray-900 mt-1">{formatDate(stats.last_delivery_date)}</p>
+                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
+                            <p className="text-xs sm:text-sm text-gray-500">Dernière Livraison</p>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatDate(stats.last_delivery_date)}</p>
                         </div>
                     </div>
+                    )}
 
                     {factures && (
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                            <div className="p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
-                                <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Factures</h4>
-                                <div className="flex flex-wrap gap-4 text-sm">
+                            <div className="px-4 py-3 sm:p-6 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2 sm:gap-3">
+                                <h4 className="text-sm sm:text-lg font-black text-gray-800 uppercase tracking-tighter">Factures</h4>
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm">
                                     <span className="text-gray-500">{formatInt(facturesStats.nombre)} facture(s) · <strong className="text-gray-900">{formatMAD(facturesStats.ttc)}</strong></span>
                                     {facturesStats.a_payer > 0 && <span className="font-semibold text-amber-700">À payer : {formatMAD(facturesStats.a_payer)}</span>}
                                     <Link href={route('achats.factures.index', { supplier_id: supplier.id })} className="font-bold text-primary-700 hover:underline">Voir dans Factures →</Link>
@@ -168,8 +170,8 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                             {factures.length === 0 ? (
                                 <p className="px-6 py-10 text-center text-gray-500 italic">Aucune facture enregistrée pour ce fournisseur.</p>
                             ) : (
-                                <div className="overflow-x-auto max-h-96">
-                                    <table className="w-full text-sm">
+                                <div className="overflow-x-auto sm:max-h-96">
+                                    <table className="table-cartes w-full text-sm">
                                         <thead className="sticky top-0">
                                             <tr className="text-left text-gray-500 uppercase text-xs tracking-wider bg-gray-50">
                                                 <th className="px-6 py-3 font-semibold">Date</th>
@@ -183,11 +185,20 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                         <tbody className="divide-y divide-gray-100">
                                             {factures.map((f) => (
                                                 <tr key={f.id}>
-                                                    <td className="px-6 py-3 text-gray-600 whitespace-nowrap">{formatDate(f.date_facture)}</td>
-                                                    <td className="px-6 py-3 text-gray-800">{f.type_label}</td>
-                                                    <td className="px-6 py-3 text-gray-600">{f.numero || '—'}</td>
-                                                    <td className="px-6 py-3 text-right font-semibold text-gray-800 whitespace-nowrap">{formatMAD(f.montant_ttc)}</td>
-                                                    <td className="px-6 py-3 text-center"><span className={'text-[10px] font-black uppercase px-2 py-1 rounded ' + (STATUT_FACTURE[f.statut]?.[1] || '')}>{STATUT_FACTURE[f.statut]?.[0]}</span></td>
+                                                    <td className="px-6 py-3 text-gray-600 whitespace-nowrap">
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="max-sm:font-medium max-sm:text-gray-900">{formatDate(f.date_facture)}</span>
+                                                            <span className="sm:hidden font-semibold text-gray-900">{formatMAD(f.montant_ttc)}</span>
+                                                        </div>
+                                                        <div className="sm:hidden mt-0.5 flex items-center justify-between gap-2 text-xs text-gray-500 whitespace-normal">
+                                                            <span>{f.type_label}{f.numero ? ` · n° ${f.numero}` : ''}</span>
+                                                            <span className={'shrink-0 text-[10px] font-black uppercase px-2 py-0.5 rounded ' + (STATUT_FACTURE[f.statut]?.[1] || '')}>{STATUT_FACTURE[f.statut]?.[0]}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-3 text-gray-800 max-sm:!hidden">{f.type_label}</td>
+                                                    <td className="px-6 py-3 text-gray-600 max-sm:!hidden">{f.numero || '—'}</td>
+                                                    <td className="px-6 py-3 text-right font-semibold text-gray-800 whitespace-nowrap max-sm:!hidden">{formatMAD(f.montant_ttc)}</td>
+                                                    <td className="px-6 py-3 text-center max-sm:!hidden"><span className={'text-[10px] font-black uppercase px-2 py-1 rounded ' + (STATUT_FACTURE[f.statut]?.[1] || '')}>{STATUT_FACTURE[f.statut]?.[0]}</span></td>
                                                     <td className="px-6 py-3"><FactureFichier facture={f} titre={`${supplier.name}${f.numero ? ` — n° ${f.numero}` : ''}`} sousTitre={`${f.type_label} · ${formatMAD(f.montant_ttc)}`} /></td>
                                                 </tr>
                                             ))}
@@ -200,8 +211,8 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
 
                     {/* Delivery history */}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
-                        <div className="p-6 border-b border-gray-100">
-                            <h4 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique des Réceptions</h4>
+                        <div className="px-4 py-3 sm:p-6 border-b border-gray-100">
+                            <h4 className="text-sm sm:text-lg font-black text-gray-800 uppercase tracking-tighter">Historique des Réceptions</h4>
                         </div>
                         {movements.length === 0 ? (
                             <p className="px-6 py-16 text-center text-gray-500 italic">Aucune réception enregistrée pour ce fournisseur.</p>
@@ -220,17 +231,31 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                 <tbody className="divide-y divide-gray-100">
                                     {movements.map((movement) => (
                                         <tr key={movement.id} className={movement.annulation_id ? 'text-gray-400 line-through decoration-gray-300' : ''}>
-                                            <td className="px-6 py-3 text-gray-600">{formatDate(movement.date)}</td>
-                                            <td className="px-6 py-3 font-medium text-gray-800">
+                                            <td className="px-6 py-3 text-gray-600">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <span className="max-sm:font-medium max-sm:text-gray-900">
+                                                        {formatDate(movement.date)}
+                                                        <span className="sm:hidden"> · {movement.product?.name ?? '—'}</span>
+                                                        {movement.annulation_id && <span className="sm:hidden ml-2 no-underline inline-block text-xs font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Annulée</span>}
+                                                    </span>
+                                                    <span className="sm:hidden shrink-0 whitespace-nowrap font-semibold text-gray-900">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</span>
+                                                </div>
+                                                <div className="sm:hidden mt-0.5 text-xs text-gray-500">
+                                                    {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
+                                                    {movement.unit_cost ? ` × ${formatMAD(movement.unit_cost)}` : ''}
+                                                    {movement.numero_bl ? ` · B.L ${movement.numero_bl}` : ''}
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-3 font-medium text-gray-800 max-sm:!hidden">
                                                 {movement.product?.name ?? '—'}
                                                 {movement.annulation_id && <span className="ml-2 no-underline inline-block text-xs font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Annulée</span>}
                                             </td>
-                                            <td className="px-6 py-3 text-gray-600">{movement.numero_bl || '—'}</td>
-                                            <td className="px-6 py-3 text-right">
+                                            <td className="px-6 py-3 text-gray-600 max-sm:!hidden">{movement.numero_bl || '—'}</td>
+                                            <td className="px-6 py-3 text-right max-sm:!hidden">
                                                 {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
                                             </td>
-                                            <td className="px-6 py-3 text-right">{movement.unit_cost ? formatMAD(movement.unit_cost) : '—'}</td>
-                                            <td className="px-6 py-3 text-right font-semibold text-gray-800">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</td>
+                                            <td className="px-6 py-3 text-right max-sm:!hidden">{movement.unit_cost ? formatMAD(movement.unit_cost) : '—'}</td>
+                                            <td className="px-6 py-3 text-right font-semibold text-gray-800 max-sm:!hidden">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -242,7 +267,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
 
             {/* Rename modal */}
             <Modal show={isRenaming} onClose={() => setIsRenaming(false)}>
-                <form onSubmit={submitRename} className="p-8">
+                <form onSubmit={submitRename} className="p-4 sm:p-8">
                     <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter mb-6">Renommer le Fournisseur</h3>
                     <InputLabel htmlFor="rename_supplier_name" value="Nom" />
                     <TextInput
@@ -263,7 +288,7 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
 
             {/* Delete confirmation */}
             <Modal show={confirmingDeletion} onClose={() => setConfirmingDeletion(false)}>
-                <div className="p-8">
+                <div className="p-4 sm:p-8">
                     <div className="flex items-center gap-4 mb-4">
                         <div className="h-12 w-12 bg-red-100 rounded-full flex items-center justify-center">
                             <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
