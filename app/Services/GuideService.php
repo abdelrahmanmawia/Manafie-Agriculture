@@ -104,6 +104,7 @@ class GuideService
 
         return [
             'etapes' => [
+                ['texte' => 'Pour trouver vite un ouvrier (nom, CIN), une quinzaine (« décembre », « 15/12 »), un produit, un véhicule, un fournisseur, une facture (son numéro), un ordre (« OT-12 ») ou une page : la loupe en haut, ou Ctrl+K sur un ordinateur. Elle ne montre que ce que votre compte peut ouvrir.'],
                 ['texte' => 'Installez l\'application : sur Android ou un ordinateur, « Installer l\'application » sur la page Notifications ; sur iPhone, dans Safari, Partager puis « Sur l\'écran d\'accueil ».', 'lien' => ['route' => 'notifications.index', 'params' => null, 'label' => 'Notifications']],
                 ['texte' => 'Sur chaque téléphone, touchez « Activer les notifications » et acceptez : elles arrivent même application fermée. « Envoyer une notification de test » vérifie qu\'elles passent.'],
                 ['texte' => 'La cloche en haut garde toutes vos notifications ; une notification ouvre la page qu\'elle concerne. Sur la page Notifications, décochez ce que vous ne voulez pas sur le téléphone.'],

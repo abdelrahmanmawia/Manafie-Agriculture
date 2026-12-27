@@ -5,6 +5,7 @@ import AppSidebar from '@/Components/AppSidebar';
 import FlashToast from '@/Components/FlashToast';
 import HorsLigne from '@/Components/HorsLigne';
 import GardeSaisie from '@/Components/GardeSaisie';
+import RechercheGlobale, { BoutonRecherche } from '@/Components/RechercheGlobale';
 import BienvenueCard from '@/Components/BienvenueCard';
 import MobileDrawer from '@/Components/MobileDrawer';
 import BottomNav from '@/Components/BottomNav';
@@ -15,6 +16,7 @@ import { acces, peutConsulter, peutSaisir } from '@/utils/acces';
 
 export default function Authenticated({ user, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
+    const [rechercheOuverte, setRechercheOuverte] = useState(false);
     const { activeFarm } = usePage().props;
 
     // A super_admin has no farm of their own — until they activate one (see FarmController),
@@ -198,6 +200,15 @@ export default function Authenticated({ user, header, children }) {
             : null,
     ].filter(Boolean);
 
+    // The search's "Pages": every entry of the sidebar this account has, with its section.
+    const pagesRecherche = [
+        ...(isSingleDomainDataEntry ? [] : [{ ...homeItem, section: null }]),
+        ...sections.flatMap((section) => section.items.flatMap((item) => (item.children
+            ? item.children.map((c) => ({ ...c, section: `${section.label} · ${item.label}` }))
+            : [{ ...item, section: section.label }]))),
+        { ...aideItem, section: null },
+    ].filter((p) => p.href).map((p) => ({ label: p.label, section: p.section, url: route(p.href, p.params) }));
+
     // The phone's bottom bar (BottomNav): the pages of the domains this account runs (saisie) —
     // or, for one that only consults (the responsable), those it reads — taken in turn from each,
     // after the Accueil when it has one, four at most; "Menu" opens the rest. A super_admin gets
@@ -252,6 +263,7 @@ export default function Authenticated({ user, header, children }) {
             <FlashToast />
             <HorsLigne />
             <GardeSaisie />
+            <RechercheGlobale ouvert={rechercheOuverte} setOuvert={setRechercheOuverte} pages={pagesRecherche} />
             <nav className="sticky top-0 z-30 bg-primary-50 border-b border-primary-100">
                 <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between h-16">
@@ -280,6 +292,7 @@ export default function Authenticated({ user, header, children }) {
                                 </span>
                             )}
 
+                            <BoutonRecherche onOuvrir={() => setRechercheOuverte(true)} />
                             <NotificationBell />
 
                             <Dropdown>
@@ -335,6 +348,7 @@ export default function Authenticated({ user, header, children }) {
 
                         {/* Phones: the bell, then who is connected, on which farm — tapping it opens the menu too. */}
                         <div className="sm:hidden flex items-center gap-1 min-w-0">
+                        <BoutonRecherche onOuvrir={() => setRechercheOuverte(true)} />
                         <NotificationBell />
                         <button
                             type="button"

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AideController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PointageController;
+use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\BadgeController;
 use App\Http\Controllers\PointageScanController;
 use App\Http\Controllers\ProfileController;
@@ -57,6 +58,9 @@ Route::get('/', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [EnterpriseController::class, 'index'])->name('dashboard');
+
+    // The search box at the top of every page: what this account can open, in the active farm.
+    Route::get('/recherche', [RechercheController::class, 'index'])->name('recherche')->middleware('throttle:120,1');
 
     // The guide, for every account (its own sections only), and closing the Bienvenue card.
     Route::get('/aide', [AideController::class, 'index'])->name('aide');
