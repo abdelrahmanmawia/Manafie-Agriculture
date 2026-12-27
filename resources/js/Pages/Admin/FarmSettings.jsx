@@ -145,6 +145,12 @@ export default function FarmSettings({ auth, farm, operations, blocs, cultures =
                             Supprimer cette Ferme
                         </button>}
                     </div>
+                    {/* The setup checklist, also once its reminder is hidden from the Accueil. */}
+                    {['super_admin', 'farm_manager'].includes(auth.user.role) && (
+                        <Link href={route('farms.mise-en-route')} className="shrink-0 text-center text-xs border border-gray-300 hover:bg-gray-50 px-3 py-1 rounded font-bold transition-colors">
+                            Mise en route
+                        </Link>
+                    )}
                     <Link
                         href={route('dashboard', { farm_id: farm.id })}
                         className="shrink-0 text-center text-xs bg-gray-200 hover:bg-gray-300 px-3 py-1 rounded font-bold transition-colors"

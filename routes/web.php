@@ -83,6 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/groupe/export', [GroupeController::class, 'export'])->name('groupe.export');
 
     // Farm & Enterprise Management
+    Route::post('/farms/{farm}/mise-en-route/masquer', [FarmController::class, 'masquerMiseEnRoute'])->name('farms.mise-en-route.masquer');
+    Route::post('/farms/{farm}/mise-en-route/{cle}/passer', [FarmController::class, 'passerEtape'])->name('farms.mise-en-route.passer');
     Route::post('/farms', [FarmController::class, 'store'])->name('farms.store');
     Route::post('/farms/{farm}/activate', [FarmController::class, 'activate'])->name('farms.activate');
     Route::post('/farms/deactivate', [FarmController::class, 'deactivate'])->name('farms.deactivate');

@@ -89,11 +89,40 @@ class FarmController extends Controller
         [$faites, $total] = $service->avancement($etapes);
 
         return Inertia::render('Admin/MiseEnRoute', [
-            'farm' => $farm->only(['id', 'name']),
+            'farm' => $farm->only(['id', 'name', 'mise_en_route_masquee_at']),
+            'peutModifier' => $request->user()->role === 'super_admin' || $request->user()->role === 'farm_manager',
             'etapes' => $etapes,
             'faites' => $faites,
             'total' => $total,
         ]);
+    }
+
+    /** Who may change a farm's Mise en route: the super admin, or that farm's responsable. */
+    private function assertMiseEnRoute(Request $request, Farm $farm): void
+    {
+        $user = $request->user();
+        abort_unless($user->role === 'super_admin' || ($user->role === 'farm_manager' && (int) $user->farm_id === $farm->id), 403);
+    }
+
+    /** Pass a step the farm has no use for (counted as done), or take it back. */
+    public function passerEtape(Request $request, Farm $farm, string $cle, NouvelleFermeService $service)
+    {
+        $this->assertMiseEnRoute($request, $farm);
+        abort_unless(in_array($cle, $service->cles(), true), 404);
+        $passees = collect($farm->mise_en_route_passees ?? []);
+        $farm->update(['mise_en_route_passees' => ($passees->contains($cle) ? $passees->reject(fn ($c) => $c === $cle) : $passees->push($cle))->values()->all()]);
+
+        return redirect()->back();
+    }
+
+    /** No more reminder on the Accueil and the Hub (the page stays in Paramètres), or back. */
+    public function masquerMiseEnRoute(Request $request, Farm $farm)
+    {
+        $this->assertMiseEnRoute($request, $farm);
+        $masquer = $request->boolean('masquer', true);
+        $farm->update(['mise_en_route_masquee_at' => $masquer ? now() : null]);
+
+        return redirect()->back()->with('success', $masquer ? "La mise en route n'est plus rappelée sur l'accueil." : "La mise en route est de nouveau rappelée sur l'accueil.");
     }
 
     /**

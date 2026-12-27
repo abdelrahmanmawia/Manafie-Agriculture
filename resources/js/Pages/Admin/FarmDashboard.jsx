@@ -100,13 +100,18 @@ export default function FarmDashboard({
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-10">
 
                     {miseEnRoute && ['super_admin', 'farm_manager'].includes(auth.user.role) && (
-                        <Link href={route('farms.mise-en-route')} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 hover:bg-amber-100 transition-colors">
-                            <div>
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+                            <Link href={route('farms.mise-en-route')} className="min-w-0 flex-1 hover:underline">
                                 <div className="font-black text-amber-900">Mise en route de la ferme : {miseEnRoute.faites} étape{miseEnRoute.faites > 1 ? 's' : ''} sur {miseEnRoute.total}</div>
                                 <div className="text-sm text-amber-800">Ce qu'il manque encore pour la faire tourner, étape par étape.</div>
+                            </Link>
+                            <div className="flex items-center gap-4">
+                                {/* Hidden for the farm; the page stays in Paramètres. */}
+                                <Link href={route('farms.mise-en-route.masquer', farm.id)} method="post" as="button" preserveScroll
+                                    className="text-sm font-semibold text-amber-800 hover:text-amber-950">Ne plus afficher</Link>
+                                <Link href={route('farms.mise-en-route')} className="text-sm font-bold text-amber-900">Continuer →</Link>
                             </div>
-                            <span className="text-sm font-bold text-amber-900">Continuer →</span>
-                        </Link>
+                        </div>
                     )}
 
                     {/* VUE D'ENSEMBLE — where things stand today, for whoever follows the farm without

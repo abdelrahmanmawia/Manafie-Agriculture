@@ -127,8 +127,10 @@ class NouvelleFermeService
         $stockOuvert = StockMovement::whereHas('product', fn ($q) => $q->where('farm_id', $f))->exists();
         $fournisseurs = Supplier::where('farm_id', $f)->where('is_active', true)->count();
         $settings = ['route' => 'farms.settings', 'params' => ['farm' => $f], 'domaine' => 'pointage'];
+        $passees = $farm->mise_en_route_passees ?? [];
 
-        return [
+        // A step the farm has no use for is passed (counted as done) until someone takes it back.
+        return array_map(fn ($e) => $e + ['passee' => ! $e['fait'] && in_array($e['cle'], $passees, true)], [
             ['cle' => 'structure', 'titre' => 'Blocs et secteurs', 'fait' => $blocs->isNotEmpty() && $secteurs->isNotEmpty() && $sansSurface === 0,
                 'etat' => $blocs->isEmpty() ? 'Aucun bloc' : "{$blocs->count()} blocs, {$secteurs->count()} secteurs".($sansSurface ? " — {$sansSurface} sans surface" : ''),
                 'aide' => 'Chaque bloc et secteur avec sa surface : les charges par hectare en dépendent.'] + $settings,
@@ -159,14 +161,20 @@ class NouvelleFermeService
             ['cle' => 'fournisseurs', 'titre' => 'Fournisseurs', 'fait' => $fournisseurs > 0, 'optionnel' => true,
                 'etat' => $fournisseurs ? "{$fournisseurs} fournisseurs" : 'Aucun fournisseur', 'aide' => 'Pour les réceptions et les factures.',
                 'route' => 'achats.fournisseurs.index', 'params' => [], 'domaine' => 'achats'],
-        ];
+        ]);
     }
 
-    /** [done, counted]: the required steps done over the required steps. */
+    /** The steps' keys, to pass one. */
+    public function cles(): array
+    {
+        return ['structure', 'cultures', 'operations', 'divisions', 'ouvriers', 'equipes', 'transport', 'quinzaine', 'comptes', 'stock', 'fournisseurs'];
+    }
+
+    /** [done, counted]: the required steps done (or passed) over the required steps. */
     public function avancement(array $etapes): array
     {
         $requises = array_filter($etapes, fn ($e) => empty($e['optionnel']));
 
-        return [count(array_filter($requises, fn ($e) => $e['fait'])), count($requises)];
+        return [count(array_filter($requises, fn ($e) => $e['fait'] || ! empty($e['passee']))), count($requises)];
     }
 }

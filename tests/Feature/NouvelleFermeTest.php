@@ -154,4 +154,36 @@ class NouvelleFermeTest extends TestCase
             $this->assertNotEmpty(route($e['route'], $e['params']));
         }
     }
+
+    public function test_a_step_can_be_passed_and_the_reminder_hidden(): void
+    {
+        $ferme = Farm::create(['name' => 'Neuve']);
+        $session = ['active_farm_id' => $ferme->id];
+
+        // A step the farm has no use for counts as done, until taken back.
+        $this->actingAs($this->admin)->withSession($session)->post(route('farms.mise-en-route.passer', [$ferme, 'stock']))->assertRedirect();
+        $this->actingAs($this->admin)->withSession($session)->get(route('farms.mise-en-route'))
+            ->assertInertia(fn (Assert $p) => $p->where('faites', 1)->where('etapes.9.cle', 'stock')->where('etapes.9.passee', true)->where('peutModifier', true));
+        $this->actingAs($this->admin)->post(route('farms.mise-en-route.passer', [$ferme, 'stock']));
+        $this->assertSame([], $ferme->fresh()->mise_en_route_passees);
+        $this->actingAs($this->admin)->post(route('farms.mise-en-route.passer', [$ferme, 'inconnue']))->assertNotFound();
+
+        // Hidden: no more on the Accueil nor the Hub; the page still opens, and it comes back.
+        $this->actingAs($this->admin)->post(route('farms.mise-en-route.masquer', $ferme))->assertSessionHas('success');
+        $this->actingAs($this->admin)->withSession($session)->get(route('dashboard'))->assertInertia(fn (Assert $p) => $p->where('miseEnRoute', null));
+        $this->flushSession();
+        $this->actingAs($this->admin)->get(route('dashboard'))->assertInertia(fn (Assert $p) => $p->where('farms.0.mise_en_route', null));
+        $this->actingAs($this->admin)->withSession($session)->get(route('farms.mise-en-route'))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->whereNot('farm.mise_en_route_masquee_at', null));
+        $this->actingAs($this->admin)->post(route('farms.mise-en-route.masquer', $ferme), ['masquer' => false]);
+        $this->assertNull($ferme->fresh()->mise_en_route_masquee_at);
+
+        // The farm's responsable may; another farm's, or a pointeur, may not.
+        $manager = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $ferme->id, 'acces_pointage' => 'consultation']);
+        $this->actingAs($manager)->post(route('farms.mise-en-route.masquer', $ferme))->assertRedirect();
+        $autre = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->modele->id, 'acces_pointage' => 'consultation']);
+        $this->actingAs($autre)->post(route('farms.mise-en-route.passer', [$ferme, 'stock']))->assertForbidden();
+        $pointeur = User::factory()->create(['role' => 'data_entry', 'farm_id' => $ferme->id, 'acces_pointage' => 'saisie']);
+        $this->actingAs($pointeur)->post(route('farms.mise-en-route.masquer', $ferme))->assertForbidden();
+    }
 }

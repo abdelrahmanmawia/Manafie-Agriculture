@@ -9,11 +9,13 @@ class Farm extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'box_weight_kg', 'campagne_debut_mois'];
+    protected $fillable = ['name', 'box_weight_kg', 'campagne_debut_mois', 'mise_en_route_passees', 'mise_en_route_masquee_at'];
 
     protected $casts = [
         'box_weight_kg' => 'float',
         'campagne_debut_mois' => 'integer',
+        'mise_en_route_passees' => 'array',
+        'mise_en_route_masquee_at' => 'datetime',
     ];
 
     public function enterprises()

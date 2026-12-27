@@ -138,13 +138,17 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [], ele
                                 </div>
                                 
                                 {farm.mise_en_route && farm.mise_en_route[0] < farm.mise_en_route[1] && (
-                                    <Link method="post" as="button" href={route('farms.activate', farm.id)} data={{ suite: 'mise-en-route' }}
-                                        className="w-full text-left rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 hover:bg-amber-100 transition-colors">
-                                        <span className="block text-xs font-black uppercase tracking-wide text-amber-900">Mise en route : {farm.mise_en_route[0]} / {farm.mise_en_route[1]}</span>
-                                        <span className="block mt-1.5 h-1.5 rounded-full bg-white overflow-hidden">
-                                            <span className="block h-full bg-amber-500" style={{ width: `${(farm.mise_en_route[0] / farm.mise_en_route[1]) * 100}%` }} />
-                                        </span>
-                                    </Link>
+                                    <div className="rounded-xl border border-amber-200 bg-amber-50">
+                                        <Link method="post" as="button" href={route('farms.activate', farm.id)} data={{ suite: 'mise-en-route' }}
+                                            className="w-full text-left px-4 pt-3 pb-2 hover:bg-amber-100 rounded-t-xl transition-colors">
+                                            <span className="block text-xs font-black uppercase tracking-wide text-amber-900">Mise en route : {farm.mise_en_route[0]} / {farm.mise_en_route[1]}</span>
+                                            <span className="block mt-1.5 h-1.5 rounded-full bg-white overflow-hidden">
+                                                <span className="block h-full bg-amber-500" style={{ width: `${(farm.mise_en_route[0] / farm.mise_en_route[1]) * 100}%` }} />
+                                            </span>
+                                        </Link>
+                                        <Link method="post" as="button" href={route('farms.mise-en-route.masquer', farm.id)} preserveScroll
+                                            className="w-full text-right px-4 pb-2 text-[11px] font-semibold text-amber-800 hover:text-amber-950">Ne plus afficher</Link>
+                                    </div>
                                 )}
                                 <div className="flex flex-col gap-3 mt-8">
                                     <Link

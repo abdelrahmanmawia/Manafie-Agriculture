@@ -116,7 +116,7 @@ class EnterpriseController extends Controller
 
             return Inertia::render('Admin/SuperDashboard', [
                 'farms' => \App\Models\Farm::withCount('enterprises')->orderBy('name')->get()
-                    ->each(fn ($f) => $f->mise_en_route = $nouvelle->avancement($nouvelle->etapes($f))),
+                    ->each(fn ($f) => $f->mise_en_route = $f->mise_en_route_masquee_at ? null : $nouvelle->avancement($nouvelle->etapes($f))),
                 'elements' => \App\Services\NouvelleFermeService::ELEMENTS,
             ]);
         }
@@ -232,7 +232,7 @@ class EnterpriseController extends Controller
         return [
             // A farm still being set up says so (shown to whoever sets it up or follows it) — until
             // it has closed a period: a farm that runs reads its progress on the Hub, not every day.
-            'miseEnRoute' => $faites < $total && ! Quinzaine::whereHas('enterprise', fn ($q) => $q->where('farm_id', $farm->id))->where('is_closed', true)->exists()
+            'miseEnRoute' => $faites < $total && ! $farm->mise_en_route_masquee_at && ! Quinzaine::whereHas('enterprise', fn ($q) => $q->where('farm_id', $farm->id))->where('is_closed', true)->exists()
                 ? ['faites' => $faites, 'total' => $total] : null,
             'payrollTrend' => $payrollTrend,
             'harvestSummary' => [
