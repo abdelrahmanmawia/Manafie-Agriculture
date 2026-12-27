@@ -39,7 +39,8 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $activeFarm = null;
 
-        if ($user && $user->role === 'super_admin' && session('active_farm_id')) {
+        if ($user && $user->choisitSaFerme() && session('active_farm_id')
+            && ($user->role === 'super_admin' || in_array((int) session('active_farm_id'), $user->fermesLisiblesIds(), true))) {
             $activeFarm = Farm::find(session('active_farm_id'));
         }
 
@@ -51,7 +52,7 @@ class HandleInertiaRequests extends Middleware
             'activeFarm' => $activeFarm,
             // First steps of a new account (GuideService), until it closes the card.
             'bienvenue' => fn () => $user && $user->guide_vu_at === null
-                ? app(GuideService::class)->bienvenue($user, $user->role === 'super_admin' ? $activeFarm?->id : $user->farm_id)
+                ? app(GuideService::class)->bienvenue($user, $user->choisitSaFerme() ? $activeFarm?->id : $user->farm_id)
                 : null,
             // Every controller already does redirect()->back()->with('success'/'error', ...)
             // for non-validation notices (a delete succeeded, "select a farm first", etc.) —
@@ -61,7 +62,7 @@ class HandleInertiaRequests extends Middleware
             // The bell's count; its list is fetched when it opens (NotificationController::recentes).
             'notificationsNonLues' => fn () => $user
                 ? $user->unreadNotifications()->where(fn ($q) => $q->whereNull('farm_id')
-                    ->when($user->role === 'super_admin' ? session('active_farm_id') : $user->farm_id, fn ($q, $id) => $q->orWhere('farm_id', $id)))->count()
+                    ->when($user->choisitSaFerme() ? $activeFarm?->id : $user->farm_id, fn ($q, $id) => $q->orWhere('farm_id', $id)))->count()
                 : 0,
             'flash' => [
                 'success' => $request->session()->get('success'),

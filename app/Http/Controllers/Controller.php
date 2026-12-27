@@ -38,11 +38,15 @@ class Controller extends BaseController
      */
     protected function scopedFarmId(Request $request): ?int
     {
-        if ($request->user()->role === 'super_admin') {
-            return session('active_farm_id') ? (int) session('active_farm_id') : null;
+        $user = $request->user();
+        if ($user->choisitSaFerme()) {
+            $id = session('active_farm_id') ? (int) session('active_farm_id') : null;
+
+            // A direction account reads only its own farms (a session can outlive a removed farm).
+            return $id && ($user->role === 'super_admin' || in_array($id, $user->fermesLisiblesIds(), true)) ? $id : null;
         }
 
-        return $request->user()->farm_id;
+        return $user->farm_id;
     }
 
     /**
@@ -51,6 +55,8 @@ class Controller extends BaseController
      */
     protected function resolveWriteFarmId(Request $request): int
     {
+        // The direction reads, never writes.
+        abort_if($request->user()->role === 'direction', 403, 'Accès en consultation : la direction ne modifie rien.');
         if ($request->user()->role === 'super_admin') {
             abort_unless(session('active_farm_id'), 403, 'Veuillez sélectionner une ferme.');
 

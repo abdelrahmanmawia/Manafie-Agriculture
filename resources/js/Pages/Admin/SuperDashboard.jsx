@@ -53,8 +53,11 @@ export default function SuperDashboard({ auth, farms = [], enterprises = [], ele
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
 
-                    {/* CREATE FARM TOGGLE */}
-                    <div className="flex justify-center">
+                    {/* CREATE FARM TOGGLE — and the farms side by side */}
+                    <div className="flex flex-wrap justify-center gap-3">
+                        <Link href={route('groupe.index')} className="px-8 py-3 rounded-full border border-gray-300 bg-white text-gray-700 font-black uppercase tracking-widest shadow-sm hover:bg-gray-50">
+                            Vue groupe
+                        </Link>
                         {!showFarmForm ? (
                             <button
                                 onClick={() => setShowFarmForm(true)}

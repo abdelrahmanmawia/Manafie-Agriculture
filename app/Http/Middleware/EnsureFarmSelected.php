@@ -21,11 +21,17 @@ class EnsureFarmSelected
     {
         $user = $request->user();
 
-        if ($user->role === 'super_admin' && !session('active_farm_id')) {
+        if ($user->choisitSaFerme() && ! session('active_farm_id')) {
             return redirect()->route('dashboard')->with('error', 'Veuillez sélectionner une ferme pour continuer.');
         }
+        // A direction account whose active farm isn't (or no longer) one of its own.
+        if ($user->role === 'direction' && ! in_array((int) session('active_farm_id'), $user->fermesLisiblesIds(), true)) {
+            session()->forget('active_farm_id');
 
-        if ($user->role !== 'super_admin' && !$user->farm_id) {
+            return redirect()->route('dashboard')->with('error', "Cette ferme ne fait pas partie des vôtres.");
+        }
+
+        if (! $user->choisitSaFerme() && ! $user->farm_id) {
             return redirect()->route('dashboard')->with('error', 'Aucune ferme ne vous est assignée. Contactez un administrateur.');
         }
 

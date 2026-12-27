@@ -83,7 +83,7 @@ class FarmController extends Controller
      */
     public function miseEnRoute(Request $request, NouvelleFermeService $service)
     {
-        abort_unless(in_array($request->user()->role, ['super_admin', 'farm_manager'], true), 403);
+        abort_unless(in_array($request->user()->role, ['super_admin', 'farm_manager', 'direction'], true), 403);
         $farm = Farm::findOrFail($this->scopedFarmId($request));
         $etapes = $service->etapes($farm);
         [$faites, $total] = $service->avancement($etapes);
@@ -102,7 +102,8 @@ class FarmController extends Controller
      */
     public function activate(Request $request, Farm $farm)
     {
-        abort_unless($request->user()->role === 'super_admin', 403);
+        // The direction switches between its own farms only.
+        abort_unless($request->user()->choisitSaFerme() && in_array($farm->id, $request->user()->fermesLisiblesIds(), true), 403);
 
         session(['active_farm_id' => $farm->id]);
 
@@ -111,7 +112,7 @@ class FarmController extends Controller
 
     public function deactivate(Request $request)
     {
-        abort_unless($request->user()->role === 'super_admin', 403);
+        abort_unless($request->user()->choisitSaFerme(), 403);
 
         session()->forget('active_farm_id');
 

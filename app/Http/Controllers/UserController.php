@@ -22,7 +22,7 @@ class UserController extends Controller
         $farmId = $request->query('farm_id');
         $enterpriseId = $request->query('enterprise_id');
 
-        $query = User::with(['farm', 'enterprise']);
+        $query = User::with(['farm', 'enterprise', 'fermesDirection:farms.id,farms.name']);
 
         if ($enterpriseId) {
             $query->where('enterprise_id', $enterpriseId);
@@ -48,10 +48,11 @@ class UserController extends Controller
             'password' => 'required|string|min:8',
         ]);
 
-        User::create($this->accountAttributes($validated) + [
+        $user = User::create($this->accountAttributes($validated) + [
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
         ]);
+        $this->syncFermes($user, $validated);
 
         return redirect()->back()->with('success', 'Utilisateur créé.');
     }
@@ -69,6 +70,7 @@ class UserController extends Controller
         ]);
 
         $user->update($this->accountAttributes($validated) + ['email' => $validated['email']]);
+        $this->syncFermes($user, $validated);
 
         return redirect()->back()->with('success', 'Utilisateur mis à jour.');
     }
@@ -103,42 +105,63 @@ class UserController extends Controller
         abort_if($user->role === 'super_admin', 403, 'Un compte super administrateur ne peut pas être modifié ici.');
     }
 
-    /** Validation shared by store() and update() for everything except email/password. */
+    /**
+     * Validation shared by store() and update() for everything except email/password. The group's
+     * direction has no farm of its own: it reads every farm or the ones ticked, and never writes —
+     * a saisie level is refused for it.
+     */
     private function accountRules(Request $request): array
     {
+        $direction = $request->input('role') === 'direction';
+        $niveaux = $direction ? ['aucun', 'consultation'] : User::NIVEAUX;
+        if ($direction && ! $request->boolean('toutes_fermes') && empty($request->input('fermes'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['fermes' => 'Choisissez les fermes que la direction lit, ou « Toutes les fermes ».']);
+        }
+
         return [
             'name' => 'required|string|max:255',
-            'role' => 'required|in:data_entry,farm_manager',
-            'farm_id' => 'required|exists:farms,id',
+            'role' => 'required|in:data_entry,farm_manager,direction',
+            'farm_id' => $direction ? 'nullable' : 'required|exists:farms,id',
+            'toutes_fermes' => 'nullable|boolean',
+            'fermes' => 'nullable|array',
+            'fermes.*' => 'integer|exists:farms,id',
             // The division must belong to the chosen farm — otherwise a user could be pinned to
             // one farm while scoped (by every enterprise_id-first check) to another farm's division.
             'enterprise_id' => ['nullable', Rule::exists('enterprises', 'id')->where('farm_id', $request->input('farm_id'))],
             // Each domain's level, whatever the role (User::acces()): the pointeur has saisie on
             // Pointage, the magasinier on Stock, the responsable usually consultation on both.
-            'acces_pointage' => ['required', Rule::in(User::NIVEAUX)],
-            'acces_stock' => ['required', Rule::in(User::NIVEAUX)],
+            'acces_pointage' => ['required', Rule::in($niveaux)],
+            'acces_stock' => ['required', Rule::in($niveaux)],
             // The technicien's treatment orders; an older form that doesn't send it leaves none.
-            'acces_technique' => ['nullable', Rule::in(User::NIVEAUX)],
+            'acces_technique' => ['nullable', Rule::in($niveaux)],
             // The irrigators: the daily irrigation sheets, nothing else.
-            'acces_irrigation' => ['nullable', Rule::in(User::NIVEAUX)],
+            'acces_irrigation' => ['nullable', Rule::in($niveaux)],
             // The responsable d'achat: bills, suppliers, contracted companies.
-            'acces_achats' => ['nullable', Rule::in(User::NIVEAUX)],
+            'acces_achats' => ['nullable', Rule::in($niveaux)],
         ];
+    }
+
+    /** A direction account's farms (none kept once it reads them all, or isn't direction any more). */
+    private function syncFermes(User $user, array $validated): void
+    {
+        $user->fermesDirection()->sync($user->role === 'direction' && ! $user->toutes_fermes ? ($validated['fermes'] ?? []) : []);
     }
 
     private function accountAttributes(array $validated): array
     {
         $isManager = $validated['role'] === 'farm_manager';
+        $direction = $validated['role'] === 'direction';
 
         return [
             'name' => $validated['name'],
             'role' => $validated['role'],
-            'farm_id' => $validated['farm_id'],
+            'farm_id' => $direction ? null : $validated['farm_id'],
+            'toutes_fermes' => $direction && ! empty($validated['toutes_fermes']),
             // A farm_manager is farm-wide by definition. The form only disables the division
             // select for that role, so a division picked before switching role was still sent —
             // and every scope check looks at enterprise_id first, silently locking the "manager"
             // to one division.
-            'enterprise_id' => $isManager ? null : ($validated['enterprise_id'] ?? null),
+            'enterprise_id' => $isManager || $direction ? null : ($validated['enterprise_id'] ?? null),
             'acces_pointage' => $validated['acces_pointage'],
             'acces_stock' => $validated['acces_stock'],
             'acces_technique' => $validated['acces_technique'] ?? 'aucun',

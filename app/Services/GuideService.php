@@ -49,6 +49,9 @@ class GuideService
         if ($user->role === 'super_admin') {
             return 'Administrateur';
         }
+        if ($user->role === 'direction') {
+            return 'Direction du groupe (consultation)';
+        }
         $roles = [];
         foreach (self::ROLES as $domaine => $role) {
             if ($user->peutSaisir($domaine)) {
@@ -73,6 +76,9 @@ class GuideService
 
         if ($user->role === 'super_admin') {
             $sections[] = $this->admin($farmId);
+        }
+        if ($user->role === 'direction') {
+            $sections[] = $this->direction();
         }
         if ($user->peutConsulter('pointage')) {
             $sections[] = $user->peutSaisir('pointage') ? $this->pointageSaisie($verrou) : $this->pointageConsultation($user, $verrou);
@@ -140,6 +146,33 @@ class GuideService
         return ['texte' => $texte, 'lien' => $route ? ['route' => $route, 'params' => $params, 'label' => $label ?? 'Ouvrir'] : null];
     }
 
+    /** The group's management: its farms side by side, each opened read only. */
+    private function direction(): array
+    {
+        return [
+            'id' => 'groupe', 'titre' => 'Direction du groupe', 'domaine' => 'admin', 'niveau' => 'consultation',
+            'resume' => "Vous suivez les fermes du groupe qui vous sont ouvertes, sans rien y modifier.",
+            'peut' => [
+                "Comparer les fermes sur une période : présents du jour, charges et charges à l'hectare, récolte et ventes, stock, factures non payées.",
+                "Ouvrir une ferme et y lire toutes ses pages, et en exporter les fichiers Excel et PDF.",
+                'Passer d\'une ferme à l\'autre avec « Changer de ferme ».',
+            ],
+            'nePeutPas' => [
+                'Saisir, modifier ou supprimer quoi que ce soit : chaque ferme est tenue par ses propres comptes.',
+                "Ouvrir une ferme qui ne vous est pas ouverte (l'administrateur choisit vos fermes).",
+            ],
+            'etapes' => [
+                $this->etape("Ouvrez « Vue groupe » : une ligne par ferme et le total du groupe, comparés à la période d'avant. Choisissez le mois, la quinzaine, la campagne ou deux dates.", 'groupe.index', 'Vue groupe'),
+                $this->etape('Cliquez une ferme pour l\'ouvrir : son accueil, puis ses pages dans le menu, toutes en consultation.'),
+                $this->etape('« Exporter en Excel » sur Vue groupe donne le même tableau à partager.', 'groupe.index', 'Vue groupe'),
+            ],
+            'regles' => [
+                "Les charges sont celles de « Charges de la ferme », sans les investissements ; à l'hectare, elles comparent une grande ferme à une petite.",
+                "Une ferme qui ne tient pas encore son stock ou ses factures dans l'application a ces colonnes vides : ce n'est pas zéro.",
+            ],
+        ];
+    }
+
     private function admin(?int $farmId): array
     {
         return [
@@ -156,6 +189,7 @@ class GuideService
                 $this->etape('Activez la ferme sur laquelle vous voulez travailler (« Changer de Ferme » dans le menu de votre nom pour en changer).', 'dashboard', "Aller à l'accueil"),
                 $this->etape("Une nouvelle ferme se crée depuis l'accueil (sans ferme active) en reprenant les réglages d'une autre : opérations, cultures, catégories et catalogue. Sa « Mise en route » dit ensuite ce qu'il lui manque, étape par étape.", 'dashboard', "Aller à l'accueil"),
                 $this->etape('Créez un compte par personne : nom, e-mail, ferme, division si besoin, puis son niveau sur Pointage, Stock, Technique, Irrigation et Achats. Le pointeur a la saisie sur Pointage, le magasinier sur Stock, le responsable seulement la consultation.', 'users.index', 'Utilisateurs'),
+                $this->etape("La direction du groupe a un compte « Direction » : toutes les fermes ou celles cochées, en consultation seulement. « Vue groupe » met les fermes côte à côte.", 'groupe.index', 'Vue groupe'),
                 $this->etape('Donnez le mot de passe à la personne de vive voix et demandez-lui de le changer dans son profil.', 'profile.edit', 'Profil'),
                 $farmId ? $this->etape('Structure de la ferme : blocs, secteurs, ce qui y est planté, cultures, opérations, divisions et début de campagne.', 'farms.settings', 'Paramètres Système', $farmId) : null,
             ])),

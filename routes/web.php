@@ -13,6 +13,7 @@ use App\Http\Controllers\EquipeController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\CultureController;
 use App\Http\Controllers\FarmController;
+use App\Http\Controllers\GroupeController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AnalyticsController;
@@ -76,6 +77,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/notifications/push', [NotificationController::class, 'desabonner'])->name('notifications.push.desabonner');
     Route::post('/notifications/test', [NotificationController::class, 'test'])->name('notifications.test')->middleware('throttle:6,1');
     Route::post('/notifications/{id}/lue', [NotificationController::class, 'lue'])->name('notifications.lue');
+
+    // The group's farms side by side (direction, super_admin): no active farm needed.
+    Route::get('/groupe', [GroupeController::class, 'index'])->name('groupe.index');
+    Route::get('/groupe/export', [GroupeController::class, 'export'])->name('groupe.export');
 
     // Farm & Enterprise Management
     Route::post('/farms', [FarmController::class, 'store'])->name('farms.store');

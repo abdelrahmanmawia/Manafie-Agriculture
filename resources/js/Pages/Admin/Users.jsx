@@ -25,6 +25,8 @@ const PROFILS = [
     // The bills, the supplier list and the contracted companies; reads the stock's réceptions.
     { label: "Responsable d'achat", role: 'data_entry', acces_pointage: 'aucun', acces_stock: 'consultation', acces_technique: 'aucun', acces_irrigation: 'aucun', acces_achats: 'saisie' },
     { label: 'Responsable', role: 'farm_manager', acces_pointage: 'consultation', acces_stock: 'consultation', acces_technique: 'consultation', acces_irrigation: 'aucun', acces_achats: 'consultation' },
+    // The group's management: reads its farms, writes nothing.
+    { label: 'Direction', role: 'direction', acces_pointage: 'consultation', acces_stock: 'consultation', acces_technique: 'consultation', acces_irrigation: 'aucun', acces_achats: 'consultation' },
     { label: 'Consultation', role: 'data_entry', acces_pointage: 'consultation', acces_stock: 'consultation', acces_technique: 'consultation', acces_irrigation: 'aucun', acces_achats: 'consultation' },
 ];
 
@@ -38,6 +40,15 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
     const filteredEnterprises = data.farm_id
         ? enterprises.filter(ent => ent.farm_id == data.farm_id)
         : enterprises;
+    // The direction reads several farms and never writes: no farm, no division, no saisie.
+    const direction = data.role === 'direction';
+    const niveaux = direction ? NIVEAUX.filter(([v]) => v !== 'saisie') : NIVEAUX;
+    const choisirRole = (role) => setData(d => ({
+        ...d,
+        role,
+        ...(role === 'direction' ? Object.fromEntries(['acces_pointage', 'acces_stock', 'acces_technique', 'acces_irrigation', 'acces_achats'].map(k => [k, d[k] === 'saisie' ? 'consultation' : d[k]])) : {}),
+    }));
+    const basculerFerme = (id) => setData('fermes', data.fermes.includes(id) ? data.fermes.filter(f => f !== id) : [...data.fermes, id]);
 
     return (
         <div className="space-y-4">
@@ -59,7 +70,7 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                 </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
+                {!direction && <div>
                     <label htmlFor={`${idPrefix}_farm_id`} className="block text-sm font-bold text-gray-700 mb-1">Ferme</label>
                     <select
                         id={`${idPrefix}_farm_id`}
@@ -72,16 +83,37 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                         {farms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
                     </select>
                     {errors.farm_id && <div className="text-red-500 text-xs mt-1">{errors.farm_id}</div>}
-                </div>
+                </div>}
                 <div>
                     <label htmlFor={`${idPrefix}_role`} className="block text-sm font-bold text-gray-700 mb-1">Rôle</label>
-                    <select id={`${idPrefix}_role`} className="w-full rounded border-gray-300" value={data.role} onChange={e => setData('role', e.target.value)}>
+                    <select id={`${idPrefix}_role`} className="w-full rounded border-gray-300" value={data.role} onChange={e => choisirRole(e.target.value)}>
                         <option value="farm_manager">Responsable de ferme</option>
                         <option value="data_entry">{t('data_entry_personnel')}</option>
+                        <option value="direction">Direction du groupe (lecture seule)</option>
                     </select>
                     {errors.role && <div className="text-red-500 text-xs mt-1">{errors.role}</div>}
                 </div>
-                <div>
+                {direction && (
+                    <div className="md:col-span-2">
+                        <span className="block text-sm font-bold text-gray-700 mb-1">Fermes lues</span>
+                        <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                            <input type="checkbox" className="rounded border-gray-300" checked={!!data.toutes_fermes} onChange={e => setData('toutes_fermes', e.target.checked)} />
+                            Toutes les fermes (et celles créées plus tard)
+                        </label>
+                        {!data.toutes_fermes && (
+                            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+                                {farms.map(f => (
+                                    <label key={f.id} className="flex items-center gap-2 text-sm text-gray-700">
+                                        <input type="checkbox" className="rounded border-gray-300" checked={data.fermes.includes(f.id)} onChange={() => basculerFerme(f.id)} />
+                                        {f.name}
+                                    </label>
+                                ))}
+                            </div>
+                        )}
+                        {errors.fermes && <div className="text-red-500 text-xs mt-1">{errors.fermes}</div>}
+                    </div>
+                )}
+                {!direction && <div>
                     <label htmlFor={`${idPrefix}_enterprise_id`} className="block text-sm font-bold text-gray-700 mb-1">Division (Optionnel)</label>
                     <select
                         id={`${idPrefix}_enterprise_id`}
@@ -94,7 +126,7 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                         {filteredEnterprises.map(ent => <option key={ent.id} value={ent.id}>{ent.name}</option>)}
                     </select>
                     {errors.enterprise_id && <div className="text-red-500 text-xs mt-1">{errors.enterprise_id}</div>}
-                </div>
+                </div>}
             </div>
 
             <div>
@@ -116,7 +148,7 @@ function AccountFields({ idPrefix, data, setData, errors, farms, enterprises, pa
                         <div key={field}>
                             <label htmlFor={`${idPrefix}_${field}`} className="block text-xs font-bold text-gray-500 uppercase mb-1">{label}</label>
                             <select id={`${idPrefix}_${field}`} className="w-full rounded border-gray-300" value={data[field]} onChange={(e) => setData(field, e.target.value)}>
-                                {NIVEAUX.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                                {niveaux.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
                             </select>
                             {errors[field] && <div className="text-red-500 text-xs mt-1">{errors[field]}</div>}
                         </div>
@@ -138,7 +170,7 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
     const [resettingUser, setResettingUser] = useState(null);
 
     const editForm = useForm({
-        name: '', email: '', role: 'data_entry', farm_id: '', enterprise_id: '',
+        name: '', email: '', role: 'data_entry', farm_id: '', enterprise_id: '', toutes_fermes: false, fermes: [],
         acces_pointage: 'aucun', acces_stock: 'aucun', acces_technique: 'aucun', acces_irrigation: 'aucun', acces_achats: 'aucun',
     });
     const openEdit = (user) => {
@@ -149,6 +181,8 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
             role: user.role,
             farm_id: user.farm_id ?? '',
             enterprise_id: user.enterprise_id ?? '',
+            toutes_fermes: !!user.toutes_fermes,
+            fermes: (user.fermes_direction || []).map(f => f.id),
             acces_pointage: user.acces_pointage || 'aucun',
             acces_stock: user.acces_stock || 'aucun',
             acces_technique: user.acces_technique || 'aucun',
@@ -203,6 +237,8 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
         role: 'data_entry',
         farm_id: selectedFarmId || (farms[0]?.id || ''),
         enterprise_id: selectedEnterpriseId || '',
+        toutes_fermes: false,
+        fermes: [],
         // No access until someone deliberately grants it, not everything by default.
         acces_pointage: 'aucun',
         acces_stock: 'aucun',
@@ -259,17 +295,19 @@ export default function Users({ auth, users, farms = [], enterprises = [], selec
                                         <td className="px-4 py-3">{user.email}</td>
                                         <td className="px-4 py-3">
                                             <div className="flex flex-col">
-                                                <span className="font-bold text-gray-700">{user.farm?.name || '-'}</span>
+                                                <span className="font-bold text-gray-700">{user.role === 'direction' ? (user.toutes_fermes ? 'Toutes les fermes' : (user.fermes_direction || []).map(f => f.name).join(', ') || '-') : (user.farm?.name || '-')}</span>
                                                 <span className="text-[10px] text-gray-400 uppercase">{user.enterprise?.name || 'Accès Global Ferme'}</span>
                                             </div>
                                         </td>
                                         <td className="px-4 py-3 capitalize">
                                             <span className={`px-2 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
                                                 user.role === 'super_admin' ? 'bg-purple-100 text-purple-700' :
-                                                user.role === 'farm_manager' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                                                user.role === 'farm_manager' ? 'bg-green-100 text-green-700' :
+                                                user.role === 'direction' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'
                                             }`}>
                                                 {user.role === 'super_admin' ? t('super_admin') :
-                                                 user.role === 'farm_manager' ? 'Responsable' : t('data_entry_personnel')}
+                                                 user.role === 'farm_manager' ? 'Responsable' :
+                                                 user.role === 'direction' ? 'Direction' : t('data_entry_personnel')}
                                             </span>
                                             {user.role !== 'super_admin' && (
                                                 <div className="flex flex-wrap gap-1 mt-1">

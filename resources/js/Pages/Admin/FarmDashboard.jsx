@@ -22,6 +22,7 @@ export default function FarmDashboard({
     farm,
     stats,
     isSuperAdmin = false,
+    peutChangerFerme = false,
     payrollTrend = [],
     harvestSummary = { total_kg: 0, total_revenue: 0 },
     stockStats = { products: 0, lowStock: 0, epuises: 0, enStock: 0, vehicles: 0, alerts: 0, valeur: 0, sortiesMois: 0, pleinsAVerifier: 0 },
@@ -70,7 +71,7 @@ export default function FarmDashboard({
                     title={`Tableau de bord — ${farm.name}`}
                     actions={
                         <>
-                            {isSuperAdmin && (
+                            {(isSuperAdmin || peutChangerFerme) && (
                                 <Link
                                     method="post"
                                     as="button"

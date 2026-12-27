@@ -101,6 +101,29 @@ class StockReportPeriod
             ->when($this->to, fn ($q) => $q->whereDate($column, '<=', $this->to->toDateString()));
     }
 
+    /**
+     * The period before, to compare with: the month, quinzaine or campaign before; for two dates
+     * (or $from/$to when the period has none) as many days just before. Null for everything.
+     */
+    public function precedente(?Carbon $from = null, ?Carbon $to = null): ?array
+    {
+        $from ??= $this->from;
+        $to ??= $this->to;
+        if (! $from || ! $to) {
+            return null;
+        }
+
+        return match ($this->periode) {
+            'mois' => [$from->copy()->subMonthNoOverflow()->startOfMonth(), $from->copy()->subMonthNoOverflow()->endOfMonth()->startOfDay()],
+            'quinzaine' => $from->day === 1
+                ? [$from->copy()->subMonthNoOverflow()->day(16), $from->copy()->subDay()]
+                : [$from->copy()->day(1), $from->copy()->day(15)],
+            'campagne' => [$from->copy()->subYear(), $from->copy()->subDay()],
+            'tout' => null,
+            default => [$from->copy()->subDays($from->diffInDays($to) + 1), $from->copy()->subDay()],
+        };
+    }
+
     /** For the page: what is chosen (to fill the picker) and how to say it. */
     public function toArray(): array
     {

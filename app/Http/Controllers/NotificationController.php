@@ -20,7 +20,7 @@ class NotificationController extends Controller
     /** The account's notifications, on its farm (or about none). */
     private function query(Request $request)
     {
-        $farmId = $request->user()->role === 'super_admin' ? session('active_farm_id') : $request->user()->farm_id;
+        $farmId = $this->scopedFarmId($request);
 
         return $request->user()->notifications()->where(fn ($q) => $q->whereNull('farm_id')->when($farmId, fn ($q) => $q->orWhere('farm_id', $farmId)));
     }

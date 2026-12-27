@@ -45,14 +45,8 @@ class ChargesFermeController extends Controller
         $premier = PointageRecord::whereHas('quinzaine.enterprise', fn ($q) => $q->where('farm_id', $farmId))->min('date');
         $from = $periode->from ?? ($premier ? Carbon::parse($premier) : today()->startOfYear());
         $to = $periode->to ?? today();
-        $precedente = match ($periode->periode) {
-            'mois' => [$from->copy()->subMonthNoOverflow()->startOfMonth(), $from->copy()->subMonthNoOverflow()->endOfMonth()->startOfDay()],
-            'quinzaine' => $from->day === 1
-                ? [$from->copy()->subMonthNoOverflow()->day(16), $from->copy()->subDay()]
-                : [$from->copy()->day(1), $from->copy()->day(15)],
-            'campagne' => [$from->copy()->subYear(), $from->copy()->subDay()],
-            default => null,
-        };
+        // Two dates and everything compare with as many days before (ChargesFermeService's default).
+        $precedente = in_array($periode->periode, ['mois', 'quinzaine', 'campagne'], true) ? $periode->precedente($from, $to) : null;
 
         return [$periode, $from, $to, array_filter([
             // Nothing said: investments are left out, not being an operating charge.

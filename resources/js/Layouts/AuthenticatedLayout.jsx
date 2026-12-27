@@ -26,8 +26,10 @@ export default function Authenticated({ user, header, children }) {
     // every farm-scoped module (Pointage, Stock, Employés) would either bounce them straight
     // back here via the farm.selected middleware or, for Employés, silently show data across
     // every farm at once. Hiding those entry points until a farm is active avoids both.
-    const needsFarmSelection = user.role === 'super_admin' && !activeFarm;
-    const farmName = user.role === 'super_admin' ? (activeFarm?.name || 'Aucune Ferme') : (user.farm?.name || 'Globale');
+    // The group's direction too: no farm of its own, it opens one of its farms (read only).
+    const choisitSaFerme = ['super_admin', 'direction'].includes(user.role);
+    const needsFarmSelection = choisitSaFerme && !activeFarm;
+    const farmName = choisitSaFerme ? (activeFarm?.name || (user.role === 'direction' ? 'Groupe' : 'Aucune Ferme')) : (user.farm?.name || 'Globale');
     const initials = (user.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
     // Only data_entry accounts are ever restricted — super_admin/farm_manager always see both
@@ -45,7 +47,7 @@ export default function Authenticated({ user, header, children }) {
     // A data_entry granted exactly one domain has no real use for the Hub — EnterpriseController
     // redirects them straight into that domain, so offering an "Accueil" link that just bounces
     // back out is confusing. A data_entry with both (or neither) flag still sees it normally.
-    const isSingleDomainDataEntry = user.role !== 'super_admin' && [canAccessPointage, canAccessStock, canAccessTechnique, canAccessIrrigation, canAccessAchats].filter(Boolean).length === 1;
+    const isSingleDomainDataEntry = !choisitSaFerme && [canAccessPointage, canAccessStock, canAccessTechnique, canAccessIrrigation, canAccessAchats].filter(Boolean).length === 1;
 
     // Only used to decide which sidebar section opens by default on this page load — the
     // sidebar itself is one persistent tree now, not three that swap (see AppSidebar).
@@ -172,6 +174,10 @@ export default function Authenticated({ user, header, children }) {
     // One persistent tree instead of three that swap wholesale — every domain the user has
     // access to stays visible, with the section matching the current page open by default.
     const sections = [
+        // The group's farms side by side (GroupeController).
+        choisitSaFerme
+            ? { id: 'groupe', label: 'Groupe', color: 'gray', defaultOpen: true, items: [{ label: 'Vue groupe', href: 'groupe.index', match: 'groupe.*', icon: ICONS.chart }] }
+            : null,
         canAccessPointage && !needsFarmSelection
             ? { id: 'pointage', label: t('pointage') || 'Pointage', color: 'green', items: pointageItems, defaultOpen: isPointageZone }
             : null,
@@ -310,7 +316,7 @@ export default function Authenticated({ user, header, children }) {
                                                 <span className="text-[10px] font-black text-primary-600 uppercase tracking-widest leading-none">
                                                     {farmName}
                                                 </span>
-                                                <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter mt-1">{user.enterprise?.name || 'Accès Manager'}</span>
+                                                <span className="text-[8px] font-bold text-gray-400 uppercase tracking-tighter mt-1">{user.enterprise?.name || (user.role === 'direction' ? 'Direction' : 'Accès Manager')}</span>
                                             </div>
                                             {user.name}
 
@@ -338,7 +344,7 @@ export default function Authenticated({ user, header, children }) {
                                     <Dropdown.Link href={route('profile.edit')}>{t('profile')}</Dropdown.Link>
                                     <Dropdown.Link href={route('notifications.index')}>Notifications</Dropdown.Link>
                                     <Dropdown.Link href={route('aide')}>Aide</Dropdown.Link>
-                                    {user.role === 'super_admin' && activeFarm && (
+                                    {choisitSaFerme && activeFarm && (
                                         <Dropdown.Link href={route('farms.deactivate')} method="post" as="button">
                                             Changer de Ferme
                                         </Dropdown.Link>
@@ -382,7 +388,7 @@ export default function Authenticated({ user, header, children }) {
                 homeItem={!isSingleDomainDataEntry ? homeItem : null}
                 sections={sections}
                 footerItem={aideItem}
-                canChangeFarm={user.role === 'super_admin' && !!activeFarm}
+                canChangeFarm={choisitSaFerme && !!activeFarm}
             />
 
             <div className="flex">

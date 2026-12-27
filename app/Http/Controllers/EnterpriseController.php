@@ -86,6 +86,21 @@ class EnterpriseController extends Controller
             }
         }
 
+        // The direction: its active farm's Accueil (read only), else the group's farms side by side.
+        if ($user->role === 'direction') {
+            $farmId = $this->scopedFarmId($request);
+            if (! $farmId) {
+                return redirect()->route('groupe.index');
+            }
+            $farm = Farm::findOrFail($farmId);
+
+            return Inertia::render('Admin/FarmDashboard', array_merge($this->farmDashboardExtras($farm), [
+                'farm' => $farm,
+                'stats' => $this->farmStats($farm),
+                'peutChangerFerme' => true,
+            ]));
+        }
+
         if ($user->role === 'super_admin') {
             if ($farmId) {
                 $farm = Farm::findOrFail($farmId);
