@@ -222,7 +222,8 @@ export default function Authenticated({ user, header, children }) {
     // or, for one that only consults (the responsable), those it reads — taken in turn from each,
     // after the Accueil when it has one, four at most; "Menu" opens the rest. A super_admin gets
     // the farm's day-to-day: Pointage and Stock. The responsable follows the farm: Pointage and
-    // Stock first whatever it writes, then a domain it writes in (its bills), then the rest it reads.
+    // Stock first whatever it writes, then a domain it writes in (its bills), then the rest it reads —
+    // the bills before the treatment orders, which are the technicien's day.
     const pagesBarre = {
         pointage: [
             { label: "Aujourd'hui", href: 'pointage.today', match: 'pointage.today', icon: ICONS.inventory },
@@ -255,7 +256,7 @@ export default function Authenticated({ user, header, children }) {
         const tous = ['pointage', 'stock', 'technique', 'irrigation', 'achats'];
         const garder = (liste) => liste.filter((d) => d !== 'irrigation' || !liste.includes('technique'));
         if (user.role === 'farm_manager') {
-            const lus = garder(tous.filter((d) => peutConsulter(user, d)));
+            const lus = garder(['pointage', 'stock', 'achats', 'technique', 'irrigation'].filter((d) => peutConsulter(user, d)));
             const ferme = lus.filter((d) => d === 'pointage' || d === 'stock');
             const ecrits = lus.filter((d) => !ferme.includes(d) && peutSaisir(user, d));
             return [...ferme, ...ecrits, ...lus.filter((d) => !ferme.includes(d) && !ecrits.includes(d))];
