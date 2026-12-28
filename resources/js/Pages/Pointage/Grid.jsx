@@ -467,6 +467,9 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
 
     const handleQuickSave = (employeeId, isPresent) => {
         if (closedFor(employeeId)) return;
+        // Mode Terrain keeps its state after each tap: the operation, bloc, hours and day chosen
+        // above stay for the next worker ('errors' remounted the page on success and lost them).
+        const garder = { preserveScroll: true, preserveState: true, onSuccess: fetchSummary };
 
         if (!isPresent) {
             router.post(route('pointage.cell'), {
@@ -475,7 +478,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                 date: currentDate,
                 operation_id: '',
                 bloc_id: '',
-            }, { preserveScroll: true, preserveState: 'errors' });
+            }, garder);
             return;
         }
 
@@ -493,7 +496,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                 date: currentDate,
                 present: true,
                 hours: globalHours || 0,
-            }, { preserveScroll: true, preserveState: 'errors' });
+            }, garder);
             return;
         }
 
@@ -505,7 +508,7 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
             bloc_id: blocId,
             hours: globalHours || (existingRecords[employeeId]?.[currentDate]?.[0]?.hours || 0),
             is_jf: existingRecords[employeeId]?.[currentDate]?.[0]?.is_jf || false,
-        }, { preserveScroll: true, preserveState: 'errors' });
+        }, garder);
     };
 
     // "Tous présents": everyone listed (search/filters applied) with nothing that day yet.
