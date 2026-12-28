@@ -48,8 +48,9 @@ function NavIcon({ item, active, activeTextClass }) {
 // by default. Sections are independent (not an accordion): opening Stock while Pointage is
 // already open is fine, so a multi-domain user can see both at once. The same tree fills the
 // desktop aside (AppSidebar) and the phone's slide-in drawer (MobileDrawer, in the layout);
-// `large` gives the drawer finger-sized rows.
-export function SidebarNav({ homeItem, sections, footerItem, large = false }) {
+// `large` gives the drawer finger-sized rows. `topItems` sit above the sections, outside any
+// domain: the Accueil, and Charges de la ferme, which reads every domain at once.
+export function SidebarNav({ topItems = [], sections, footerItem, large = false }) {
     const [openIds, setOpenIds] = useState(() => {
         const ids = sections.filter((s) => s.defaultOpen).map((s) => s.id);
         // A nested sub-group (item.children — e.g. "Gestion Transport" bundling several links
@@ -74,18 +75,25 @@ export function SidebarNav({ homeItem, sections, footerItem, large = false }) {
 
     return (
         <div className="flex flex-col gap-4">
-            {homeItem && (
-                <Link
-                    href={route(homeItem.href, homeItem.params)}
-                    className={`flex items-center gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors ${
-                        isItemActive(homeItem) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:bg-white/70 hover:text-gray-900'
-                    }`}
-                >
-                    <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                        <path strokeLinecap="round" strokeLinejoin="round" d={homeItem.icon} />
-                    </svg>
-                    {homeItem.label}
-                </Link>
+            {topItems.length > 0 && (
+                <div className="flex flex-col gap-0.5">
+                    {topItems.map((item) => (
+                        <Link
+                            key={item.href}
+                            href={route(item.href, item.params)}
+                            className={`flex items-center gap-3 px-3 ${rowY} rounded-xl text-sm font-bold transition-colors ${
+                                isItemActive(item) ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:bg-white/70 hover:text-gray-900'
+                            }`}
+                        >
+                            <svg className="w-4 h-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                                {(Array.isArray(item.icon) ? item.icon : [item.icon]).map((d, i) => (
+                                    <path key={i} strokeLinecap="round" strokeLinejoin="round" d={d} />
+                                ))}
+                            </svg>
+                            {item.label}
+                        </Link>
+                    ))}
+                </div>
             )}
 
             {sections.map((section) => {

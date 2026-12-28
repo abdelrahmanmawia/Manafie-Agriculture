@@ -59,7 +59,7 @@ export default function Authenticated({ user, header, children }) {
     const isPointageZone = !isStockZone && (
         route().current('pointage.*') ||
         route().current('harvests.*') ||
-        route().current('analytics.*') ||
+        (route().current('analytics.*') && !route().current('analytics.charges*')) ||
         route().current('payroll.*') ||
         route().current('settings.*') ||
         route().current('badges.*') ||
@@ -117,6 +117,12 @@ export default function Authenticated({ user, header, children }) {
     const homeItem = { label: t('dashboard') || 'Accueil', href: 'dashboard', match: 'dashboard', icon: ICONS.home };
     // The guide of this account (Aide/Index.jsx), for everyone, at the bottom of the sidebar.
     const aideItem = { label: 'Aide', href: 'aide', match: 'aide', icon: ICONS.help };
+    // Every charge of the farm, bloc by bloc — pointage, stock, bills, irrigation — so under the
+    // Accueil rather than in one domain's section. Needs Pointage and Stock read, the whole farm.
+    const chargesItem = canAccessPointage && canAccessStock && !user.enterprise_id && !needsFarmSelection
+        ? { label: 'Charges de la ferme', href: 'analytics.charges', match: 'analytics.charges*', icon: ICONS.receipt }
+        : null;
+    const topItems = [!isSingleDomainDataEntry ? homeItem : null, chargesItem].filter(Boolean);
 
     // In the order of the work: the day, the period, the people, transport, pay and reports,
     // then setup (divisions, badges).
@@ -140,8 +146,6 @@ export default function Authenticated({ user, header, children }) {
             ...(user.enterprise_id || canAccessAchats ? [] : [{ label: "Main-d'œuvre externe", href: 'achats.main-oeuvre.index', match: 'achats.main-oeuvre.*', icon: ICONS.shield }]),
             { label: t('payroll_history') || 'Historique Salaires', href: 'payroll.history', match: 'payroll.*', icon: ICONS.book },
             { label: t('analyses_stats') || 'Analyses & Statistiques', href: 'analytics.index', match: ['analytics.index', 'analytics.export'], icon: ICONS.chart },
-            // Every charge of the farm, bloc by bloc: Pointage and Stock read together.
-            ...(canAccessStock && !user.enterprise_id ? [{ label: 'Charges de la ferme', href: 'analytics.charges', match: 'analytics.charges*', icon: ICONS.receipt }] : []),
             { label: t('harvests') || 'Récoltes', href: 'harvests.index', match: 'harvests.*', icon: ICONS.sun },
             { label: 'Divisions', href: 'pointage.index', match: 'pointage.index', icon: ICONS.grid },
             { label: 'Badges & Scan', href: 'badges.index', match: 'badges.*', icon: ICONS.grid },
@@ -211,7 +215,7 @@ export default function Authenticated({ user, header, children }) {
 
     // The search's "Pages": every entry of the sidebar this account has, with its section.
     const pagesRecherche = [
-        ...(isSingleDomainDataEntry ? [] : [{ ...homeItem, section: null }]),
+        ...topItems.map((item) => ({ ...item, section: null })),
         ...sections.flatMap((section) => section.items.flatMap((item) => (item.children
             ? item.children.map((c) => ({ ...c, section: `${section.label} · ${item.label}` }))
             : [{ ...item, section: section.label }]))),
@@ -393,14 +397,14 @@ export default function Authenticated({ user, header, children }) {
                 farmName={farmName}
                 divisionName={user.enterprise?.name}
                 needsFarmSelection={needsFarmSelection}
-                homeItem={!isSingleDomainDataEntry ? homeItem : null}
+                topItems={topItems}
                 sections={sections}
                 footerItem={aideItem}
                 canChangeFarm={choisitSaFerme && !!activeFarm}
             />
 
             <div className="flex">
-                <AppSidebar homeItem={!isSingleDomainDataEntry ? homeItem : null} sections={sections} footerItem={aideItem} />
+                <AppSidebar topItems={topItems} sections={sections} footerItem={aideItem} />
 
                 <div className="flex-1 min-w-0">
                     {header && (

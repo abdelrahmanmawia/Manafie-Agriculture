@@ -8,7 +8,7 @@ import { ouvrirFenetre } from '@/utils/retourFenetre';
 // is connected and on which farm at the top, the same collapsible tree as the desktop sidebar
 // (only the current page's section open), then the account's links. Closes on the backdrop, the
 // ✕, Escape, or any visit; the page behind doesn't scroll while it's open.
-export default function MobileDrawer({ open, onClose, user, farmName, divisionName, needsFarmSelection, homeItem, sections, footerItem, canChangeFarm }) {
+export default function MobileDrawer({ open, onClose, user, farmName, divisionName, needsFarmSelection, topItems, sections, footerItem, canChangeFarm }) {
     useEffect(() => {
         if (!open) return undefined;
         const onKey = (e) => e.key === 'Escape' && onClose();
@@ -66,7 +66,7 @@ export default function MobileDrawer({ open, onClose, user, farmName, divisionNa
                     )}
 
                     {/* Mounted with the drawer's first opening of this page, so the current section is the one open. */}
-                    <SidebarNav homeItem={homeItem} sections={sections} footerItem={footerItem} large />
+                    <SidebarNav topItems={topItems} sections={sections} footerItem={footerItem} large />
                 </div>
 
                 <div className="shrink-0 border-t border-primary-100 bg-white/60 px-3 py-2 grid grid-cols-2 gap-1 text-sm font-bold">
