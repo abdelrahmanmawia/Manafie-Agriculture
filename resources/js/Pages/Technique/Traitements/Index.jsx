@@ -9,7 +9,7 @@ import Pagination from '@/Components/Pagination';
 import { useConfirm } from '@/Components/ConfirmDialog';
 import { formatNumber } from '@/Helpers/formatNumber';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 import useListFilters from '@/utils/useListFilters';
 
 import { dateFr } from '@/utils/date';
@@ -78,9 +78,11 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
     const setLigne = (i, champs) => setData('produits', data.produits.map((l, j) => (j === i ? { ...l, ...champs } : l)));
     const toggleSecteur = (id) => setData((d) => ({ ...d, surface_ha: '', secteurs: d.secteurs.includes(id) ? d.secteurs.filter((s) => s !== id) : [...d.secteurs, id] }));
 
+    // The estimate only for whoever sees prices (the CUMP isn't sent to the others: MasquerPrix).
+    const prix = voitPrix(usePage().props.auth.user);
     const cout = data.produits.reduce((t, l) => {
         const p = produit(l.product_id);
-        return t + (p ? quantite(l.dose, l.dose_unite, surface, data.bouillie_l_ha) * p.cump : 0);
+        return t + (p ? quantite(l.dose, l.dose_unite, surface, data.bouillie_l_ha) * (p.cump ?? 0) : 0);
     }, 0);
 
     const submit = (e) => {
@@ -236,14 +238,14 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                                     {p && q > 0 && (
                                         <p className={`text-xs mt-2 ${q > p.stock ? 'text-red-700 font-bold' : 'text-gray-600'}`}>
                                             Quantité : <b>{formatNumber(q)} {unite(p.unit_type)}</b> · au magasin : {formatNumber(p.stock)} {unite(p.unit_type)}
-                                            {q > p.stock && ' — stock insuffisant'} · ≈ {dh(q * p.cump)}
+                                            {q > p.stock && ' — stock insuffisant'}{prix && <> · ≈ {dh(q * p.cump)}</>}
                                         </p>
                                     )}
                                 </div>
                             );
                         })}
                     </div>
-                    {cout > 0 && <p className="text-sm text-gray-700 mt-2 text-right">Coût estimé : <b>{dh(cout)}</b> ({dh(surface ? cout / surface : 0)} / ha)</p>}
+                    {prix && cout > 0 && <p className="text-sm text-gray-700 mt-2 text-right">Coût estimé : <b>{dh(cout)}</b> ({dh(surface ? cout / surface : 0)} / ha)</p>}
                 </div>
 
                 <div>
@@ -480,7 +482,7 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
                                             <th className="px-4 py-3">Zone</th>
                                             <th className="px-4 py-3">Produits</th>
                                             <th className="px-4 py-3">Statut</th>
-                                            <th className="px-4 py-3 text-right">Coût</th>
+                                            {prix && <th className="px-4 py-3 text-right">Coût</th>}
                                             <th className="px-4 py-3 text-right">Actions</th>
                                         </tr>
                                     </thead>
@@ -519,14 +521,14 @@ export default function Traitements({ auth, ordres, filters, blocs, sectors, pro
                                                     {o.statut === 'prevu' && o.dar > 0 && <div className="text-xs mt-1 text-gray-500">DAR {o.dar} j</div>}
                                                     {o.motif_annulation && <div className="text-xs mt-1 text-gray-500">{o.motif_annulation}</div>}
                                                 </td>
-                                                <td className="px-4 py-3 align-top text-right whitespace-nowrap tabular-nums">
+                                                {prix && <td className="px-4 py-3 align-top text-right whitespace-nowrap tabular-nums">
                                                     {o.statut !== 'annule' && (
                                                         <>
                                                             <div className="font-semibold text-gray-900">{dh(o.cout)}</div>
                                                             {o.statut === 'prevu' && <div className="text-[11px] text-gray-400">estimé</div>}
                                                         </>
                                                     )}
-                                                </td>
+                                                </td>}
                                                 <td className="px-4 py-3 align-top text-right">
                                                     <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 text-xs font-bold">
                                                         <a href={route('technique.traitements.pdf', o.id)} className="text-gray-600 hover:text-gray-900">PDF</a>

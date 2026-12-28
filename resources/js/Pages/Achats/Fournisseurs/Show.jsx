@@ -11,7 +11,7 @@ import InputError from '@/Components/InputError';
 import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD, formatInt } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 import FactureFichier from '@/Components/Achats/FactureFichier';
 
 function formatDate(value) {
@@ -24,6 +24,8 @@ const STATUT_FACTURE = { a_payer: ['À payer', 'bg-amber-100 text-amber-800'], p
 // A supplier's bills (for Achats) and its delivery history — every "in" stock movement where
 // they're on file as the source. Mirrors Stock/Vehicles/Show.jsx's header/stats/table shape.
 export default function Show({ auth, supplier, stats, factures = null, facturesStats = null }) {
+    // The magasinier reads the réceptions in quantities (MasquerPrix).
+    const prix = voitPrix(auth.user);
     const [isRenaming, setIsRenaming] = useState(false);
     const [confirmingDeletion, setConfirmingDeletion] = useState(false);
 
@@ -137,15 +139,15 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
 
                     {/* Quick Stats — the réceptions'; left out for a supplier that only sends bills. */}
                     {(stats.total_deliveries > 0 || !factures) && (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                    <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${prix ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Total Livraisons</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.total_deliveries)}</p>
                         </div>
-                        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
+                        {prix && <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Valeur Totale</p>
                             <p className="text-lg sm:text-2xl font-bold text-green-700 mt-1">{formatMAD(stats.total_value)}</p>
-                        </div>
+                        </div>}
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-4 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Produits Distincts</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stats.distinct_products)}</p>
@@ -224,8 +226,8 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                         <th className="px-6 py-3 font-semibold">Produit</th>
                                         <th className="px-6 py-3 font-semibold">N° B.L</th>
                                         <th className="px-6 py-3 font-semibold text-right">Quantité</th>
-                                        <th className="px-6 py-3 font-semibold text-right">Coût Unitaire</th>
-                                        <th className="px-6 py-3 font-semibold text-right">Coût Total</th>
+                                        {prix && <th className="px-6 py-3 font-semibold text-right">Coût Unitaire</th>}
+                                        {prix && <th className="px-6 py-3 font-semibold text-right">Coût Total</th>}
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
@@ -238,11 +240,11 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                                         <span className="sm:hidden"> · {movement.product?.name ?? '—'}</span>
                                                         {movement.annulation_id && <span className="sm:hidden ml-2 no-underline inline-block text-xs font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Annulée</span>}
                                                     </span>
-                                                    <span className="sm:hidden shrink-0 whitespace-nowrap font-semibold text-gray-900">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</span>
+                                                    {prix && <span className="sm:hidden shrink-0 whitespace-nowrap font-semibold text-gray-900">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</span>}
                                                 </div>
                                                 <div className="sm:hidden mt-0.5 text-xs text-gray-500">
                                                     {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
-                                                    {movement.unit_cost ? ` × ${formatMAD(movement.unit_cost)}` : ''}
+                                                    {prix && movement.unit_cost ? ` × ${formatMAD(movement.unit_cost)}` : ''}
                                                     {movement.numero_bl ? ` · B.L ${movement.numero_bl}` : ''}
                                                 </div>
                                             </td>
@@ -254,8 +256,8 @@ export default function Show({ auth, supplier, stats, factures = null, facturesS
                                             <td className="px-6 py-3 text-right max-sm:!hidden">
                                                 {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
                                             </td>
-                                            <td className="px-6 py-3 text-right max-sm:!hidden">{movement.unit_cost ? formatMAD(movement.unit_cost) : '—'}</td>
-                                            <td className="px-6 py-3 text-right font-semibold text-gray-800 max-sm:!hidden">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</td>
+                                            {prix && <td className="px-6 py-3 text-right max-sm:!hidden">{movement.unit_cost ? formatMAD(movement.unit_cost) : '—'}</td>}
+                                            {prix && <td className="px-6 py-3 text-right font-semibold text-gray-800 max-sm:!hidden">{movement.total_cost ? formatMAD(movement.total_cost) : '—'}</td>}
                                         </tr>
                                     ))}
                                 </tbody>

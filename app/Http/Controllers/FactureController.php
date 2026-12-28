@@ -7,6 +7,7 @@ use App\Models\Facture;
 use App\Models\Supplier;
 use App\Services\ChargeExterneService;
 use App\Services\FactureService;
+use App\Services\ValorisationStockService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ class FactureController extends Controller
 {
     private const DISK = 'local';
 
-    public function __construct(private FactureService $factures, private ChargeExterneService $externes) {}
+    public function __construct(private FactureService $factures, private ChargeExterneService $externes, private ValorisationStockService $valorisation) {}
 
     private function farmId(Request $request): int
     {
@@ -63,6 +64,21 @@ class FactureController extends Controller
             // Every bill missing in the year, whatever its kind, in one place: the monthly ones
             // (in suivi), the labour companies' under contract, the interim's and transporter's.
             'aSaisir' => $this->factures->aSaisir($farmId, $suivi['annee']),
+            // The magasinier's réceptions no bill line prices yet: their bill to enter.
+            'aValoriser' => ValorisationStockService::aValoriser($farmId)->with(['product:id,name,unit_type', 'supplier:id,name'])
+                ->orderBy('date')->orderBy('id')->limit(200)->get()
+                ->map(fn ($m) => [
+                    'id' => $m->id,
+                    'date' => $m->date->toDateString(),
+                    'product_id' => $m->product_id,
+                    'produit' => $m->product?->name,
+                    'unit_type' => $m->product?->unit_type,
+                    'supplier_id' => $m->supplier_id,
+                    'fournisseur' => $m->supplier?->name,
+                    'quantite' => (float) $m->quantity,
+                    'numero_bl' => $m->numero_bl,
+                    'prix' => (float) $m->unit_cost,
+                ]),
         ] + $this->factures->formulaire($farmId));
     }
 
@@ -103,6 +119,16 @@ class FactureController extends Controller
             'notes' => 'nullable|string|max:500',
             'document' => 'nullable|file|mimes:pdf,jpg,jpeg,png,xlsx,xls|max:10240',
             'remove_document' => ['sometimes', Rule::in([true, false, 0, 1, '0', '1', 'true', 'false'])],
+            // A purchase bill's products (TYPES_LIGNES), optional; they price the réceptions.
+            'lignes' => 'nullable|array|max:200',
+            'lignes.*.product_id' => ['required', Rule::exists('products', 'id')->where('farm_id', $farmId)],
+            'lignes.*.quantite' => 'required|numeric|min:0.01|max:99999999',
+            'lignes.*.prix_unitaire' => 'required|numeric|min:0|max:99999999',
+        ], [
+            'lignes.*.product_id.required' => 'Choisissez le produit.',
+            'lignes.*.quantite.required' => 'La quantité.',
+            'lignes.*.quantite.min' => 'La quantité.',
+            'lignes.*.prix_unitaire.required' => 'Le prix unitaire HT.',
         ]);
 
         $pointage = FactureService::pointage($validated['type']);
@@ -136,6 +162,8 @@ class FactureController extends Controller
     private function enregistrer(Request $request, Facture $facture, int $farmId, array $validated): void
     {
         DB::transaction(function () use ($request, $facture, $farmId, $validated) {
+            // What it priced before (its supplier, its products), to re-price after.
+            $avant = $facture->exists ? $this->paires($facture) : [];
             $supplierId = $validated['supplier_id'] ?? null;
             $nom = trim((string) ($validated['nouveau_fournisseur'] ?? ''));
             if (! $supplierId && $nom !== '') {
@@ -207,7 +235,28 @@ class FactureController extends Controller
             }
 
             $facture->save();
+
+            // Its products, on a purchase bill only: replaced as a whole.
+            $lignes = in_array($type, FactureService::TYPES_LIGNES, true) ? ($validated['lignes'] ?? []) : [];
+            $this->valorisation->liberer($facture->lignes()->pluck('id')->all());
+            $facture->lignes()->delete();
+            foreach ($lignes as $ligne) {
+                $facture->lignes()->create([
+                    'product_id' => $ligne['product_id'],
+                    'quantite' => round((float) $ligne['quantite'], 2),
+                    'prix_unitaire' => round((float) $ligne['prix_unitaire'], 2),
+                ]);
+            }
+            $facture->unsetRelation('lignes');
+            $this->valorisation->revaloriser(array_merge($avant, $this->paires($facture)));
         });
+    }
+
+    /** The (product, supplier) pairs a bill's lines price. */
+    private function paires(Facture $facture): array
+    {
+        return $facture->lignes()->pluck('product_id')->unique()
+            ->map(fn ($p) => [$p, $facture->supplier_id])->values()->all();
     }
 
     /** A bill tied to the pointage: its length, and no other of the supplier's of that type on its dates. */
@@ -275,8 +324,13 @@ class FactureController extends Controller
         $this->farmId($request);
         $this->assertFarmScope($request, $facture->farm_id);
 
-        $this->supprimerDocument($facture);
-        $facture->delete();
+        DB::transaction(function () use ($facture) {
+            $paires = $this->paires($facture);
+            $this->valorisation->liberer($facture->lignes()->pluck('id')->all());
+            $this->supprimerDocument($facture);
+            $facture->delete();
+            $this->valorisation->revaloriser($paires);
+        });
 
         return redirect()->back()->with('success', 'Facture supprimée.');
     }

@@ -280,7 +280,9 @@ class GuideService
             ],
             'etapes' => [
                 $this->etape('Le tableau de bord montre le stock faible (« À commander »), les sorties du mois, les pleins à vérifier et le matériel en panne.', 'stock.dashboard', 'Tableau de bord'),
-                $this->etape('Une livraison arrive : « Mouvements » → « Nouvelle Réception » (produit, quantité, prix, fournisseur).', 'stock.movements.index', 'Mouvements'),
+                $this->etape($user->voitPrix()
+                    ? 'Une livraison arrive : « Mouvements » → « Nouvelle Réception » (produit, quantité, prix, fournisseur).'
+                    : 'Une livraison arrive : « Mouvements » → « Nouvelle Réception » (produit, quantité, fournisseur, n° du bon de livraison). Le prix vient de la facture, saisie par le responsable d\'achat.', 'stock.movements.index', 'Mouvements'),
                 $this->etape('Quelque chose sort du magasin : « Sorties de Stock », plusieurs produits à la fois, avec la personne et la destination (bloc).', 'stock.manual-entries.index', 'Sorties de Stock'),
                 $this->etape("Le carburant sort comme le plein d'un véhicule : choisissez le véhicule et relevez son compteur à chaque plein.", 'stock.fuel-transactions.index', 'Carburant'),
                 $this->etape('Un ordre de traitement est à servir : exécutez-le avec les quantités réellement utilisées.', 'technique.traitements.index', $user->peutConsulter('technique') ? 'Ordres de traitement' : 'Traitements à servir'),
@@ -398,6 +400,8 @@ class GuideService
             'etapes' => [
                 $this->etape('Chaque facture reçue : « Factures » → nouvelle facture (fournisseur, type, numéro, date, sa désignation — ce qu\'elle couvre, en une ligne —, période facturée, HT / TVA / TTC, le fichier scanné).', 'achats.factures.index', 'Factures'),
                 $this->etape("La case « À saisir » liste les factures attendues qui manquent (électricité, eau, téléphone, main-d'œuvre, intérim, transport) : cliquez « Saisir ».", 'achats.factures.index', 'Factures'),
+                $this->etape("Une facture d'achats ou de carburant : ajoutez ses produits (quantité, prix unitaire HT). Ils valorisent les réceptions du magasinier chez ce fournisseur, et le dernier prix devient le prix de référence du produit.", 'achats.factures.index', 'Factures'),
+                $this->etape("La case « Réceptions à valoriser » liste ce qui est arrivé au magasin sans facture saisie (compté au prix de référence en attendant) : « Saisir la facture » reprend ses produits et quantités.", 'achats.factures.index', 'Factures'),
                 $this->etape('Changez le statut (non reçue / à payer / payée) directement dans la liste.', 'achats.factures.index', 'Factures'),
                 $this->etape("L'onglet « Main-d'œuvre & pointage » compare les factures d'intérim et de transport au calcul du pointage, et suit les contrats.", 'achats.main-oeuvre.index', "Main-d'œuvre & pointage"),
                 $this->etape('« Fournisseurs » : un fournisseur avec des factures ou des réceptions ne se supprime pas, il se désactive.', 'achats.fournisseurs.index', 'Fournisseurs'),

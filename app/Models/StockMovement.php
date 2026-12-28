@@ -20,6 +20,7 @@ class StockMovement extends Model
         'reference_type',
         'reference_id',
         'annulation_id',
+        'facture_ligne_id',
         'performed_by',
         'date',
         'notes',

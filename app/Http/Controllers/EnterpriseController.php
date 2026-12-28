@@ -239,7 +239,10 @@ class EnterpriseController extends Controller
                 'total_kg' => (float) (clone $harvestQuery)->sum('quantity_kg'),
                 'total_revenue' => (float) (clone $harvestQuery)->sum('total_revenue_dh'),
             ],
-            'stockStats' => StockController::summaryFor($farm->id)['stats'],
+            // What the stock is worth and costs is for whoever sees prices (MasquerPrix).
+            'stockStats' => request()->user()?->voitPrix()
+                ? StockController::summaryFor($farm->id)['stats']
+                : \App\Http\Middleware\MasquerPrix::sansPrix((object) StockController::summaryFor($farm->id)['stats']),
             'pointageDuJour' => $this->pointageDuJour($farm),
             // The blocs that can't be harvested yet (a treatment's DAR), and the treatment orders
             // past their date not done.

@@ -11,7 +11,7 @@ import Pagination from '@/Components/Pagination';
 import useListFilters from '@/utils/useListFilters';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { MOVEMENT_TYPE_LABELS as MOVEMENT_LABELS, UNIT_TYPE_LABELS } from '@/utils/stockLabels';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 import SearchSelect from '@/Components/SearchSelect';
 
 // A sortie left with no note shows its own type (Consommation/Perte/...) instead of a blank
@@ -31,7 +31,9 @@ function observationsOf(movement, exitTypes) {
     return exitTypes.find((t) => t.key === entryType)?.label || entryType;
 }
 
-export default function Index({ auth, stockMovements: paginator, filters = {}, canAnnuler = false, products, suppliers, exitTypes = [] }) {
+export default function Index({ auth, stockMovements: paginator, filters = {}, canAnnuler = false, aValoriser = 0, products, suppliers, exitTypes = [] }) {
+    // The magasinier records quantities; the price comes from the bill (MasquerPrix).
+    const prix = voitPrix(auth.user);
     const [isReceiving, setIsReceiving] = useState(false);
     // Cancelling a wrong réception (manager only): StockMovementController::annuler().
     const [annulant, setAnnulant] = useState(null);
@@ -107,6 +109,15 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                    {/* Réceptions no bill line prices yet (ValorisationStockService), for whoever sees prices. */}
+                    {prix && (aValoriser > 0 || values.a_valoriser) && (
+                        <div className="mx-4 sm:mx-0 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm text-sky-900">
+                            <span><b>{aValoriser} réception{aValoriser > 1 ? 's' : ''} à valoriser</b> : sans facture saisie, au prix de référence en attendant.</span>
+                            <button type="button" onClick={() => set('a_valoriser', values.a_valoriser ? '' : '1')} className="px-3 py-1 rounded-lg bg-white border border-sky-300 text-xs font-bold hover:bg-sky-100">
+                                {values.a_valoriser ? 'Tous les mouvements' : 'Voir seulement celles-ci'}
+                            </button>
+                        </div>
+                    )}
                     <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 p-6">
                         <div className="grid grid-cols-2 md:grid-cols-6 gap-3 md:gap-4">
                             <div className="col-span-2">
@@ -180,7 +191,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Produit</th>
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Type</th>
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Quantité</th>
-                                            <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Coût Total</th>
+                                            {prix && <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Coût Total</th>}
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Effectué par</th>
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Pris par</th>
                                             <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Destination</th>
@@ -202,9 +213,12 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${meta.className}`}>{meta.label}</span>
                                                         {movement.annulation_id && <span className="ml-1.5 text-xs font-semibold px-2 py-1 rounded-full bg-red-50 text-red-700">Annulée</span>}
+                                                        {prix && movement.movement_type === 'in' && !movement.reference_type && !movement.annulation_id && !movement.facture_ligne_id && (
+                                                            <span title="Aucune facture saisie ne la valorise encore : au prix de référence" className="ml-1.5 text-xs font-semibold px-2 py-1 rounded-full bg-sky-50 text-sky-700">À valoriser</span>
+                                                        )}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}</td>
-                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.total_cost)}`}>{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>
+                                                    {prix && <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.total_cost)}`}>{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</td>}
                                                     <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.performed_by?.name)}`}>{movement.performed_by?.name || 'N/A'}</td>
                                                     <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(movement.reference?.employee?.full_name)}`}>{movement.reference?.employee?.full_name || 'N/A'}</td>
                                                     <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${vide(destinationOf(movement))}`}>
@@ -238,7 +252,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                         <h3 className="text-lg font-black text-gray-800">Annuler cette réception ?</h3>
                         <p className="mt-2 text-sm text-gray-600">
                             {annulant.product?.name} : {formatNumber(annulant.quantity)} {UNIT_TYPE_LABELS[annulant.product?.unit_type] || annulant.product?.unit_type}
-                            {' '}reçus le {new Date(annulant.date).toLocaleDateString('fr-FR')}{annulant.numero_bl ? ` (BL ${annulant.numero_bl})` : ''}, {formatMAD(annulant.total_cost)}.
+                            {' '}reçus le {new Date(annulant.date).toLocaleDateString('fr-FR')}{annulant.numero_bl ? ` (BL ${annulant.numero_bl})` : ''}{prix ? `, ${formatMAD(annulant.total_cost)}` : ''}.
                             La quantité sort du stock par un ajustement et le CUMP est recalculé sans elle. La réception reste visible, marquée « Annulée ».
                         </p>
                         <div className="mt-4">
@@ -318,7 +332,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                         <InputError message={errors.quantity} className="mt-2" />
                                     </div>
 
-                                    <div>
+                                    {prix && <div>
                                         <InputLabel htmlFor="unit_cost" value="Coût Unitaire (MAD)" />
                                         <TextInput
                                             id="unit_cost"
@@ -331,7 +345,7 @@ export default function Index({ auth, stockMovements: paginator, filters = {}, c
                                             placeholder={selectedProduct?.unit_cost ?? 'Ex: 15.50'}
                                         />
                                         <InputError message={errors.unit_cost} className="mt-2" />
-                                    </div>
+                                    </div>}
 
                                     <div>
                                         <InputLabel htmlFor="date" value="Date de Réception *" />

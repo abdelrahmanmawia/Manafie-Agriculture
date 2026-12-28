@@ -13,10 +13,11 @@ import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, ALERT_TYPE_LABELS, MOVEMENT_TYPE_LABELS } from '@/utils/stockLabels';
 import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 
 import { dateCourte as formatDate } from '@/utils/date';
 export default function Show({ auth, product, categories, unitTypes }) {
+    const prix = voitPrix(auth.user);
     const [confirmingProductDeletion, setConfirmingProductDeletion] = useState(false);
     const [showImagePreview, setShowImagePreview] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -270,14 +271,14 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                     <span className="text-gray-500">Type d'Unité</span>
                                     <span className="font-medium text-gray-900">{UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</span>
                                 </div>
-                                <div className="flex justify-between items-center py-2 border-b border-gray-50">
-                                    <span className="text-gray-500">Coût Unitaire (catalogue)</span>
+                                {prix && <><div className="flex justify-between items-center py-2 border-b border-gray-50">
+                                    <span className="text-gray-500">Prix de référence (dernière facture)</span>
                                     <span className="font-medium text-gray-900">{product.unit_cost ? formatMAD(product.unit_cost) : 'N/A'}</span>
                                 </div>
                                 <div className="flex justify-between items-center py-2">
                                     <span className="text-gray-500">Coût Moyen Pondéré (CUMP)</span>
                                     <span className="font-medium text-gray-900">{inventory?.average_cost ? formatMAD(inventory.average_cost) : 'N/A'}</span>
-                                </div>
+                                </div></>}
                             </div>
                         </div>
 
@@ -332,7 +333,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                                 <p className={`font-semibold ${movement.movement_type === 'in' ? 'text-green-600' : 'text-red-600'}`}>
                                                     {movement.movement_type === 'in' ? '+' : '-'}{formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}
                                                 </p>
-                                                <p className="text-sm text-gray-500">{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</p>
+                                                {prix && <p className="text-sm text-gray-500">{movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}</p>}
                                             </div>
                                         </div>
                                     ))}
@@ -532,8 +533,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                     <InputError message={editForm.errors.min_stock_level} className="mt-2" />
                                 </div>
 
-                                <div>
-                                    <InputLabel htmlFor="edit_unit_cost" value="Coût Unitaire (MAD)" />
+                                {prix && <div>
+                                    <InputLabel htmlFor="edit_unit_cost" value="Prix de référence (MAD)" />
                                     <TextInput
                                         id="edit_unit_cost"
                                         type="number" inputMode="decimal" min="0"
@@ -543,7 +544,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                         onChange={(e) => editForm.setData('unit_cost', e.target.value)}
                                     />
                                     <InputError message={editForm.errors.unit_cost} className="mt-2" />
-                                </div>
+                                </div>}
                             </div>
                         </div>
 

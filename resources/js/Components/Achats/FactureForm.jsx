@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatNumber } from '@/Helpers/formatNumber';
+import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 
 const NOUVEAU = '__nouveau';
 const champ = 'w-full rounded-lg border-gray-300 text-sm';
@@ -23,8 +25,12 @@ export const selonContrat = (termes, nuit, jour) => {
 const vide = {
     supplier_id: '', nouveau_fournisseur: '', type: 'electricite', numero: '', designation: '', date_facture: '', periode_debut: '', periode_fin: '',
     jours_nuit: '', jours_jour: '', montant_ht: '', tva: '', montant_ttc: '', statut: 'a_payer', date_paiement: '', notes: '',
-    document: null, remove_document: false,
+    document: null, remove_document: false, lignes: [],
 };
+
+const ligneVide = { product_id: '', quantite: '', prix_unitaire: '' };
+// A bill's lines as the form edits them (strings).
+const versForm = (lignes = []) => lignes.map((l) => ({ product_id: String(l.product_id ?? ''), quantite: l.quantite == null ? '' : String(l.quantite), prix_unitaire: l.prix_unitaire == null ? '' : String(l.prix_unitaire) }));
 
 const EFFET = {
     ajoutee: "S'ajoute au coût de la période de pointage (Quinzaines) : des personnes que la ferme ne pointe pas.",
@@ -33,7 +39,7 @@ const EFFET = {
 
 // One form for every bill. A bill tied to the pointage (typesPointage) bills a period of it; a
 // labour one carries the days the company sent and may take its amount from the contract.
-export default function FactureForm({ show, onClose, ligne, initial, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
+export default function FactureForm({ show, onClose, ligne, initial, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes, typesLignes = [], produits = [] }) {
     const { data, setData, post, transform, processing, errors, clearErrors, reset } = useForm(vide);
     // A type picked by hand isn't replaced by the supplier's usual one.
     const typeChoisi = useRef(false);
@@ -43,10 +49,10 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
         clearErrors();
         typeChoisi.current = !!(ligne || initial?.type);
         if (ligne) {
-            setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), supplier_id: String(ligne.supplier_id), nouveau_fournisseur: '', document: null, remove_document: false });
+            setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), supplier_id: String(ligne.supplier_id), nouveau_fournisseur: '', document: null, remove_document: false, lignes: versForm(ligne.lignes) });
         } else {
             const type = initial?.type || 'electricite';
-            setData({ ...vide, date_facture: typesPointage[type] ? '' : new Date().toISOString().slice(0, 10), statut: type === 'main_oeuvre' ? 'non_recue' : 'a_payer', ...(initial || {}) });
+            setData({ ...vide, date_facture: typesPointage[type] ? '' : new Date().toISOString().slice(0, 10), statut: type === 'main_oeuvre' ? 'non_recue' : 'a_payer', ...(initial || {}), lignes: versForm(initial?.lignes) });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show, ligne?.id, initial]);
@@ -60,6 +66,16 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
         : (fournisseur?.mode_facturation ? fournisseur : null);
     const contrat = main ? selonContrat(termes, data.jours_nuit, data.jours_jour) : null;
     const periodeKey = `${data.periode_debut}_${data.periode_fin}`;
+
+    // A purchase bill's products: they price the magasinier's réceptions of this supplier and set
+    // each product's reference price. A product of a line already entered stays pickable.
+    const avecLignes = typesLignes.includes(data.type);
+    const optionsProduits = [...produits, ...(ligne?.lignes || []).filter(l => !produits.some(p => p.id === l.product_id)).map(l => ({ id: l.product_id, name: l.produit, unit_type: l.unit_type }))]
+        .map(p => ({ value: String(p.id), label: p.unit_type ? `${p.name} (${UNIT_TYPE_LABELS[p.unit_type] || p.unit_type})` : p.name }));
+    const totalLignes = Math.round(data.lignes.reduce((t, l) => t + (Number(l.quantite) || 0) * (Number(l.prix_unitaire) || 0), 0) * 100) / 100;
+    const base = data.montant_ht !== '' ? Number(data.montant_ht) : (data.montant_ttc !== '' ? Number(data.montant_ttc) : null);
+    const depasse = avecLignes && data.lignes.length > 0 && base !== null && totalLignes > base + 0.05;
+    const setLigne = (i, cle, valeur) => setData(d => ({ ...d, lignes: d.lignes.map((l, j) => (j === i ? { ...l, [cle]: valeur } : l)) }));
 
     // HT + TVA gives the TTC when both are typed.
     const setMontant = (cle, valeur) => setData(d => {
@@ -79,7 +95,11 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
 
     const submit = (e) => {
         e.preventDefault();
-        transform((d) => ({ ...d, supplier_id: d.supplier_id === NOUVEAU ? '' : d.supplier_id, nouveau_fournisseur: d.supplier_id === NOUVEAU ? d.nouveau_fournisseur : '' }));
+        transform((d) => ({
+            ...d, supplier_id: d.supplier_id === NOUVEAU ? '' : d.supplier_id, nouveau_fournisseur: d.supplier_id === NOUVEAU ? d.nouveau_fournisseur : '',
+            // An empty last line isn't one.
+            lignes: typesLignes.includes(d.type) ? d.lignes.filter(l => l.product_id || l.quantite || l.prix_unitaire) : [],
+        }));
         post(ligne ? route('achats.factures.update', ligne.id) : route('achats.factures.store'), {
             preserveScroll: true, preserveState: 'errors', onSuccess: () => { reset(); onClose(); },
         });
@@ -178,6 +198,47 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                                     <Err>{errors.periode_fin}</Err>
                                 </div>
                             </div>
+                        </div>
+                    )}
+                    {avecLignes && (
+                        <div className="sm:col-span-2 rounded-lg border border-gray-200 p-3">
+                            <div className="text-sm font-bold text-gray-700">Produits <span className="font-normal text-gray-500">(optionnel — ils valorisent les réceptions du magasinier)</span></div>
+                            <p className="text-xs text-gray-500 mb-2">Le prix unitaire HT de chaque produit valorise ses réceptions de ce fournisseur et devient son prix de référence.</p>
+                            {data.lignes.length > 0 && (
+                                <div className="space-y-2">
+                                    {data.lignes.map((l, i) => (
+                                        <div key={i} className="grid grid-cols-12 gap-2 items-start">
+                                            <div className="col-span-12 sm:col-span-6">
+                                                <SearchSelect aria-label={`Produit ${i + 1}`} className={champ} value={l.product_id} onChange={(v) => setLigne(i, 'product_id', v)}
+                                                    placeholder="Produit…" options={optionsProduits} />
+                                                <Err>{errors[`lignes.${i}.product_id`]}</Err>
+                                            </div>
+                                            <div className="col-span-4 sm:col-span-2">
+                                                <input aria-label={`Quantité ${i + 1}`} type="number" min="0" step="0.01" inputMode="decimal" placeholder="Qté" className={champ} value={l.quantite} onChange={e => setLigne(i, 'quantite', e.target.value)} />
+                                                <Err>{errors[`lignes.${i}.quantite`]}</Err>
+                                            </div>
+                                            <div className="col-span-5 sm:col-span-3">
+                                                <input aria-label={`Prix unitaire HT ${i + 1}`} type="number" min="0" step="0.01" inputMode="decimal" placeholder="Prix unit. HT" className={champ} value={l.prix_unitaire} onChange={e => setLigne(i, 'prix_unitaire', e.target.value)} />
+                                                <Err>{errors[`lignes.${i}.prix_unitaire`]}</Err>
+                                            </div>
+                                            <div className="col-span-3 sm:col-span-1 flex justify-end">
+                                                <button type="button" title="Supprimer la ligne" aria-label={`Supprimer la ligne ${i + 1}`} className="h-10 w-10 rounded-lg text-red-600 hover:bg-red-50 font-bold"
+                                                    onClick={() => setData(d => ({ ...d, lignes: d.lignes.filter((_, j) => j !== i) }))}>✕</button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                                <button type="button" className="text-sm font-bold text-primary-700 hover:underline" onClick={() => setData(d => ({ ...d, lignes: [...d.lignes, { ...ligneVide }] }))}>+ Ajouter un produit</button>
+                                {data.lignes.length > 0 && <span className="text-sm text-gray-700">Total des produits : <b>{formatNumber(totalLignes)} DH HT</b></span>}
+                            </div>
+                            {depasse && (
+                                <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                                    Le total des produits ({formatNumber(totalLignes)} DH) dépasse le {data.montant_ht !== '' ? 'HT' : 'TTC'} de la facture ({formatNumber(base)} DH) : vérifiez les quantités et les prix.
+                                </p>
+                            )}
+                            <Err>{errors.lignes}</Err>
                         </div>
                     )}
                     <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2">

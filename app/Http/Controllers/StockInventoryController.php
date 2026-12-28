@@ -227,11 +227,16 @@ class StockInventoryController extends Controller
             return "{$product->name} : avec les sorties faites depuis le {$date->format('d/m/Y')}, ce comptage laisserait un stock négatif.";
         }
 
+        $cost = (float) ($inventory->average_cost ?? $product->unit_cost ?? 0);
+        // Found on an empty stock (or one never valued): its value is the CUMP from now on —
+        // as ValorisationStockService::rejouer() replays it.
+        if ($difference > 0 && ((float) $inventory->quantity_on_hand <= 0 || $inventory->average_cost === null)) {
+            $inventory->average_cost = round($cost, 2);
+        }
         $inventory->quantity_on_hand = (float) $inventory->quantity_on_hand + $difference;
         $inventory->last_count_date = $date;
         $inventory->save();
 
-        $cost = (float) ($inventory->average_cost ?? $product->unit_cost ?? 0);
         if ($difference != 0) {
             $product->stockMovements()->create([
                 'movement_type' => 'adjustment',
@@ -346,7 +351,8 @@ class StockInventoryController extends Controller
             $date->format('d/m/Y'),
             $products->count(),
             $ecarts,
-            $ecarts ? ', valeur nette '.number_format($valeur, 2, ',', ' ').' DH' : ''
+            // The value only for whoever sees prices (MasquerPrix).
+            $ecarts && $request->user()->voitPrix() ? ', valeur nette '.number_format($valeur, 2, ',', ' ').' DH' : ''
         ));
     }
 

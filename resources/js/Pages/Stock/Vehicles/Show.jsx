@@ -19,11 +19,13 @@ import {
     ASSET_STATUS_LABELS,
     EQUIPMENT_TYPE_LABELS,
 } from '@/utils/stockLabels';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 
 import { dateCourte as formatDate } from '@/utils/date';
 import SearchSelect from '@/Components/SearchSelect';
 export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuelTypes, employees }) {
+    // Without prices (the magasinier): liters, parts, days — no amounts (MasquerPrix).
+    const prix = voitPrix(auth.user);
     const types = vehicleTypes.map((t) => t.key);
     const vehicleTypeLabelMap = Object.fromEntries(vehicleTypes.map((t) => [t.key, t.label]));
     const equipmentTypeKeys = equipmentTypes.map((t) => t.key);
@@ -324,10 +326,10 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                             <p className="text-xs sm:text-sm text-gray-500">Carburant Total</p>
                             <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{formatNumber(totalFuelLiters, 0)} L</p>
                         </div>
-                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        {prix && <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Coût Carburant Total</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalFuelCost)}</p>
-                        </div>
+                        </div>}
                     </div>
 
                     {/* Vehicle Information */}
@@ -399,12 +401,12 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                             </p>
                                             {parts.length > 0 && (
                                                 <p className="text-xs text-teal-700 mt-1">
-                                                    🔧 {parts.map((e) => e.product?.name).filter(Boolean).join(', ')} — {formatMAD(partsCost)}
+                                                    🔧 {parts.map((e) => e.product?.name).filter(Boolean).join(', ')}{prix ? ` — ${formatMAD(partsCost)}` : ''}
                                                 </p>
                                             )}
                                         </div>
                                         <div className="flex items-center gap-4 shrink-0">
-                                            {totalCost > 0 && (
+                                            {prix && totalCost > 0 && (
                                                 <div className="text-right">
                                                     <p className="text-sm font-semibold text-gray-900">{formatMAD(totalCost)}</p>
                                                     {laborCost > 0 && partsCost > 0 && (
@@ -462,7 +464,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     <p className="text-xs sm:text-sm text-gray-500">Jours Loués (total)</p>
                                     <p className="text-lg sm:text-2xl font-bold text-purple-700 mt-1">{formatInt(totalLocationDays)}</p>
                                 </div>
-                                <div className="bg-purple-50 rounded-xl p-4">
+                                {prix && <><div className="bg-purple-50 rounded-xl p-4">
                                     <p className="text-xs sm:text-sm text-gray-500">Montant Total</p>
                                     <p className="text-lg sm:text-2xl font-bold text-purple-700 mt-1">{formatMAD(totalLocationAmount)}</p>
                                 </div>
@@ -471,7 +473,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     <p className="text-lg sm:text-2xl font-bold text-gray-800 mt-1">
                                         {vehicle.default_daily_rate ? formatMAD(vehicle.default_daily_rate) : 'Non défini'}
                                     </p>
-                                </div>
+                                </div></>}
                             </div>
                             {locationUsages.length > 0 && (
                                 <div className="px-6 pb-6">
@@ -479,14 +481,14 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                         <thead>
                                             <tr>
                                                 <th className="py-2 text-left text-xs font-semibold text-gray-500 uppercase">Date</th>
-                                                <th className="py-2 text-right text-xs font-semibold text-gray-500 uppercase">Tarif ce jour-là</th>
+                                                {prix && <th className="py-2 text-right text-xs font-semibold text-gray-500 uppercase">Tarif ce jour-là</th>}
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
                                             {locationUsages.slice(0, 10).map((u) => (
                                                 <tr key={u.id}>
                                                     <td className="py-2 text-gray-700">{formatDate(u.date)}</td>
-                                                    <td className="py-2 text-right font-medium text-gray-900">{formatMAD(u.daily_rate)}</td>
+                                                    {prix && <td className="py-2 text-right font-medium text-gray-900">{formatMAD(u.daily_rate)}</td>}
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -541,7 +543,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                             </div>
                                             <div className="text-right shrink-0 whitespace-nowrap">
                                                 <p className="font-semibold text-gray-700">{formatNumber(item.quantity)} {UNIT_TYPE_LABELS[item.unit_type] || item.unit_type}</p>
-                                                {item.cost != null && <p className="text-sm text-gray-500">{formatMAD(item.cost)}</p>}
+                                                {prix && item.cost != null && <p className="text-sm text-gray-500">{formatMAD(item.cost)}</p>}
                                             </div>
                                         </Link>
                                     ))}
@@ -628,7 +630,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                 <InputError message={maintenanceForm.errors.performed_at} className="mt-2" />
                             </div>
 
-                            <div>
+                            {prix && <div>
                                 <InputLabel htmlFor="maint_cost" value="Coût (MAD)" />
                                 <TextInput
                                     id="maint_cost"
@@ -642,7 +644,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                 />
                                 <p className="text-xs text-gray-500 mt-1">Main d'œuvre / facture garage — hors pièces sorties du magasin.</p>
                                 <InputError message={maintenanceForm.errors.cost} className="mt-2" />
-                            </div>
+                            </div>}
 
                             <div>
                                 <InputLabel htmlFor="maint_performed_by_id" value="Effectué Par" />
@@ -901,7 +903,7 @@ export default function Show({ auth, vehicle, vehicleTypes, equipmentTypes, fuel
                                     onChange={(e) => editForm.setData('is_location', e.target.checked)}
                                 />
                             </div>
-                            {editForm.data.is_location && (
+                            {editForm.data.is_location && prix && (
                                 <div>
                                     <InputLabel htmlFor="edit_default_daily_rate" value="Tarif Journalier par Défaut (DH)" />
                                     <TextInput

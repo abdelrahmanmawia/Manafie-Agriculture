@@ -352,7 +352,7 @@ class OrdreTraitementController extends Controller
             ->orderBy('date_execution')->orderBy('numero')
             ->get();
 
-        return Excel::download(new RegistreTraitementsExport($ordres, $from, $to, Farm::find($farmId)?->name),
+        return Excel::download(new RegistreTraitementsExport($ordres, $from, $to, Farm::find($farmId)?->name, $request->user()->voitPrix()),
             'Registre des traitements '.$from->format('dmY').'-'.$to->format('dmY').'.xlsx');
     }
 

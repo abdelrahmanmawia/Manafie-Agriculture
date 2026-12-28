@@ -35,7 +35,7 @@ class ReceptionAnnulationTest extends TestCase
 
         $this->farm = Farm::create(['name' => 'Test Farm']);
         $this->manager = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id]);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id]);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
         $this->engrais = Product::create(['farm_id' => $this->farm->id, 'name' => 'Engrais', 'unit_type' => 'kg', 'min_stock_level' => 0, 'unit_cost' => 99, 'is_active' => true]);
         $this->supplier = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'Fournisseur', 'is_active' => true]);
 

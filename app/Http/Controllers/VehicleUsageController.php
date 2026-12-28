@@ -153,7 +153,10 @@ class VehicleUsageController extends Controller
 
         if (!$vehicle->default_daily_rate) {
             return redirect()->back()->withErrors([
-                'daily_rate' => 'Ce véhicule n\'a pas de tarif journalier par défaut. Renseignez-le depuis "Modifier" sur la page Véhicules.',
+                // Someone without prices (MasquerPrix) can't see nor set it: the administrator does.
+                'daily_rate' => $request->user()->voitPrix()
+                    ? 'Ce véhicule n\'a pas de tarif journalier par défaut. Renseignez-le depuis "Modifier" sur la page Véhicules.'
+                    : 'Ce véhicule n\'a pas encore de tarif journalier : demandez à l\'administrateur de le renseigner.',
             ]);
         }
 

@@ -4,6 +4,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Fragment } from 'react';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
+import { voitPrix } from '@/utils/acces';
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const dateFr = (d) => d.split('-').reverse().join('/');
@@ -52,9 +53,11 @@ function Kpi({ label, value, hint }) {
  * per hectare, and month by month when the period spans several. Exported to Excel as is.
  */
 export default function SuiviEngrais({ auth, suivi, period }) {
-    const { blocs, lignes, engrais, couts, couts_ha: coutsHa, par_mois: parMois } = suivi;
+    // Without prices (the magasinier): quantities and doses only — the costs aren't sent (MasquerPrix).
+    const prix = voitPrix(auth.user);
+    const { blocs, lignes, engrais, couts = [], couts_ha: coutsHa = [], par_mois: parMois } = suivi;
     const { label, ...params } = period;
-    const colonnes = blocs.length + 3; // engrais, the blocs, total, coût
+    const colonnes = blocs.length + (prix ? 3 : 2); // engrais, the blocs, total, coût
     const blocHeads = blocs.map((bloc) => (
         <th key={bloc.id ?? 'sans'} className={`${th} text-center`}>
             {bloc.name}
@@ -96,9 +99,9 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
                     <ReportPeriodPicker routeName="stock.reports.suivi-engrais" period={period} />
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
-                        <Kpi label="Coût des engrais" value={formatMAD(suivi.cout_total)} />
-                        <Kpi label="Coût par hectare" value={suivi.cout_ha != null ? formatMAD(suivi.cout_ha) : '—'} hint={`sur ${formatNumber(suivi.surface)} ha`} />
+                    <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${prix ? 'md:grid-cols-4' : ''}`}>
+                        {prix && <Kpi label="Coût des engrais" value={formatMAD(suivi.cout_total)} />}
+                        {prix && <Kpi label="Coût par hectare" value={suivi.cout_ha != null ? formatMAD(suivi.cout_ha) : '—'} hint={`sur ${formatNumber(suivi.surface)} ha`} />}
                         <Kpi label="Jours d'apport" value={suivi.jours} />
                         <Kpi label="Engrais utilisés" value={engrais.length} />
                     </div>
@@ -122,7 +125,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                             <th className={`${th} text-left bg-gray-50 ${fixe}`}>Type d'engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total</th>
-                                            <th className={`${th} text-right`}>Coût</th>
+                                            {prix && <th className={`${th} text-right`}>Coût</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -136,7 +139,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                                 <td className={`${td} font-medium text-gray-900 bg-white ${fixe}`}>{ligne.engrais}</td>
                                                 {ligne.quantites.map((q, b) => <td key={b} className={`${td} text-center text-gray-700`}>{qte(q)}</td>)}
                                                 <td className={`${td} text-center font-semibold text-gray-900 whitespace-nowrap`}>{formatNumber(ligne.total)} {unite(ligne.unit_type)}</td>
-                                                <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>
+                                                {prix && <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>}
                                             </tr>
                                             </Fragment>
                                         ))}
@@ -159,7 +162,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                             <th className={`${th} text-left bg-gray-50 ${fixe}`}>Engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total ferme</th>
-                                            <th className={`${th} text-right`}>Coût</th>
+                                            {prix && <th className={`${th} text-right`}>Coût</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -176,11 +179,11 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                                     <span className="font-semibold text-gray-900">{formatNumber(e.total)} {unite(e.unit_type)}</span>
                                                     {e.dose_totale != null && <span className="block text-xs text-lime-700">{formatNumber(e.dose_totale)} {unite(e.unit_type)}/ha</span>}
                                                 </td>
-                                                <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(e.cout)}</td>
+                                                {prix && <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(e.cout)}</td>}
                                             </tr>
                                         ))}
                                     </tbody>
-                                    <tfoot className="bg-amber-50 font-semibold">
+                                    {prix && <tfoot className="bg-amber-50 font-semibold">
                                         <tr>
                                             <td className={`${td} text-gray-800 bg-amber-50 ${fixe}`}>Coût</td>
                                             {couts.map((c, b) => <td key={b} className={`${td} text-center whitespace-nowrap`}>{c ? formatMAD(c) : ''}</td>)}
@@ -193,7 +196,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                             <td className={`${td} text-center whitespace-nowrap`}>{suivi.cout_ha != null ? formatMAD(suivi.cout_ha) : ''}</td>
                                             <td className={td} />
                                         </tr>
-                                    </tfoot>
+                                    </tfoot>}
                                 </table>
                             </div>
                         </div>
@@ -212,7 +215,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                             <th className={`${th} text-left bg-gray-50 ${fixe}`}>Engrais</th>
                                             {blocHeads}
                                             <th className={`${th} text-center`}>Total</th>
-                                            <th className={`${th} text-right`}>Coût</th>
+                                            {prix && <th className={`${th} text-right`}>Coût</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -226,7 +229,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                                                 <td className={`${td} font-medium text-gray-900 bg-white ${fixe}`}>{ligne.engrais}</td>
                                                 {ligne.quantites.map((q, b) => <td key={b} className={`${td} text-center text-gray-700`}>{qte(q)}</td>)}
                                                 <td className={`${td} text-center font-semibold text-gray-900 whitespace-nowrap`}>{formatNumber(ligne.total)} {unite(ligne.unit_type)}</td>
-                                                <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>
+                                                {prix && <td className={`${td} text-right text-gray-600 whitespace-nowrap`}>{formatMAD(ligne.cout)}</td>}
                                             </tr>
                                             </Fragment>
                                         ))}

@@ -17,7 +17,7 @@ import {
     ASSET_STATUS_LABELS,
     EQUIPMENT_TYPE_LABELS,
 } from '@/utils/stockLabels';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 import SearchSelect from '@/Components/SearchSelect';
 
 const TYPE_ICON = {
@@ -641,7 +641,7 @@ export default function Index({ auth, vehicles, vehicleTypes, equipmentTypes, fu
                                     onChange={(e) => setData('is_location', e.target.checked)}
                                 />
                             </div>
-                            {data.is_location && (
+                            {data.is_location && voitPrix(auth.user) && (
                                 <div>
                                     <InputLabel htmlFor="default_daily_rate" value="Tarif Journalier par Défaut (DH)" />
                                     <TextInput

@@ -34,7 +34,7 @@ class TableauxDeBordTest extends TestCase
 
         $this->farm = Farm::create(['name' => 'Persealand']);
         $this->responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->farm->id, 'acces_pointage' => 'consultation', 'acces_stock' => 'consultation']);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'saisie']);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'saisie', 'acces_achats' => 'consultation']);
     }
 
     protected function tearDown(): void

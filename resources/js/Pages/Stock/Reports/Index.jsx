@@ -1,12 +1,15 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
+import { voitPrix } from '@/utils/acces';
 
 export default function Index({ auth }) {
-    const reports = [
+    // The reports that are only money (prix: true) aren't for whoever doesn't see prices (MasquerPrix).
+    const tous = [
         { 
             name: 'Valeur de l\'Inventaire', 
             description: 'Valeur du stock à la fin de la période choisie.',
             route: 'stock.reports.inventory-value',
+            prix: true,
             icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
             // Was bg-primary-500 — now that primary is a brand green too, it read as a near
             // duplicate of the "Historique des Mouvements" card right next to it. Blue keeps
@@ -31,6 +34,7 @@ export default function Index({ auth }) {
             name: 'Coût par Hectare',
             description: 'Calcul du coût des intrants par hectare pour les blocs.',
             route: 'stock.reports.cost-per-hectare',
+            prix: true,
             icon: 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7',
             color: 'bg-orange-500'
         },
@@ -45,6 +49,7 @@ export default function Index({ auth }) {
             name: 'Coût par Véhicule',
             description: 'Carburant, pièces et maintenance cumulés par véhicule et matériel.',
             route: 'stock.reports.cost-per-vehicle',
+            prix: true,
             icon: 'M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13m-14 0h14m-14 0v4a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-4',
             color: 'bg-teal-500'
         },
@@ -52,10 +57,12 @@ export default function Index({ auth }) {
             name: 'Rotation des Stocks',
             description: 'Mesure de la fréquence de renouvellement des stocks.',
             route: 'stock.reports.stock-turnover',
+            prix: true,
             icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
             color: 'bg-indigo-500'
         },
     ];
+    const reports = tous.filter((r) => !r.prix || voitPrix(auth.user));
 
     return (
         <AuthenticatedLayout

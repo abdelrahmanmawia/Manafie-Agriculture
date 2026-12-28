@@ -44,7 +44,7 @@ class SortieMultipleTest extends TestCase
         parent::setUp();
 
         $this->farm = Farm::create(['name' => 'Test Farm']);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id]);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
         $carburant = ProductCategory::create(['farm_id' => $this->farm->id, 'name' => 'Carburant', 'is_vehicle_related' => true, 'is_carburant' => true]);
         $make = fn ($name, $categoryId = null) => Product::create(['farm_id' => $this->farm->id, 'name' => $name, 'category_id' => $categoryId, 'unit_type' => 'kg', 'min_stock_level' => 0, 'unit_cost' => 1, 'is_active' => true]);
         $this->engrais = $make('Engrais');

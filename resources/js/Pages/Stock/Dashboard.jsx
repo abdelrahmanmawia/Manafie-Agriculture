@@ -4,7 +4,7 @@ import { formatInt, formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 import StatCard from '@/Components/StatCard';
 import DashboardHeader from '@/Components/DashboardHeader';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 
 const MOVEMENT_LABELS = {
     in: { label: 'Entrée', className: 'bg-green-100 text-green-700', sign: '+' },
@@ -16,6 +16,8 @@ const MOVEMENT_LABELS = {
 };
 
 export default function Dashboard({ auth, stats, recentMovements, lowStockList = [] }) {
+    // Without prices (the magasinier): what is in stock instead of what it is worth.
+    const prix = voitPrix(auth.user);
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -46,7 +48,7 @@ export default function Dashboard({ auth, stats, recentMovements, lowStockList =
 
                     {/* The magasinier's day: what to reorder, what the magasin is worth, what went out
                         this month, the fill-ups that don't add up, the matériel out of service. */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className={`grid grid-cols-2 gap-4 ${prix ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
                         <StatCard
                             label="Stock Faible"
                             value={formatInt(stats.lowStock)}
@@ -55,7 +57,7 @@ export default function Dashboard({ auth, stats, recentMovements, lowStockList =
                             trend={stats.lowStock === 0 ? { direction: 'calm', label: 'Rien à commander' } : { direction: 'down', label: 'À commander' }}
                             icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />}
                         />
-                        <StatCard
+                        {prix ? <><StatCard
                             label="Valeur du stock"
                             value={formatMAD(stats.valeur, 0)}
                             tone="blue"
@@ -70,7 +72,16 @@ export default function Dashboard({ auth, stats, recentMovements, lowStockList =
                             href={route('stock.manual-entries.index')}
                             trend={{ direction: 'flat', label: 'Consommations et pleins' }}
                             icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />}
-                        />
+                        /></> : (
+                            <StatCard
+                                label="Produits en stock"
+                                value={formatInt(stats.enStock)}
+                                tone="blue"
+                                href={route('stock.inventory.index')}
+                                trend={{ direction: stats.epuises > 0 ? 'down' : 'calm', label: `${formatInt(stats.epuises)} épuisé(s) sur ${formatInt(stats.products)}` }}
+                                icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4m0-10l8-4m-8 4L4 7m8 4v10" />}
+                            />
+                        )}
                         <StatCard
                             label="Pleins à vérifier"
                             value={formatInt(stats.pleinsAVerifier)}

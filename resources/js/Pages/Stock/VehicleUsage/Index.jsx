@@ -2,8 +2,11 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { formatNumber } from '@/utils/number';
+import { voitPrix } from '@/utils/acces';
 
 export default function Index({ auth, vehicles, days, startDate, endDate, existingUsages, closedDays, availableQuinzaines }) {
+    // Without prices (the magasinier) the grid counts days: a ✓ per day, days per vehicle (MasquerPrix).
+    const prix = voitPrix(auth.user);
     const { errors } = usePage().props;
     const [customStart, setCustomStart] = useState(startDate);
     const [customEnd, setCustomEnd] = useState(endDate);
@@ -59,11 +62,14 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
 
     const vehicleTotal = (vehicleId) => {
         const perDate = existingUsages[vehicleId] || {};
-        return Object.values(perDate).reduce((sum, entries) => sum + parseFloat(entries[0]?.daily_rate || 0), 0);
+        return Object.values(perDate).reduce((sum, entries) => sum + (prix ? parseFloat(entries[0]?.daily_rate || 0) : (entries.length ? 1 : 0)), 0);
     };
 
     const dayTotal = (date) => {
-        return vehicles.reduce((sum, v) => sum + parseFloat(existingUsages[v.id]?.[date]?.[0]?.daily_rate || 0), 0);
+        return vehicles.reduce((sum, v) => {
+            const usage = existingUsages[v.id]?.[date]?.[0];
+            return sum + (prix ? parseFloat(usage?.daily_rate || 0) : (usage ? 1 : 0));
+        }, 0);
     };
 
     const grandTotal = vehicles.reduce((sum, v) => sum + vehicleTotal(v.id), 0);
@@ -181,7 +187,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                                                         }`}
                                                     >
                                                         {usage ? (
-                                                            <span className={`font-black text-[9px] ${isClosed ? 'text-gray-400' : 'text-purple-800'}`}>{formatNumber(usage.daily_rate, 0)}</span>
+                                                            <span className={`font-black text-[9px] ${isClosed ? 'text-gray-400' : 'text-purple-800'}`}>{prix ? formatNumber(usage.daily_rate, 0) : '✓'}</span>
                                                         ) : isClosed ? '🔒' : '-'}
                                                     </td>
                                                 );
@@ -208,7 +214,7 @@ export default function Index({ auth, vehicles, days, startDate, endDate, existi
                                             </td>
                                         ))}
                                         <td className="border border-gray-300 bg-purple-700 text-white text-right px-2 sm:px-4 py-3 uppercase tracking-widest text-xs whitespace-nowrap">
-                                            {formatNumber(grandTotal)} DH
+                                            {prix ? `${formatNumber(grandTotal)} DH` : `${formatNumber(grandTotal, 0)} j`}
                                         </td>
                                     </tr>
                                 </tfoot>

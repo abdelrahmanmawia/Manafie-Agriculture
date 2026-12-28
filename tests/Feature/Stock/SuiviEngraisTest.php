@@ -44,7 +44,7 @@ class SuiviEngraisTest extends TestCase
         Carbon::setTestNow('2026-10-27');
 
         $this->farm = Farm::create(['name' => 'Test Farm']);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id]);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
         $engrais = ProductCategory::create(['farm_id' => $this->farm->id, 'name' => 'Engrais', 'is_engrais' => true]);
         $outils = ProductCategory::create(['farm_id' => $this->farm->id, 'name' => 'Outils']);
         $product = fn ($name, $category) => Product::create(['farm_id' => $this->farm->id, 'category_id' => $category->id, 'name' => $name, 'unit_type' => 'kg', 'min_stock_level' => 0, 'unit_cost' => 0, 'is_active' => true]);

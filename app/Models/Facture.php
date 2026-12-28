@@ -36,6 +36,12 @@ class Facture extends Model
         return $this->belongsTo(Supplier::class);
     }
 
+    /** Its products, on a purchase bill (FactureService::TYPES_LIGNES). */
+    public function lignes()
+    {
+        return $this->hasMany(FactureLigne::class)->orderBy('id');
+    }
+
     public function saisiPar()
     {
         return $this->belongsTo(User::class, 'saisi_par');

@@ -99,7 +99,8 @@ class StockReportController extends Controller
             ->groupBy('movement_type')
             ->get()
             ->keyBy('movement_type')
-            ->map(fn ($row) => ['count' => (int) $row->count, 'value' => (float) $row->value]);
+            // 'valeur', a money key MasquerPrix takes out for whoever doesn't see prices.
+            ->map(fn ($row) => ['count' => (int) $row->count, 'valeur' => (float) $row->value]);
 
         $movements = $scoped->with([
             'product',
@@ -309,7 +310,7 @@ class StockReportController extends Controller
         $suivi = SuiviEngraisService::build($farmId, $period);
         $name = 'Suivi_Engrais_'.preg_replace('/[^A-Za-z0-9]+/', '_', \Illuminate\Support\Str::ascii($period->label)).'.xlsx';
 
-        return Excel::download(new SuiviEngraisExport($suivi, $period->label, Farm::find($farmId)?->name ?? ''), $name);
+        return Excel::download(new SuiviEngraisExport($request->user()->voitPrix() ? $suivi : \App\Http\Middleware\MasquerPrix::prixAZero($suivi), $period->label, Farm::find($farmId)?->name ?? ''), $name);
     }
 
     public function costPerVehicle(Request $request)

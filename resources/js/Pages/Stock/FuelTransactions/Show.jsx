@@ -4,7 +4,9 @@ import { formatNumber, formatMAD } from '@/utils/number';
 import { FUEL_TRANSACTION_TYPE_LABELS, meterUnit } from '@/utils/stockLabels';
 
 import { dateCourte as formatDate } from '@/utils/date';
+import { voitPrix } from '@/utils/acces';
 export default function Show({ auth, fuelTransaction }) {
+    const prix = voitPrix(auth.user);
     return (
         <AuthenticatedLayout
             user={auth.user}
@@ -52,14 +54,14 @@ export default function Show({ auth, fuelTransaction }) {
                             <p className="text-xs sm:text-sm text-gray-500">Quantité</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatNumber(fuelTransaction.quantity_liters)} L</p>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        {prix && <><div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Prix / Litre</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{fuelTransaction.unit_price_per_liter ? formatMAD(fuelTransaction.unit_price_per_liter) : 'N/A'}</p>
                         </div>
                         <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Coût Total</p>
                             <p className="text-lg sm:text-2xl font-bold text-orange-600 mt-1">{fuelTransaction.total_cost ? formatMAD(fuelTransaction.total_cost) : 'N/A'}</p>
-                        </div>
+                        </div></>}
                         <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Date</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatDate(fuelTransaction.date)}</p>

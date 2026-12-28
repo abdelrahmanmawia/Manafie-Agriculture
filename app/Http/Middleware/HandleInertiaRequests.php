@@ -47,7 +47,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user ? $user->load(['farm', 'enterprise']) : null,
+                // voit_prix added to the array, not to the model: a later save would write it as a column.
+                'user' => $user ? $user->load(['farm', 'enterprise'])->toArray() + ['voit_prix' => $user->voitPrix()] : null,
             ],
             'activeFarm' => $activeFarm,
             // First steps of a new account (GuideService), until it closes the card.

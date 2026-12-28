@@ -11,7 +11,9 @@ import useListFilters from '@/utils/useListFilters';
 
 import { dateCourte as formatDate } from '@/utils/date';
 import SearchSelect from '@/Components/SearchSelect';
+import { voitPrix } from '@/utils/acces';
 export default function Index({ auth, fuelTransactions, vehicles, filters = {}, totals, canDeleteAny = false, consommation = {}, anomaliesCount = 0 }) {
+    const prix = voitPrix(auth.user);
     const { values, set, reset, active } = useListFilters('stock.fuel-transactions.index', filters);
     const [deleting, setDeleting] = useState(null);
     const rows = fuelTransactions.data;
@@ -115,7 +117,7 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-3">
                                 <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Historique<span className="max-sm:hidden"> des Transactions</span></h3>
                                 <span className="text-sm text-gray-500">
-                                    {totals.count} plein(s) · {formatNumber(totals.liters)} L · {formatMAD(totals.cost)}
+                                    {totals.count} plein(s) · {formatNumber(totals.liters)} L{prix && <> · {formatMAD(totals.cost)}</>}
                                 </span>
                             </div>
                         </div>
@@ -147,9 +149,9 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider" title="Litres depuis le plein précédent, sur le compteur parcouru : L/100 km (véhicules) ou L/h (tracteurs, matériel)">
                                                 Conso.
                                             </th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                            {prix && <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                 Coût
-                                            </th>
+                                            </th>}
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                 Conducteur
                                             </th>
@@ -213,9 +215,9 @@ export default function Index({ auth, fuelTransactions, vehicles, filters = {}, 
                                                         );
                                                     })()}
                                                 </td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                                {prix && <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                                     {transaction.total_cost ? formatMAD(transaction.total_cost) : 'N/A'}
-                                                </td>
+                                                </td>}
                                                 <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-500 ${transaction.driver?.full_name ? '' : 'max-sm:!hidden'}`}>
                                                     {transaction.driver?.full_name || 'N/A'}
                                                 </td>

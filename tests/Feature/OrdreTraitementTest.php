@@ -56,8 +56,8 @@ class OrdreTraitementTest extends TestCase
         Carbon::setTestNow('2026-11-10 09:00');
 
         $this->farm = Farm::create(['name' => 'Ferme']);
-        $this->technicien = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'consultation', 'acces_technique' => 'saisie']);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'saisie', 'acces_technique' => 'aucun']);
+        $this->technicien = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'consultation', 'acces_technique' => 'saisie', 'acces_achats' => 'consultation']);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_pointage' => 'aucun', 'acces_stock' => 'saisie', 'acces_technique' => 'aucun', 'acces_achats' => 'consultation']);
 
         $this->bloc = Bloc::create(['farm_id' => $this->farm->id, 'name' => 'B2', 'area_ha' => 30]);
         $this->s1 = Sector::create(['bloc_id' => $this->bloc->id, 'name' => 'S1', 'area_ha' => 10]);

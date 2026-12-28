@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Services\StockAlertService;
+use App\Services\ValorisationStockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,8 @@ class StockMovementController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date',
             'search' => 'nullable|string|max:100',
+            // The réceptions no bill line prices yet (ValorisationStockService).
+            'a_valoriser' => 'nullable|boolean',
         ]);
 
         $query = StockMovement::with([
@@ -46,6 +49,8 @@ class StockMovementController extends Controller
             ->when($filters['product_id'] ?? null, fn ($q, $id) => $q->where('product_id', $id))
             ->when($filters['from'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($filters['to'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d))
+            ->when($filters['a_valoriser'] ?? false, fn ($q) => $q->where('movement_type', 'in')->whereNull('reference_type')
+                ->whereNull('annulation_id')->whereNull('facture_ligne_id'))
             ->when($filters['search'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w
                 ->whereHas('product', fn ($p) => $p->where('name', 'like', "%{$term}%"))
                 ->orWhere('notes', 'like', "%{$term}%")
@@ -66,6 +71,7 @@ class StockMovementController extends Controller
             'stockMovements' => $movements,
             'filters' => (object) array_filter($filters, fn ($v) => $v !== null && $v !== ''),
             'canAnnuler' => $request->user()->peutSaisir('stock'),
+            'aValoriser' => $request->user()->voitPrix() && $farmId ? ValorisationStockService::aValoriser($farmId)->count() : 0,
             'products' => $products,
             'suppliers' => Supplier::when($farmId, fn ($q) => $q->where('farm_id', $farmId))
                 ->orderBy('name')
@@ -124,6 +130,9 @@ class StockMovementController extends Controller
             $inventory->save();
 
             StockAlertService::syncLowStock($product);
+
+            // A bill line of this supplier with quantity left prices it (ValorisationStockService).
+            app(ValorisationStockService::class)->revaloriser([[$product->id, $validated['supplier_id'] ?? null]]);
         });
 
         return redirect()->back()->with('success', 'Réception de stock enregistrée avec succès.');
@@ -175,6 +184,9 @@ class StockMovementController extends Controller
             $movement->update(['annulation_id' => $annulation->id]);
 
             StockAlertService::syncLowStock($movement->product);
+
+            // Its bill line's quantity goes to the next réceptions.
+            app(ValorisationStockService::class)->revaloriser([[$movement->product_id, $movement->supplier_id]]);
         });
 
         return redirect()->back()->with('success', 'Réception annulée : la quantité est retirée du stock et le CUMP recalculé.');

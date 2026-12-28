@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Facture;
+use App\Models\Product;
 use App\Models\Supplier;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -40,6 +41,12 @@ class FactureService
 
     /** The bills that come every month. */
     public const RECURRENTS = ['electricite', 'eau', 'telephone'];
+
+    /**
+     * The purchase bills that may list their products (facture_lignes): those lines price the
+     * magasinier's réceptions and set each product's reference price (ValorisationStockService).
+     */
+    public const TYPES_LIGNES = ['achats', 'carburant'];
 
     /**
      * The bills tied to the pointage, and what they do there: 'ajoutee' adds to the period's cost
@@ -99,7 +106,7 @@ class FactureService
                 ->orWhere('designation', 'like', "%{$texte}%")
                 ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$texte}%"))));
 
-        $factures = $base()->with('supplier:id,name')->whereYear('date_ref', $annee)
+        $factures = $base()->with(['supplier:id,name', 'lignes.product:id,name,unit_type'])->whereYear('date_ref', $annee)
             ->orderByDesc('date_ref')->orderByDesc('id')->get();
 
         // The year before over the same dates: a year still running against a whole one would read as a fall.
@@ -186,6 +193,9 @@ class FactureService
             'typesPointage' => FactureService::TYPES_POINTAGE,
             'statuts' => FactureService::STATUTS,
             'periodes' => app(ChargeExterneService::class)->periodes($farmId),
+            'typesLignes' => self::TYPES_LIGNES,
+            // The catalog, for a purchase bill's lines.
+            'produits' => Product::where('farm_id', $farmId)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit_type']),
         ];
     }
 
@@ -214,6 +224,13 @@ class FactureService
             'date_paiement' => $f->date_paiement?->toDateString(),
             'notes' => $f->notes,
             'document_name' => $f->document_name,
+            'lignes' => in_array($f->type, self::TYPES_LIGNES, true) ? $f->lignes->map(fn ($l) => [
+                'product_id' => $l->product_id,
+                'produit' => $l->product?->name,
+                'unit_type' => $l->product?->unit_type,
+                'quantite' => $l->quantite,
+                'prix_unitaire' => $l->prix_unitaire,
+            ])->all() : [],
         ];
     }
 

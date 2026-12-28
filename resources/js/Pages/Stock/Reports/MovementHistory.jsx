@@ -6,9 +6,11 @@ import { formatNumber, formatInt, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 
 import { dateCourte as formatDate } from '@/utils/date';
+import { voitPrix } from '@/utils/acces';
 const TYPES = [['', 'Tous'], ['in', 'Entrées'], ['out', 'Sorties'], ['adjustment', 'Ajustements']];
 
 export default function MovementHistory({ auth, movementHistory: paginator, stats = {}, movementType = null, period }) {
+    const prix = voitPrix(auth.user);
     const movementHistory = paginator.data;
     const stat = (type, key) => stats[type]?.[key] ?? 0;
     const totalCount = Object.values(stats).reduce((sum, s) => sum + s.count, 0);
@@ -63,7 +65,7 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     <ReportPeriodPicker routeName="stock.reports.movement-history" period={period} extra={movementType ? { movement_type: movementType } : {}} />
                     {/* Stats Cards */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
+                    <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${prix ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
                         <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -83,7 +85,7 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                 <div>
                                     <p className="text-xs sm:text-sm text-gray-500">Entrées</p>
                                     <p className="text-lg sm:text-2xl font-bold text-green-600 mt-1">{formatInt(stat('in', 'count'))}</p>
-                                    <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('in', 'value'))}</p>
+                                    {prix && <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('in', 'valeur'))}</p>}
                                 </div>
                                 <div className="hidden sm:flex h-12 w-12 bg-green-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,7 +99,7 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                 <div>
                                     <p className="text-xs sm:text-sm text-gray-500">Sorties</p>
                                     <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(stat('out', 'count'))}</p>
-                                    <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('out', 'value'))}</p>
+                                    {prix && <p className="text-xs text-gray-500 mt-1">{formatMAD(stat('out', 'valeur'))}</p>}
                                 </div>
                                 <div className="hidden sm:flex h-12 w-12 bg-red-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,11 +108,11 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        {prix && <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-xs sm:text-sm text-gray-500">Entrées − Sorties</p>
-                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(stat('in', 'value') - stat('out', 'value'))}</p>
+                                    <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(stat('in', 'valeur') - stat('out', 'valeur'))}</p>
                                 </div>
                                 <div className="hidden sm:flex h-12 w-12 bg-purple-100 rounded-xl items-center justify-center">
                                     <svg className="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +120,7 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                     </svg>
                                 </div>
                             </div>
-                        </div>
+                        </div>}
                     </div>
 
                     {/* Movement History Table */}
@@ -163,9 +165,9 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                                 <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                     Quantité
                                                 </th>
-                                                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                                {prix && <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                     Coût Total
-                                                </th>
+                                                </th>}
                                                 <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                     Effectué par
                                                 </th>
@@ -207,9 +209,9 @@ export default function MovementHistory({ auth, movementHistory: paginator, stat
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                                         {formatNumber(movement.quantity)} {UNIT_TYPE_LABELS[movement.product?.unit_type] || movement.product?.unit_type}
                                                     </td>
-                                                    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.total_cost)}`}>
+                                                    {prix && <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.total_cost)}`}>
                                                         {movement.total_cost ? formatMAD(movement.total_cost) : 'N/A'}
-                                                    </td>
+                                                    </td>}
                                                     <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-600 ${vide(movement.performed_by?.name)}`}>
                                                         {movement.performed_by?.name || 'N/A'}
                                                     </td>

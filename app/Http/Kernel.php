@@ -64,6 +64,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'farm.selected' => \App\Http\Middleware\EnsureFarmSelected::class,
         'access.domain' => \App\Http\Middleware\EnsureDomainAccess::class,
+        'prix.masques' => \App\Http\Middleware\MasquerPrix::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'auth.session' => \Illuminate\Session\Middleware\AuthenticateSession::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,

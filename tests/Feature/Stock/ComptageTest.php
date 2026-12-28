@@ -34,7 +34,7 @@ class ComptageTest extends TestCase
         Carbon::setTestNow('2026-10-25 10:00');
 
         $this->farm = Farm::create(['name' => 'Test Farm']);
-        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id]);
+        $this->magasinier = User::factory()->create(['role' => 'data_entry', 'farm_id' => $this->farm->id, 'acces_achats' => 'consultation']);
         $category = ProductCategory::create(['farm_id' => $this->farm->id, 'name' => 'Engrais']);
         $make = fn ($name) => Product::create(['farm_id' => $this->farm->id, 'name' => $name, 'category_id' => $category->id, 'unit_type' => 'kg', 'min_stock_level' => 0, 'unit_cost' => 99, 'is_active' => true]);
         $this->engrais = $make('Engrais');

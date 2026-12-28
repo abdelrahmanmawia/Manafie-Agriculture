@@ -32,7 +32,8 @@ class RegistreTraitementsExport implements WithEvents, WithTitle
 
     private Worksheet $ws;
 
-    public function __construct(private Collection $ordres, private Carbon $from, private Carbon $to, private ?string $ferme) {}
+    /** $avecCouts: false for an account that doesn't see prices (MasquerPrix) — the cost column stays empty. */
+    public function __construct(private Collection $ordres, private Carbon $from, private Carbon $to, private ?string $ferme, private bool $avecCouts = true) {}
 
     public function title(): string
     {
@@ -48,7 +49,7 @@ class RegistreTraitementsExport implements WithEvents, WithTitle
     {
         $this->ws = $ws;
         $ws->setShowGridlines(false);
-        $labels = ['Date', 'N° ordre', 'Type', 'Bloc', 'Secteurs', 'Surface (ha)', 'Produit', 'Matière active', 'Cible', 'Stade', 'Dose', 'Quantité', 'Unité', 'Coût (DH)', 'Opérateur', 'Responsable', 'DAR (j)', 'Récolte autorisée le'];
+        $labels = ['Date', 'N° ordre', 'Type', 'Bloc', 'Secteurs', 'Surface (ha)', 'Produit', 'Matière active', 'Cible', 'Stade', 'Dose', 'Quantité', 'Unité', $this->avecCouts ? 'Coût (DH)' : '', 'Opérateur', 'Responsable', 'DAR (j)', 'Récolte autorisée le'];
         $n = count($labels);
 
         $this->text('A1', 'REGISTRE DES TRAITEMENTS'.($this->ferme ? ' — '.$this->ferme : ''));
@@ -88,7 +89,9 @@ class RegistreTraitementsExport implements WithEvents, WithTitle
                 $this->text("K{$r}", rtrim(rtrim(number_format((float) $ligne->dose, 3, ',', ' '), '0'), ',').' '.$unite.' '.(Ot::UNITES[$ligne->dose_unite] ?? ''));
                 $ws->setCellValue("L{$r}", (float) ($ligne->quantite_reelle ?? 0));
                 $this->text("M{$r}", $unite);
-                $ws->setCellValue("N{$r}", round((float) ($couts[$ligne->product_id] ?? collect())->sum('total_cost'), 2));
+                if ($this->avecCouts) {
+                    $ws->setCellValue("N{$r}", round((float) ($couts[$ligne->product_id] ?? collect())->sum('total_cost'), 2));
+                }
                 $this->text("O{$r}", (string) $ordre->operateur?->full_name);
                 $this->text("P{$r}", (string) $ordre->responsable?->name);
                 if ($ligne->dar_jours) {

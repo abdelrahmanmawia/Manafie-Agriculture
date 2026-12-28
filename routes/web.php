@@ -220,7 +220,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/settings/quinzaine/{quinzaine}/reopen', [EnterpriseController::class, 'reopenQuinzaine'])->name('settings.quinzaine.reopen');
     }); // end access.domain:pointage group
 
-    Route::middleware('access.domain:stock')->group(function () {
+    // Prices only for whoever sees them (MasquerPrix): the magasinier works in quantities.
+    Route::middleware(['access.domain:stock', 'prix.masques'])->group(function () {
     // Stock Management - Dashboard
     Route::get('/stock', [StockController::class, 'index'])->name('stock.dashboard');
 
@@ -323,12 +324,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     }); // end access.domain:stock group
 
     // Treatment orders: read by the technicien and the magasinier, written by the technicien.
-    Route::middleware('access.domain:technique,stock')->group(function () {
+    Route::middleware(['access.domain:technique,stock', 'prix.masques'])->group(function () {
         Route::get('/technique/traitements', [OrdreTraitementController::class, 'index'])->name('technique.traitements.index');
         Route::get('/technique/traitements/registre', [OrdreTraitementController::class, 'registre'])->name('technique.traitements.registre');
         Route::get('/technique/traitements/{ordre}/pdf', [OrdreTraitementController::class, 'pdf'])->name('technique.traitements.pdf');
     });
-    Route::middleware('access.domain:technique')->group(function () {
+    Route::middleware(['access.domain:technique', 'prix.masques'])->group(function () {
         Route::post('/technique/traitements', [OrdreTraitementController::class, 'store'])->name('technique.traitements.store');
         Route::put('/technique/traitements/{ordre}', [OrdreTraitementController::class, 'update'])->name('technique.traitements.update');
         Route::post('/technique/traitements/{ordre}/annuler', [OrdreTraitementController::class, 'annuler'])->name('technique.traitements.annuler');
@@ -365,7 +366,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/achats/contrats/{supplier}', [MainOeuvreController::class, 'updateContrat'])->name('achats.contrats.update');
         Route::delete('/achats/contrats/{supplier}', [MainOeuvreController::class, 'destroyContrat'])->name('achats.contrats.destroy');
     });
-    Route::middleware('access.domain:achats,stock')->group(function () {
+    Route::middleware(['access.domain:achats,stock', 'prix.masques'])->group(function () {
         Route::get('/achats/fournisseurs', [SupplierController::class, 'index'])->name('achats.fournisseurs.index');
         Route::get('/achats/fournisseurs/{supplier}', [SupplierController::class, 'show'])->name('achats.fournisseurs.show');
     });

@@ -117,6 +117,17 @@ class User extends Authenticatable
         return $this->acces($domaine) === 'saisie';
     }
 
+    /**
+     * Whether this account sees what the stock costs (purchase prices, CUMP, values, the cost of a
+     * sortie or a fill-up, maintenance and rental prices): the responsable d'achat's business, so
+     * whoever reads Achats, plus the super_admin, the responsable and the direction. The magasinier
+     * works in quantities — the MasquerPrix middleware takes the money out of what Stock sends it.
+     */
+    public function voitPrix(): bool
+    {
+        return in_array($this->role, ['super_admin', 'farm_manager', 'direction'], true) || $this->peutConsulter('achats');
+    }
+
     public function canAccessPointage(): bool
     {
         return $this->peutConsulter('pointage');

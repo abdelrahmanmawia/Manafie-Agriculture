@@ -6,6 +6,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
+import { voitPrix } from '@/utils/acces';
 
 // The quantities typed so far, kept in this browser until the count is saved — counting a whole
 // magasin takes a while, and a reload or a wrong click shouldn't lose it.
@@ -28,6 +29,9 @@ const saveDraft = (counts) => {
 const filled = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
 export default function Comptage({ auth, lignes, categories, categoryId, date }) {
+    // Without prices (the magasinier) the count is in quantities only: no value column.
+    const prix = voitPrix(auth.user);
+    const colonnes = prix ? 5 : 4;
     const { errors } = usePage().props;
     const [counts, setCounts] = useState(loadDraft);
     const [search, setSearch] = useState('');
@@ -51,7 +55,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
     const rows = useMemo(() => lignes.map((ligne) => {
         const counted = counts[ligne.product_id];
         const ecart = filled(counted) ? Number(counted) - ligne.quantity : null;
-        return { ...ligne, counted, ecart, valeur: ecart === null ? null : ecart * ligne.cost };
+        return { ...ligne, counted, ecart, valeur: ecart === null ? null : ecart * (ligne.cost ?? 0) };
     }), [lignes, counts]);
 
     const shown = rows.filter((row) => (!search || row.name.toLowerCase().includes(search.toLowerCase()))
@@ -169,19 +173,19 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                         <table className="min-w-full divide-y divide-gray-200 text-sm">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    {['Produit', 'Stock système', 'Compté', 'Écart', 'Valeur écart'].map((h, i) => (
+                                    {['Produit', 'Stock système', 'Compté', 'Écart', ...(prix ? ['Valeur écart'] : [])].map((h, i) => (
                                         <th key={h} className={`px-2 sm:px-4 py-3 text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider ${i === 0 ? 'text-left' : 'text-right'} ${i === 4 ? 'hidden sm:table-cell' : ''}`}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
                                 {Object.keys(groups).length === 0 && (
-                                    <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-500">Aucun produit à afficher.</td></tr>
+                                    <tr><td colSpan={colonnes} className="px-4 py-12 text-center text-gray-500">Aucun produit à afficher.</td></tr>
                                 )}
                                 {Object.entries(groups).map(([category, items]) => (
                                     <Fragment key={category}>
                                         <tr className="bg-slate-800">
-                                            <td colSpan={5} className="px-2 sm:px-4 py-2 text-xs font-bold text-white uppercase tracking-wider">{category}</td>
+                                            <td colSpan={colonnes} className="px-2 sm:px-4 py-2 text-xs font-bold text-white uppercase tracking-wider">{category}</td>
                                         </tr>
                                         {items.map((row) => (
                                             <tr key={row.product_id} className={row.counted !== undefined ? 'bg-green-50/40' : ''}>
@@ -213,9 +217,9 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                                                 <td className={`px-2 sm:px-4 py-2 text-right whitespace-nowrap text-xs sm:text-sm font-semibold ${row.ecart === null || Math.abs(row.ecart) < 0.001 ? 'text-gray-400' : row.ecart > 0 ? 'text-green-700' : 'text-red-700'}`}>
                                                     {row.ecart === null ? '—' : `${row.ecart > 0 ? '+' : ''}${formatNumber(row.ecart)}`}
                                                 </td>
-                                                <td className="hidden sm:table-cell px-4 py-2 text-right whitespace-nowrap text-gray-600">
+                                                {prix && <td className="hidden sm:table-cell px-4 py-2 text-right whitespace-nowrap text-gray-600">
                                                     {row.valeur === null || Math.abs(row.ecart) < 0.001 ? '—' : formatMAD(row.valeur)}
-                                                </td>
+                                                </td>}
                                             </tr>
                                         ))}
                                     </Fragment>
@@ -229,7 +233,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                                 <span className="font-semibold text-gray-900">{saisis.length}</span>{horsListe === 0 && <> / {lignes.length}</>} saisi(s)
                                 {horsListe > 0 && <span className="text-gray-400"> (dont {horsListe} hors de cette liste)</span>}
                                 {' · '}<span className="font-semibold text-gray-900">{ecarts.length}</span> écart(s)
-                                {ecarts.length > 0 && <> · valeur nette <span className={`font-semibold ${valeurNette < 0 ? 'text-red-700' : 'text-green-700'}`}>{formatMAD(valeurNette)}</span></>}
+                                {prix && ecarts.length > 0 && <> · valeur nette <span className={`font-semibold ${valeurNette < 0 ? 'text-red-700' : 'text-green-700'}`}>{formatMAD(valeurNette)}</span></>}
                             </div>
                             <div className="flex gap-2 shrink-0">
                                 {saisis.length > 0 && (
@@ -250,7 +254,7 @@ export default function Comptage({ auth, lignes, categories, categoryId, date })
                 <div className="p-6">
                     <h3 className="text-lg font-black text-gray-800">Enregistrer le comptage du {dateFr} ?</h3>
                     <p className="mt-2 text-sm text-gray-600">
-                        {saisis.length} produit(s) compté(s), {ecarts.length} écart(s){ecarts.length > 0 ? `, valeur nette ${formatMAD(valeurNette)}` : ''}.
+                        {saisis.length} produit(s) compté(s), {ecarts.length} écart(s){prix && ecarts.length > 0 ? `, valeur nette ${formatMAD(valeurNette)}` : ''}.
                         Chaque écart devient un ajustement du stock ; les produits non saisis ne changent pas.
                     </p>
                     <div className="mt-6 flex justify-end gap-3">

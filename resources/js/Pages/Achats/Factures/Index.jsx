@@ -13,6 +13,7 @@ import { peutSaisir } from '@/utils/acces';
 import { dateFr } from '@/utils/date';
 import { formatMAD as dh } from '@/utils/number';
 import SearchSelect from '@/Components/SearchSelect';
+import { UNIT_TYPE_LABELS } from '@/utils/stockLabels';
 const STATUT_CLASSES = { non_recue: 'bg-gray-200 text-gray-700', a_payer: 'bg-amber-100 text-amber-800', payee: 'bg-green-100 text-green-800' };
 // What a bill tied to the pointage does there.
 const POINTAGE = { ajoutee: ['→ coût pointage', 'bg-blue-50 text-blue-700'], controlee: ['contrôlée', 'bg-violet-50 text-violet-700'] };
@@ -64,6 +65,61 @@ function ASaisir({ mensuelles, mainOeuvre, controlees, periodes, canManage, onSa
     );
 }
 
+// The magasinier's réceptions no bill line prices yet (at the reference price until then), by
+// supplier and month: "Saisir la facture" opens a purchase bill with their products and quantities.
+function AValoriser({ receptions, derniersTypes, typesLignes, canManage, onSaisir }) {
+    const [ouvert, setOuvert] = useState(false);
+    if (receptions.length === 0) return null;
+    const parFournisseur = Object.values(receptions.reduce((acc, r) => {
+        const mois = r.supplier_id === null ? '' : r.date.slice(0, 7);
+        const cle = `${r.supplier_id ?? 'aucun'}-${mois}`;
+        (acc[cle] ??= { cle, supplier_id: r.supplier_id, fournisseur: r.fournisseur, mois, receptions: [] }).receptions.push(r);
+        return acc;
+    }, {})).sort((a, b) => (a.supplier_id === null) - (b.supplier_id === null) || String(a.fournisseur).localeCompare(String(b.fournisseur)) || a.mois.localeCompare(b.mois));
+    const nomMois = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    const saisir = (g) => {
+        const lignes = Object.values(g.receptions.reduce((acc, r) => {
+            (acc[r.product_id] ??= { product_id: r.product_id, quantite: 0, prix_unitaire: '' }).quantite += r.quantite;
+            return acc;
+        }, {})).map(l => ({ ...l, quantite: Math.round(l.quantite * 100) / 100 }));
+        const type = typesLignes.includes(derniersTypes[g.supplier_id]) ? derniersTypes[g.supplier_id] : 'achats';
+        onSaisir({ supplier_id: String(g.supplier_id), type, lignes });
+    };
+    const unite = (r) => UNIT_TYPE_LABELS[r.unit_type] || r.unit_type || '';
+
+    return (
+        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
+            <button type="button" onClick={() => setOuvert(o => !o)} className="w-full flex items-center justify-between gap-3 text-left">
+                <span className="text-sm font-black text-sky-900">
+                    Réceptions à valoriser : {receptions.length}
+                    <span className="block text-xs font-normal text-sky-800">Reçues au magasin sans facture saisie : comptées au prix de référence en attendant la facture.</span>
+                </span>
+                <span className="text-xs font-bold text-sky-900 shrink-0">{ouvert ? 'Masquer' : 'Voir'}</span>
+            </button>
+            {ouvert && (
+                <ul className="mt-2 divide-y divide-sky-200/70">
+                    {parFournisseur.map(g => (
+                        <li key={g.cle} className="py-2 flex items-start justify-between gap-3 text-sm text-sky-900">
+                            <span className="min-w-0 flex-1">
+                                <strong>{g.fournisseur ?? 'Sans fournisseur'}</strong>{g.mois && <span className="capitalize"> — {nomMois(g.mois)}</span>}
+                                {g.supplier_id === null && <span className="block text-xs text-sky-800">Aucune facture ne peut les valoriser : la réception n'indique pas de fournisseur.</span>}
+                                {g.receptions.map(r => (
+                                    <span key={r.id} className="block text-xs text-sky-800">
+                                        {dateFr(r.date)} · {r.produit} · {formatNumber(r.quantite)} {unite(r)}{r.numero_bl ? ` · BL ${r.numero_bl}` : ''}
+                                    </span>
+                                ))}
+                            </span>
+                            {canManage && g.supplier_id !== null && (
+                                <button type="button" onClick={() => saisir(g)} className="shrink-0 px-3 py-1 rounded-lg bg-white border border-sky-300 text-xs font-bold text-sky-900 hover:bg-sky-100">Saisir la facture</button>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
 const Statut = ({ l, statuts }) => (
     <span className={`inline-block text-[10px] font-black uppercase px-2 py-1 rounded whitespace-nowrap ${STATUT_CLASSES[l.statut]}`}>
         {statuts[l.statut]}{l.statut === 'payee' && l.date_paiement ? ` ${dateFr(l.date_paiement)}` : ''}
@@ -86,7 +142,7 @@ function Mois({ mois }) {
     );
 }
 
-export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, derniersTypes, types, typesPointage, statuts, periodes }) {
+export default function Factures({ auth, suivi, filtres, aSaisir, aValoriser = [], fournisseurs, derniersTypes, types, typesPointage, statuts, periodes, typesLignes = [], produits = [] }) {
     const canManage = peutSaisir(auth.user, 'achats');
     const [recherche, setRecherche] = useState(filtres.q || '');
     const [form, setForm] = useState(null); // { ligne } or { initial }
@@ -101,7 +157,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
     const { totaux, precedente } = suivi;
 
     const basculer = (l) => router.patch(route('achats.factures.statut', l.id), { statut: l.statut === 'payee' ? 'a_payer' : 'payee' }, { preserveScroll: true });
-    const formProps = { fournisseurs, derniersTypes, types, typesPointage, statuts, periodes };
+    const formProps = { fournisseurs, derniersTypes, types, typesPointage, statuts, periodes, typesLignes, produits };
     const confirmerSuppression = () => {
         setBusy(true);
         router.delete(route('achats.factures.destroy', supprimer.id), { preserveScroll: true, onFinish: () => { setBusy(false); setSupprimer(null); } });
@@ -177,6 +233,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
 
                     <ASaisir mensuelles={suivi.manquantes} mainOeuvre={aSaisir.main_oeuvre} controlees={aSaisir.controlees} periodes={periodes}
                         canManage={canManage} onSaisir={(initial) => setForm({ initial })} />
+                    <AValoriser receptions={aValoriser} derniersTypes={derniersTypes} typesLignes={typesLignes} canManage={canManage} onSaisir={(initial) => setForm({ initial })} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">

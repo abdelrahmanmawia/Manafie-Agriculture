@@ -12,10 +12,12 @@ import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
 import PhytoFields from '@/Components/PhytoFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 import SearchSelect from '@/Components/SearchSelect';
 
 export default function Index({ auth, products, categories, suppliers, unitTypes, employees, vehicles, blocs, sectors, parcelles, operations, vehicleMaintenanceLogs, exitTypes }) {
+    // The magasinier works in quantities: the prices are the responsable d'achat's (MasquerPrix).
+    const prix = voitPrix(auth.user);
     const [isCreating, setIsCreating] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -350,9 +352,9 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                 Statut
                                             </th>
-                                            <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                            {prix && <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                 Prix Unitaire
-                                            </th>
+                                            </th>}
                                             <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                                 Actif
                                             </th>
@@ -394,7 +396,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                                     {product.category?.name ?? 'Sans catégorie'}
                                                                     {' · '}<span className="font-semibold text-gray-800">{formatNumber(getCurrentStock(product))} {UNIT_TYPE_LABELS[product.unit_type] || product.unit_type}</span>
                                                                     {Number(product.min_stock_level) > 0 && <> / min {formatNumber(product.min_stock_level)}</>}
-                                                                    {product.unit_cost ? <> · {formatMAD(product.unit_cost)}</> : null}
+                                                                    {prix && product.unit_cost ? <> · {formatMAD(product.unit_cost)}</> : null}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -416,9 +418,9 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                             <span className={`text-sm font-medium ${stockStatus.textColor}`}>{stockStatus.status}</span>
                                                         </div>
                                                     </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
+                                                    {prix && <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 max-sm:!hidden">
                                                         {product.unit_cost ? formatMAD(product.unit_cost) : 'N/A'}
-                                                    </td>
+                                                    </td>}
                                                     <td className="px-6 py-4 whitespace-nowrap max-sm:!hidden">
                                                         <ToggleSwitch
                                                             checked={product.is_active}
@@ -609,8 +611,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                     <InputError message={errors.min_stock_level} className="mt-2" />
                                 </div>
 
-                                <div>
-                                    <InputLabel htmlFor="unit_cost" value="Coût Unitaire (MAD)" />
+                                {prix && <div>
+                                    <InputLabel htmlFor="unit_cost" value="Prix de référence (MAD)" />
                                     <TextInput
                                         id="unit_cost"
                                         type="number" inputMode="decimal" min="0"
@@ -621,7 +623,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                         placeholder="Ex: 15.50"
                                     />
                                     <InputError message={errors.unit_cost} className="mt-2" />
-                                </div>
+                                    <p className="mt-1 text-xs text-gray-500">Remplacé par le prix de la dernière facture où le produit figure.</p>
+                                </div>}
                             </div>
                         </div>
 
@@ -701,7 +704,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                             <InputError message={receiveForm.errors.quantity} className="mt-2" />
                                         </div>
 
-                                        <div>
+                                        {prix && <div>
                                             <InputLabel htmlFor="movement_unit_cost" value="Coût Unitaire (MAD)" />
                                             <TextInput
                                                 id="movement_unit_cost"
@@ -714,7 +717,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                                                 placeholder={movementModal.product.unit_cost ?? 'Ex: 15.50'}
                                             />
                                             <InputError message={receiveForm.errors.unit_cost} className="mt-2" />
-                                        </div>
+                                        </div>}
 
                                         <div>
                                             <InputLabel htmlFor="movement_date" value="Date *" />

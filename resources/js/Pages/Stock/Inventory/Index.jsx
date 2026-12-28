@@ -9,7 +9,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
-import { peutSaisir } from '@/utils/acces';
+import { peutSaisir, voitPrix } from '@/utils/acces';
 
 import { dateCourte as formatDate } from '@/utils/date';
 function getStockStatus(currentStock, minStock) {
@@ -23,6 +23,7 @@ function getStockStatus(currentStock, minStock) {
 }
 
 export default function Index({ auth, stockInventory, categories }) {
+    const prix = voitPrix(auth.user);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('');
     const [countingItem, setCountingItem] = useState(null);
@@ -124,7 +125,7 @@ export default function Index({ auth, stockInventory, categories }) {
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Quick Stats */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+                    <div className={`grid grid-cols-2 gap-2 sm:gap-4 ${prix ? 'md:grid-cols-3' : ''}`}>
                         <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Articles en Stock</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatInt(stockInventory.length)}</p>
@@ -133,10 +134,10 @@ export default function Index({ auth, stockInventory, categories }) {
                             <p className="text-xs sm:text-sm text-gray-500">Stock Faible</p>
                             <p className="text-lg sm:text-2xl font-bold text-red-600 mt-1">{formatInt(lowStockCount)}</p>
                         </div>
-                        <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
+                        {prix && <div className="col-span-2 md:col-span-1 bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-6">
                             <p className="text-xs sm:text-sm text-gray-500">Valeur Totale</p>
                             <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{formatMAD(totalValue)}</p>
-                        </div>
+                        </div>}
                     </div>
 
                     {/* Search & Category Filter */}

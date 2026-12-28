@@ -7,7 +7,7 @@ import DashboardHeader from '@/Components/DashboardHeader';
 import QuickActions from '@/Components/QuickActions';
 import AttentionList from '@/Components/AttentionList';
 import { formatInt, formatNumber, formatMAD } from '@/utils/number';
-import { peutConsulter } from '@/utils/acces';
+import { peutConsulter, voitPrix } from '@/utils/acces';
 
 // The chart's axis: "1ère déc." rather than the period's full label, and "260 k" rather than 260000.
 const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -169,7 +169,7 @@ export default function FarmDashboard({
                                 icon={<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />}
                             />
                         )}
-                        {canAccessStock && (
+                        {canAccessStock && voitPrix(auth.user) && (
                             <StatCard
                                 label="Sorties du mois"
                                 value={formatMAD(stockStats.sortiesMois, 0)}
