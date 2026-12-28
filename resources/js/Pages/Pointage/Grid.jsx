@@ -55,7 +55,9 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
         }
     };
     const [summaryData, setSummaryData] = useState({ bloc_matrices: {}, blocs: [], operations: [], days: [], daily_totals: {}, salaires: 0 });
-    const [isMobile, setIsMobile] = useState(false);
+    // From the first render: starting false drew the desktop table for a moment before
+    // the effect below switched a phone to Mode Terrain.
+    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
     // Opens on today when it falls in the period (the day being pointed), else its first day.
     // The local calendar day — toISOString() is UTC and gives yesterday's date before 1 a.m. here.
     const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
