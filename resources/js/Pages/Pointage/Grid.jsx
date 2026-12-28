@@ -679,11 +679,17 @@ export default function Grid({ auth, quinzaine, employees, operations, blocs, da
                         {!sansEquipeChoisie && !consultation && employees.length > 0 && (
                         <div className="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 mb-4 sticky top-[4.5rem] z-20">
                             <div className="grid grid-cols-2 gap-3">
-                                <select value={globalOperation} onChange={(e) => setGlobalOperation(e.target.value)} className="text-xs font-bold rounded-lg border-gray-100 bg-gray-50">
-                                    <option value="">-- Opération --</option>
-                                    {operations.map(op => <option key={op.id} value={op.id}>{op.name} {op.abbreviation ? `(${op.abbreviation})` : ''}</option>)}
-                                </select>
-                                <select value={globalBloc} onChange={(e) => setGlobalBloc(e.target.value)} className="text-xs font-bold rounded-lg border-gray-100 bg-gray-50">
+                                {/* Searchable like the day dialog: a phone's dropdown is only a long list. */}
+                                <div className="col-span-2">
+                                    <OperationPicker
+                                        id="grid_global_operation"
+                                        operations={operations}
+                                        value={globalOperation}
+                                        onChange={(id) => setGlobalOperation(id === '' ? '' : String(id))}
+                                        className="w-full text-xs font-bold rounded-lg border-gray-100 bg-gray-50"
+                                    />
+                                </div>
+                                <select value={globalBloc} onChange={(e) => setGlobalBloc(e.target.value)} className="col-span-2 text-xs font-bold rounded-lg border-gray-100 bg-gray-50">
                                     <option value="">-- Bloc --</option>
                                     {blocs.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                                 </select>

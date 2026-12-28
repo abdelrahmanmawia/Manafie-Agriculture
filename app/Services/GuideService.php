@@ -205,7 +205,7 @@ class GuideService
         $etapes = [
             $this->etape("Chaque matin, ouvrez « Aujourd'hui » : chaque équipe avec son effectif, ses présents et ses jours « à préciser ». Cliquez une équipe pour ouvrir sa grille.", 'pointage.today', "Aujourd'hui"),
             $this->etape("Dans la grille de l'équipe, « ✓ Présents » sur la colonne du jour marque toute l'équipe présente ; retirez ensuite les absents (cliquez la case → « Marquer absent »)."),
-            $this->etape("Donnez à chacun son opération et son bloc : case par case, ou « ≡ Répartir » sur le jour avec les effectifs par bloc et par opération. Une opération s'enregistre toujours avec son bloc."),
+            $this->etape("Donnez à chacun son opération et son bloc : case par case, ou « ≡ Répartir » sur le jour avec les effectifs par bloc et par opération. Une opération s'enregistre toujours avec son bloc. Sur le téléphone (Mode Terrain), tapez une partie de son nom ou de son abréviation pour la trouver."),
             $this->etape('Les heures supplémentaires se saisissent dans la case du jour ; un jour férié se marque depuis l\'en-tête du jour (toutes les divisions à la fois).'),
             $this->etape("En fin de quinzaine, sur « Quinzaines », vérifiez qu'il ne reste aucun jour « à préciser », puis clôturez la période.", 'pointage.quinzaines', 'Quinzaines'),
             $this->etape('Téléchargez les fichiers de la période : la fiche Excel de chaque division, « Paiement par équipe », « Fiche des jours »'.($verrou ? '.' : ' et « Excel transport ».'), 'pointage.quinzaines', 'Quinzaines'),
