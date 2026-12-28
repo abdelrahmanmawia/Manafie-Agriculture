@@ -221,7 +221,8 @@ export default function Authenticated({ user, header, children }) {
     // The phone's bottom bar (BottomNav): the pages of the domains this account runs (saisie) —
     // or, for one that only consults (the responsable), those it reads — taken in turn from each,
     // after the Accueil when it has one, four at most; "Menu" opens the rest. A super_admin gets
-    // the farm's day-to-day: Pointage and Stock.
+    // the farm's day-to-day: Pointage and Stock. The responsable follows the farm: Pointage and
+    // Stock first whatever it writes, then a domain it writes in (its bills), then the rest it reads.
     const pagesBarre = {
         pointage: [
             { label: "Aujourd'hui", href: 'pointage.today', match: 'pointage.today', icon: ICONS.inventory },
@@ -253,6 +254,12 @@ export default function Authenticated({ user, header, children }) {
         if (user.role === 'super_admin') return ['pointage', 'stock'];
         const tous = ['pointage', 'stock', 'technique', 'irrigation', 'achats'];
         const garder = (liste) => liste.filter((d) => d !== 'irrigation' || !liste.includes('technique'));
+        if (user.role === 'farm_manager') {
+            const lus = garder(tous.filter((d) => peutConsulter(user, d)));
+            const ferme = lus.filter((d) => d === 'pointage' || d === 'stock');
+            const ecrits = lus.filter((d) => !ferme.includes(d) && peutSaisir(user, d));
+            return [...ferme, ...ecrits, ...lus.filter((d) => !ferme.includes(d) && !ecrits.includes(d))];
+        }
         const saisis = garder(tous.filter((d) => peutSaisir(user, d)));
         return saisis.length > 0 ? saisis : garder(tous.filter((d) => peutConsulter(user, d)));
     })();
