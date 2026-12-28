@@ -110,7 +110,7 @@ class GuideService
 
         return [
             'etapes' => [
-                ['texte' => 'Pour trouver vite un ouvrier (nom, CIN), une quinzaine (« décembre », « 15/12 »), un produit, un véhicule, un fournisseur, une facture (son numéro), un ordre (« OT-12 ») ou une page : la loupe en haut, ou Ctrl+K sur un ordinateur. Elle ne montre que ce que votre compte peut ouvrir.'],
+                ['texte' => 'Pour trouver vite un ouvrier (nom, CIN), une quinzaine (« décembre », « 15/12 »), un produit, un véhicule, un fournisseur, une facture (son numéro ou sa désignation), un ordre (« OT-12 ») ou une page : la loupe en haut, ou Ctrl+K sur un ordinateur. Elle ne montre que ce que votre compte peut ouvrir.'],
                 ['texte' => 'Sur un ordinateur, la touche N ouvre le bouton « Nouveau » de la page (Nouvelle sortie, Nouvelle facture, Nouveau produit…, marqué d\'un petit N), « / » la recherche et Échap ferme une fenêtre.'],
                 ['texte' => 'Dans l\'application installée sur le téléphone, tirez la page vers le bas depuis le haut pour l\'actualiser, ou touchez « Actualiser la page » en bas du menu.'],
                 ['texte' => 'Installez l\'application : sur Android ou un ordinateur, « Installer l\'application » sur la page Notifications ; sur iPhone, dans Safari, Partager puis « Sur l\'écran d\'accueil ».', 'lien' => ['route' => 'notifications.index', 'params' => null, 'label' => 'Notifications']],
@@ -396,7 +396,7 @@ class GuideService
             ],
             'nePeutPas' => [],
             'etapes' => [
-                $this->etape('Chaque facture reçue : « Factures » → nouvelle facture (fournisseur, type, numéro, date, période facturée, HT / TVA / TTC, le fichier scanné).', 'achats.factures.index', 'Factures'),
+                $this->etape('Chaque facture reçue : « Factures » → nouvelle facture (fournisseur, type, numéro, date, sa désignation — ce qu\'elle couvre, en une ligne —, période facturée, HT / TVA / TTC, le fichier scanné).', 'achats.factures.index', 'Factures'),
                 $this->etape("La case « À saisir » liste les factures attendues qui manquent (électricité, eau, téléphone, main-d'œuvre, intérim, transport) : cliquez « Saisir ».", 'achats.factures.index', 'Factures'),
                 $this->etape('Changez le statut (non reçue / à payer / payée) directement dans la liste.', 'achats.factures.index', 'Factures'),
                 $this->etape("L'onglet « Main-d'œuvre & pointage » compare les factures d'intérim et de transport au calcul du pointage, et suit les contrats.", 'achats.main-oeuvre.index', "Main-d'œuvre & pointage"),

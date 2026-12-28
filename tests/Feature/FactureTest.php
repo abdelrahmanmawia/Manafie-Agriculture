@@ -59,13 +59,14 @@ class FactureTest extends TestCase
         $this->actingAs($this->acheteur)->post(route('achats.factures.store'), [
             'nouveau_fournisseur' => 'EAUX DU NORD', 'type' => 'eau', 'numero' => 'F-120', 'date_facture' => '2026-11-03',
             'periode_debut' => '2026-10-01', 'periode_fin' => '2026-10-31', 'montant_ht' => 1000, 'tva' => 70, 'montant_ttc' => 1070,
-            'statut' => 'a_payer', 'document' => UploadedFile::fake()->create('facture.pdf', 50, 'application/pdf'),
+            'designation' => '  Eau d\'irrigation octobre  ', 'statut' => 'a_payer', 'document' => UploadedFile::fake()->create('facture.pdf', 50, 'application/pdf'),
         ])->assertSessionHasNoErrors()->assertSessionHas('success');
 
         $f = Facture::with('supplier')->sole();
         $this->assertSame('EAUX DU NORD', $f->supplier->name);
         $this->assertSame($this->farm->id, $f->supplier->farm_id);
         $this->assertSame($this->acheteur->id, $f->saisi_par);
+        $this->assertSame("Eau d'irrigation octobre", $f->designation);
         $this->assertEqualsWithDelta(1070, $f->montant_ttc, 0.01);
         Storage::disk('local')->assertExists($f->document_path);
         // Shown in the browser; downloaded on request.
@@ -84,6 +85,7 @@ class FactureTest extends TestCase
         $this->assertEqualsWithDelta(1100, $f->montant_ttc, 0.01);
         $this->assertSame('2026-11-20', $f->date_paiement->toDateString());
         $this->assertNull($f->document_path);
+        $this->assertNull($f->designation);
     }
 
     public function test_the_amounts_and_the_same_bill_twice_are_checked(): void
@@ -138,8 +140,9 @@ class FactureTest extends TestCase
         $this->assertEqualsWithDelta(2300, $impayees['totaux']['ttc'], 0.01);
         $this->actingAs($this->acheteur)->get(route('achats.factures.index', ['statut' => 'impayees']))->assertOk()->assertSessionHasNoErrors();
 
-        // Searched by number or supplier, in part.
-        Facture::where('date_facture', '2026-10-05')->update(['numero' => 'EL-2026-10']);
+        // Searched by number, designation or supplier, in part.
+        Facture::where('date_facture', '2026-10-05')->update(['numero' => 'EL-2026-10', 'designation' => 'Consommation pompe forage']);
+        $this->assertSame(1, app(FactureService::class)->suivi($this->farm->id, ['q' => 'forage'])['totaux']['nombre']);
         $this->assertSame(1, app(FactureService::class)->suivi($this->farm->id, ['q' => '2026-10'])['totaux']['nombre']);
         $this->assertSame(1, app(FactureService::class)->suivi($this->farm->id, ['q' => 'eaux'])['totaux']['nombre']);
         $this->assertSame(0, app(FactureService::class)->suivi($this->farm->id, ['q' => 'introuvable'])['totaux']['nombre']);
@@ -281,7 +284,7 @@ class FactureTest extends TestCase
 
     public function test_the_workbook_adds_up_the_bills(): void
     {
-        $this->facture(['date_facture' => '2026-01-10', 'montant_ttc' => 1000, 'numero' => 'A1']);
+        $this->facture(['date_facture' => '2026-01-10', 'montant_ttc' => 1000, 'numero' => 'A1', 'designation' => 'Engrais NPK 20-20-20']);
         $this->facture(['date_facture' => '2026-10-05', 'montant_ttc' => 1500.5, 'type' => 'eau']);
 
         $wb = IOFactory::load($this->actingAs($this->acheteur)->get(route('achats.factures.export', ['annee' => 2026]))->assertOk()->baseResponse->getFile()->getPathname());
@@ -297,7 +300,9 @@ class FactureTest extends TestCase
             $this->fail("no TOTAL on {$sheet}");
         };
         [$ws, $r] = $total('FACTURES');
-        $this->assertEqualsWithDelta(2500.5, $ws->getCell("H{$r}")->getCalculatedValue(), 0.01);
+        $this->assertEqualsWithDelta(2500.5, $ws->getCell("I{$r}")->getCalculatedValue(), 0.01);
+        $this->assertSame('Désignation', $ws->getCell('E4')->getValue());
+        $this->assertSame('Engrais NPK 20-20-20', $ws->getCell('E5')->getValue());
         [$ws, $r] = $total('RÉCAP');
         $this->assertEqualsWithDelta(2500.5, $ws->getCell("N{$r}")->getCalculatedValue(), 0.01);
         $this->assertEqualsWithDelta(1000, $ws->getCell("B{$r}")->getCalculatedValue(), 0.01);

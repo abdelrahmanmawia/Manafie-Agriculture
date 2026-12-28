@@ -43,7 +43,7 @@ class RechercheTest extends TestCase
         Equipe::create(['farm_id' => $this->farm->id, 'name' => 'FATIMA EQUIPE', 'is_active' => true]);
         Product::create(['farm_id' => $this->farm->id, 'name' => 'FATIMA BIO engrais', 'unit_type' => 'kg', 'min_stock_level' => 0, 'unit_cost' => 10, 'is_active' => true]);
         $fournisseur = Supplier::create(['farm_id' => $this->farm->id, 'name' => 'FATIMA SERVICES', 'is_active' => true]);
-        Facture::create(['farm_id' => $this->farm->id, 'supplier_id' => $fournisseur->id, 'type' => 'electricite', 'numero' => 'FA-2026-77', 'date_facture' => '2026-10-20', 'date_ref' => '2026-10-20', 'montant_ttc' => 120, 'statut' => 'a_payer']);
+        Facture::create(['farm_id' => $this->farm->id, 'supplier_id' => $fournisseur->id, 'type' => 'electricite', 'numero' => 'FA-2026-77', 'designation' => 'Entretien transformateur', 'date_facture' => '2026-10-20', 'date_ref' => '2026-10-20', 'montant_ttc' => 120, 'statut' => 'a_payer']);
 
         // Another farm's of the same name are never listed.
         $autre = Farm::create(['name' => 'Autre']);
@@ -81,6 +81,8 @@ class RechercheTest extends TestCase
         $this->assertSame(['FATIMA SERVICES'], $groupes['fournisseur']);
         $this->assertSame(['N° FA-2026-77 · FATIMA SERVICES'], $groupes['facture']);
         $this->assertArrayNotHasKey('quinzaine', $groupes);
+        // A bill is also found by what it is for.
+        $this->assertSame(['facture' => ['N° FA-2026-77 · FATIMA SERVICES']], $this->groupes($admin, 'transformateur'));
     }
 
     public function test_un_super_admin_sans_ferme_active_ne_trouve_rien(): void

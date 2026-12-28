@@ -21,7 +21,7 @@ export const selonContrat = (termes, nuit, jour) => {
 };
 
 const vide = {
-    supplier_id: '', nouveau_fournisseur: '', type: 'electricite', numero: '', date_facture: '', periode_debut: '', periode_fin: '',
+    supplier_id: '', nouveau_fournisseur: '', type: 'electricite', numero: '', designation: '', date_facture: '', periode_debut: '', periode_fin: '',
     jours_nuit: '', jours_jour: '', montant_ht: '', tva: '', montant_ttc: '', statut: 'a_payer', date_paiement: '', notes: '',
     document: null, remove_document: false,
 };
@@ -159,6 +159,11 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                         <Label htmlFor="f_date">Date de la facture{effet ? ' (si reçue)' : ''}</Label>
                         <input id="f_date" type="date" className={champ} value={data.date_facture} onChange={e => setData('date_facture', e.target.value)} />
                         <Err>{errors.date_facture}</Err>
+                    </div>
+                    <div className="sm:col-span-2">
+                        <Label htmlFor="f_designation">Désignation <span className="font-normal text-gray-500">(optionnel — ce que couvre la facture)</span></Label>
+                        <input id="f_designation" type="text" maxLength={255} placeholder="ex. Engrais NPK 20-20-20 — 50 sacs" className={champ} value={data.designation} onChange={e => setData('designation', e.target.value)} />
+                        <Err>{errors.designation}</Err>
                     </div>
                     {!effet && (
                         <div className="sm:col-span-2">

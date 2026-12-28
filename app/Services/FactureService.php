@@ -96,6 +96,7 @@ class FactureService
             ->when($filtres['supplier_id'] ?? null, fn ($q, $s) => $q->where('supplier_id', $s))
             ->when($filtres['statut'] ?? null, fn ($q, $s) => $s === self::IMPAYEES ? $q->where('statut', '!=', 'payee') : $q->where('statut', $s))
             ->when(trim((string) ($filtres['q'] ?? '')), fn ($q, $texte) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$texte}%")
+                ->orWhere('designation', 'like', "%{$texte}%")
                 ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$texte}%"))));
 
         $factures = $base()->with('supplier:id,name')->whereYear('date_ref', $annee)
@@ -198,6 +199,7 @@ class FactureService
             'type_label' => self::TYPES[$f->type] ?? $f->type,
             'pointage' => self::pointage($f->type),
             'numero' => $f->numero,
+            'designation' => $f->designation,
             'date_facture' => $f->date_facture?->toDateString(),
             'date_ref' => $f->date_ref->toDateString(),
             'periode_debut' => $f->periode_debut?->toDateString(),

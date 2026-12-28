@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Facture extends Model
 {
     protected $fillable = [
-        'farm_id', 'supplier_id', 'type', 'numero', 'date_facture', 'date_ref', 'periode_debut', 'periode_fin',
+        'farm_id', 'supplier_id', 'type', 'numero', 'designation', 'date_facture', 'date_ref', 'periode_debut', 'periode_fin',
         'jours_nuit', 'jours_jour', 'prix_nuit', 'prix_jour', 'forfait', 'effectif_nuit', 'effectif_jour',
         'montant_ht', 'tva', 'montant_ttc', 'statut', 'date_paiement', 'document_path', 'document_name',
         'notes', 'saisi_par',

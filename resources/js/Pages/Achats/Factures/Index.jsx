@@ -126,7 +126,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
                     <Onglets user={auth.user} actif="factures" />
                     <form data-sans-garde className="flex gap-2" onSubmit={(e) => { e.preventDefault(); filtrer({ q: recherche.trim() }); }}>
-                        <input type="search" aria-label="Rechercher" className="flex-1 min-w-0 rounded-lg border-gray-300 text-sm" placeholder="N° de facture ou fournisseur…"
+                        <input type="search" aria-label="Rechercher" className="flex-1 min-w-0 rounded-lg border-gray-300 text-sm" placeholder="N° de facture, désignation ou fournisseur…"
                             value={recherche} onChange={e => { setRecherche(e.target.value); if (e.target.value === '' && filtres.q) filtrer({ q: '' }); }} />
                         <button type="submit" className="px-4 py-2 rounded-lg bg-gray-800 text-white text-sm font-bold">Rechercher</button>
                     </form>
@@ -214,6 +214,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                                                 {l.type_label}{l.numero ? ` · n° ${l.numero}` : ''}
                                                 {l.pointage && <span className={`ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${POINTAGE[l.pointage][1]}`}>{POINTAGE[l.pointage][0]}</span>}
                                             </div>
+                                            {l.designation && <div className="text-xs text-gray-700 line-clamp-2">{l.designation}</div>}
                                             <div className="text-xs text-gray-500">{l.periode || (l.date_facture ? dateFr(l.date_facture) : '')}</div>
                                         </div>
                                         <div className="text-right shrink-0">
@@ -255,7 +256,10 @@ export default function Factures({ auth, suivi, filtres, aSaisir, fournisseurs, 
                                     {suivi.lignes.map(l => (
                                         <tr key={l.id} className="hover:bg-gray-50">
                                             <td className="px-4 py-3 whitespace-nowrap text-gray-600">{l.date_facture ? dateFr(l.date_facture) : '—'}</td>
-                                            <td className="px-4 py-3 font-semibold text-gray-800"><Link href={route('achats.fournisseurs.show', l.supplier_id)} className="hover:underline">{l.fournisseur}</Link></td>
+                                            <td className="px-4 py-3 max-w-xs">
+                                                <Link href={route('achats.fournisseurs.show', l.supplier_id)} className="font-semibold text-gray-800 hover:underline">{l.fournisseur}</Link>
+                                                {l.designation && <div className="text-xs text-gray-500 line-clamp-2" title={l.designation}>{l.designation}</div>}
+                                            </td>
                                             <td className="px-4 py-3 text-gray-700">
                                                 {l.type_label}
                                                 {l.pointage && <div><span className={`text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${POINTAGE[l.pointage][1]}`}>{POINTAGE[l.pointage][0]}</span></div>}

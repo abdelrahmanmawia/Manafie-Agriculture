@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * The search box at the top of every page (Components/RechercheGlobale.jsx): what the account
@@ -235,18 +236,20 @@ class RechercheService
             ])->all();
     }
 
-    /** By its number or its supplier: opens the bills of its year, searched for that number. */
+    /** By its number, its designation or its supplier: opens the bills of its year, searched for that number. */
     private function factures(int $farmId, string $texte): array
     {
         $like = '%'.addcslashes($texte, '%_\\').'%';
         $factures = Facture::with('supplier:id,name')->where('farm_id', $farmId)
             ->where(fn ($q) => $q->where('numero', 'like', $like)
+                ->orWhere('designation', 'like', $like)
                 ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', $like)))
             ->orderByDesc('date_ref')->orderByDesc('id')->limit(self::PAR_TYPE)->get();
 
         return $factures->map(fn (Facture $f) => [
             'titre' => 'N° '.$f->numero.' · '.($f->supplier?->name ?? '—'),
             'detail' => collect([
+                $f->designation ? Str::limit($f->designation, 60) : null,
                 $f->date_facture?->format('d/m/Y'),
                 number_format((float) $f->montant_ttc, 2, ',', ' ').' DH',
                 FactureService::TYPES[$f->type] ?? null,
