@@ -12,6 +12,7 @@ import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, ALERT_TYPE_LABELS, MOVEMENT_TYPE_LABELS } from '@/utils/stockLabels';
 import PhytoFields from '@/Components/PhytoFields';
+import EngraisFields, { compositionForm, libelleComposition } from '@/Components/EngraisFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir, voitPrix } from '@/utils/acces';
 
@@ -34,6 +35,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
         unit_cost: product.unit_cost || '',
         matiere_active: product.matiere_active || '',
         dar_jours: product.dar_jours ?? '',
+        composition: compositionForm(product.composition),
+        densite: product.densite ?? '',
         is_active: product.is_active,
     });
 
@@ -66,6 +69,8 @@ export default function Show({ auth, product, categories, unitTypes }) {
             unit_cost: product.unit_cost || '',
             matiere_active: product.matiere_active || '',
             dar_jours: product.dar_jours ?? '',
+            composition: compositionForm(product.composition),
+            densite: product.densite ?? '',
             is_active: product.is_active,
         });
         setImagePreview(null);
@@ -216,6 +221,13 @@ export default function Show({ auth, product, categories, unitTypes }) {
                                                 />
                                             </div>
                                         </div>
+                                        {product.category?.is_engrais && (
+                                            <p className="text-sm text-emerald-800 mt-2">
+                                                {libelleComposition(product.composition)
+                                                    ? <>Composition : <b>{libelleComposition(product.composition)}</b>{product.densite ? ` · densité ${String(product.densite).replace('.', ',')} kg/L` : ''}</>
+                                                    : <span className="text-gray-500">Composition non renseignée (Modifier) : sans elle, ses unités ne sont pas comptées.</span>}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
                                 <div className={`shrink-0 px-3 py-1 sm:px-4 sm:py-2 rounded-lg ${stockStatus.bgColor}`}>
@@ -549,6 +561,7 @@ export default function Show({ auth, product, categories, unitTypes }) {
                         </div>
 
                         <PhytoFields idPrefix="edit" category={categories.find((c) => String(c.id) === String(editForm.data.category_id))} form={editForm} />
+                        <EngraisFields idPrefix="edit" category={categories.find((c) => String(c.id) === String(editForm.data.category_id))} form={editForm} unitType={editForm.data.unit_type} />
 
                         <div className="flex items-center justify-between bg-gray-50 rounded-xl p-4">
                             <div>

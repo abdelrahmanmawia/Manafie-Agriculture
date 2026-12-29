@@ -15,6 +15,7 @@ import useListFilters from '@/utils/useListFilters';
 import { dateFr } from '@/utils/date';
 import { formatMAD as dh } from '@/utils/number';
 import SearchSelect from '@/Components/SearchSelect';
+import { ELEMENTS } from '@/Components/EngraisFields';
 const today = () => new Date().toISOString().slice(0, 10);
 const unite = (u) => UNIT_TYPE_LABELS[u] || u || '';
 const STATUT_CLASSES = { prevu: 'bg-amber-100 text-amber-800', execute: 'bg-green-100 text-green-800', annule: 'bg-gray-200 text-gray-600' };
@@ -29,6 +30,24 @@ const quantite = (dose, doseUnite, surface, bouillie) => {
     const d = Number(dose) || 0;
     const q = doseUnite === 'ha' ? d * surface : doseUnite === 'hl' ? d * (Number(bouillie) || 0) * surface / 100 : d;
     return Math.round(q * 100) / 100;
+};
+
+// Same rule as CompositionEngraisService::poidsKg(): kg, tonnes, or litres × density.
+const poidsKg = (p, q) => (p.unit_type === 'kg' ? q : p.unit_type === 'tonnes' ? q * 1000 : p.unit_type === 'liters' && p.densite > 0 ? q * p.densite : null);
+
+/** kg/ha of each element the order's engrais bring, and the engrais that can't be counted. */
+const unitesPrevues = (lignes, produit, surface, bouillie) => {
+    const kg = {};
+    const manquants = [];
+    for (const l of lignes) {
+        const p = produit(l.product_id);
+        if (!p?.is_engrais || !(Number(l.dose) > 0) || !(surface > 0)) continue;
+        const poids = poidsKg(p, quantite(l.dose, l.dose_unite, surface, bouillie));
+        const composition = p.composition ?? {};
+        if (poids === null || !Object.keys(composition).length) { manquants.push(p.name); continue; }
+        for (const [code, pct] of Object.entries(composition)) kg[code] = (kg[code] ?? 0) + poids * pct / 100 / surface;
+    }
+    return { elements: ELEMENTS.filter(([code]) => kg[code] > 0).map(([code, label]) => [label, kg[code]]), manquants };
 };
 
 const LIGNE_VIDE = { product_id: '', dose: '', dose_unite: 'ha', dar_jours: '' };
@@ -245,6 +264,16 @@ function OrdreForm({ show, onClose, ordre, blocs, sectors, products, employees, 
                             );
                         })}
                     </div>
+                    {(() => {
+                        const u = unitesPrevues(data.produits, produit, surface, data.bouillie_l_ha);
+                        if (!u.elements.length && !u.manquants.length) return null;
+                        return (
+                            <div className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+                                {u.elements.length > 0 && <p>Unités prévues / ha : <b>{u.elements.map(([label, v]) => `${label} ${formatNumber(v, 1)}`).join(' · ')}</b></p>}
+                                {u.manquants.length > 0 && <p className="text-xs text-amber-800 mt-0.5">Sans composition (ou densité) : {u.manquants.join(', ')}</p>}
+                            </div>
+                        );
+                    })()}
                     {prix && cout > 0 && <p className="text-sm text-gray-700 mt-2 text-right">Coût estimé : <b>{dh(cout)}</b> ({dh(surface ? cout / surface : 0)} / ha)</p>}
                 </div>
 
@@ -379,6 +408,7 @@ function AnnulerForm({ ordre, onClose }) {
 export default function Traitements({ auth, ordres, filters, blocs, sectors, products, employees, types, unites, statuts, darEnCours, aServir }) {
     const technicien = peutSaisir(auth.user, 'technique');
     const magasinier = peutSaisir(auth.user, 'stock');
+    const prix = voitPrix(auth.user); // the cost column: MasquerPrix sends no cost to the others
     const { errors } = usePage().props;
     const { values, set, reset, active } = useListFilters('technique.traitements.index', filters);
     const [form, setForm] = useState(null); // { ordre } — null ordre: a new one

@@ -292,6 +292,7 @@ class GuideService
                 "Une réception ne s'annule que tant que rien n'en est sorti.",
                 "Les sorties d'un ordre de traitement ne se touchent que par « Annuler l'exécution ».",
                 "Un produit n'est « faible » que s'il a un stock minimum : fixez-le sur la fiche produit.",
+                "Un engrais compte dans les unités fertilisantes (N, P₂O₅, K₂O…) une fois sa composition saisie sur sa fiche (et sa densité s'il est en litres).",
                 'Un plein sans relevé du compteur fausse la consommation du véhicule.',
             ],
         ];
@@ -307,7 +308,7 @@ class GuideService
             'etapes' => [
                 $this->etape('Le tableau de bord : stock faible, valeur du stock, sorties du mois.', 'stock.dashboard', 'Tableau de bord'),
                 $this->etape('« Inventaire » donne chaque produit en stock et sa valeur.', 'stock.inventory.index', 'Inventaire'),
-                $this->etape('« Rapports » : suivi des engrais, coût par hectare et par véhicule, rotation du stock.', 'stock.reports.index', 'Rapports'),
+                $this->etape('« Rapports » : suivi des engrais (avec les unités fertilisantes par bloc et par hectare), coût par hectare et par véhicule, rotation du stock.', 'stock.reports.index', 'Rapports'),
             ],
             'regles' => [],
         ];
@@ -325,6 +326,7 @@ class GuideService
             'nePeutPas' => ["Exécuter un ordre : c'est le magasinier qui sort les produits."],
             'etapes' => [
                 $this->etape('« Ordres de traitement » → nouvel ordre : un bloc (ses secteurs ou tout le bloc), chaque produit avec sa dose (/ ha, / hl de bouillie ou au total). La quantité se calcule seule.', 'technique.traitements.index', 'Ordres de traitement'),
+                $this->etape("Un ordre d'engrais affiche les unités prévues par hectare (N, P₂O₅, K₂O…), d'après la composition de chaque engrais."),
                 $this->etape("Imprimez l'ordre en PDF pour le faire signer ; le magasinier l'exécute avec les quantités réelles."),
                 $this->etape('Le registre des traitements (Excel) liste les ordres exécutés sur une période et la date de récolte possible.', 'technique.traitements.index', 'Ordres de traitement'),
                 $this->etape("Chaque jour, la feuille d'irrigation : compteur début et fin, pluie, températures, irrigateurs, secteurs arrosés et leurs heures.", 'technique.irrigation.index', 'Irrigation'),

@@ -21,6 +21,8 @@ class Product extends Model
         'unit_cost',
         'matiere_active',
         'dar_jours',
+        'composition',
+        'densite',
         'is_active',
     ];
 
@@ -28,6 +30,8 @@ class Product extends Model
         'min_stock_level' => 'decimal:2',
         'unit_cost' => 'decimal:2',
         'is_active' => 'boolean',
+        'composition' => 'array',
+        'densite' => 'float',
     ];
 
     protected $appends = ['image_url'];

@@ -37,6 +37,101 @@ function LigneGroupe({ colSpan, children }) {
     );
 }
 
+const part = (p) => `${formatNumber(p, 0)} %`;
+
+/**
+ * The fertilising units the sorties brought (SuiviEngraisService::unites()): per element, kg on
+ * each bloc with kg/ha under it, where they came from; month by month; and the engrais left out
+ * (no composition or density) so the totals aren't read as whole.
+ */
+function UnitesFertilisantes({ unites, blocHeads }) {
+    const { elements = [], par_mois: parMois = [], manquants = [] } = unites ?? {};
+    if (elements.length === 0 && manquants.length === 0) return null;
+
+    return (
+        <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-gray-100">
+                <h3 className="text-lg font-black text-gray-800 uppercase tracking-tighter">Unités fertilisantes</h3>
+                <p className="text-sm text-gray-500 mt-1">Kg de chaque élément apporté sur chaque bloc (quantité × teneur de l'engrais) et, dessous, les unités par hectare.</p>
+            </div>
+            {manquants.length > 0 && (
+                <div className="mx-4 sm:mx-5 mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+                    <p className="font-bold">Non comptés — composition à compléter :</p>
+                    <ul className="mt-1 space-y-0.5">
+                        {manquants.map((m) => (
+                            <li key={m.product_id}>
+                                <Link href={route('stock.products.show', m.product_id)} className="font-semibold underline hover:text-amber-700">{m.engrais}</Link>
+                                {' '}({formatNumber(m.quantite)} {unite(m.unit_type)}) : {m.raison}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {elements.length > 0 && (
+                <div className="overflow-x-auto mt-4 sm:mt-0">
+                    <table className="min-w-full border-collapse">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className={`${th} text-left bg-gray-50 ${fixe}`}>Élément</th>
+                                {blocHeads}
+                                <th className={`${th} text-center`}>Total ferme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {elements.map((e) => (
+                                <tr key={e.element}>
+                                    <td className={`${td} bg-white ${fixe}`}>
+                                        <span className="font-bold text-gray-900">{e.label}</span>
+                                        <span className="block text-[11px] text-gray-500 leading-tight">
+                                            {e.sources.slice(0, 3).map((s) => `${s.engrais} ${part(s.part)}`).join(' · ')}
+                                            {e.sources.length > 3 && ' …'}
+                                        </span>
+                                    </td>
+                                    {e.quantites.map((q, b) => (
+                                        <td key={b} className={`${td} text-center`}>
+                                            <span className="text-gray-800">{qte(q)}</span>
+                                            {q > 0 && e.doses[b] != null && <span className="block text-xs text-emerald-700">{formatNumber(e.doses[b])} U/ha</span>}
+                                        </td>
+                                    ))}
+                                    <td className={`${td} text-center`}>
+                                        <span className="font-semibold text-gray-900">{formatNumber(e.total)} kg</span>
+                                        {e.dose_totale != null && <span className="block text-xs text-emerald-700">{formatNumber(e.dose_totale)} U/ha</span>}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+            {parMois.length > 0 && (
+                <div className="overflow-x-auto border-t border-gray-100">
+                    <p className="px-4 sm:px-5 pt-3 text-sm font-bold text-gray-700">Par mois (kg/ha)</p>
+                    <table className="min-w-full border-collapse mt-2">
+                        <thead className="bg-gray-50">
+                            <tr>
+                                <th className={`${th} text-left bg-gray-50 ${fixe}`}>Mois</th>
+                                <th className={`${th} text-left`}>Élément</th>
+                                {blocHeads}
+                                <th className={`${th} text-center`}>Ferme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {parMois.map((l, i) => (
+                                <tr key={`${l.mois}-${l.element}`} className={i > 0 && parMois[i - 1].mois !== l.mois ? 'border-t-2 border-gray-300' : ''}>
+                                    <td className={`${td} bg-white capitalize whitespace-nowrap text-gray-700 ${fixe}`}>{span(parMois, i, 'mois') > 0 ? moisFr(l.mois) : ''}</td>
+                                    <td className={`${td} font-bold text-gray-900`}>{l.label}</td>
+                                    {l.doses.map((d, b) => <td key={b} className={`${td} text-center text-gray-700`}>{l.quantites[b] > 0 && d != null ? formatNumber(d) : qte(l.quantites[b])}</td>)}
+                                    <td className={`${td} text-center font-semibold text-gray-900`}>{l.dose_totale != null ? formatNumber(l.dose_totale) : formatNumber(l.total)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+        </div>
+    );
+}
+
 function Kpi({ label, value, hint }) {
     return (
         <div className="bg-white shadow-sm rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 sm:p-5">
@@ -78,7 +173,7 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                         </Link>
                         <div>
                             <h2 className="font-bold text-xl sm:text-2xl text-gray-900 tracking-tight leading-tight">Suivi des engrais</h2>
-                            <p className="text-sm text-gray-500 mt-1">Les sorties d'engrais par jour et par bloc, la dose par hectare et le coût</p>
+                            <p className="text-sm text-gray-500 mt-1">Les sorties d'engrais par jour et par bloc, la dose et les unités par hectare, le coût</p>
                         </div>
                     </div>
                     <a
@@ -201,6 +296,8 @@ export default function SuiviEngrais({ auth, suivi, period }) {
                             </div>
                         </div>
                     )}
+
+                    <UnitesFertilisantes unites={suivi.unites} blocHeads={blocHeads} />
 
                     {parMois.length > 0 && (
                         <div className="bg-white shadow-sm sm:rounded-2xl border border-gray-100 overflow-hidden">

@@ -80,6 +80,78 @@ class SuiviEngraisService
             'cout_ha' => $surface > 0 ? $coutTotal / $surface : null,
             'par_mois' => $parMois->all(),
             'jours' => $lignes->pluck('date')->unique()->count(),
+            'unites' => self::unites($entries, $blocs, $columnOf),
+        ];
+    }
+
+    /**
+     * The fertilising units the sorties brought (CompositionEngraisService): per element, kg on
+     * each bloc, total, kg/ha (a bloc over its own area, the total over the farm's), which engrais
+     * they came from; month by month when the period spans several; and the engrais that went out
+     * without a composition (or a density) to count, so the totals aren't read as whole.
+     */
+    private static function unites(Collection $entries, Collection $blocs, callable $columnOf): array
+    {
+        $colonnes = $blocs->count();
+        $surface = $blocs->sum('area_ha');
+        $parElement = [];
+        $parMois = [];
+        $manquants = [];
+        foreach ($entries as $entry) {
+            $product = $entry->product;
+            if ($raison = CompositionEngraisService::manque($product)) {
+                $manquants[$product->id] ??= ['engrais' => $product->name, 'raison' => $raison, 'unit_type' => $product->unit_type, 'quantite' => 0.0, 'product_id' => $product->id];
+                $manquants[$product->id]['quantite'] += (float) $entry->quantity;
+
+                continue;
+            }
+            $colonne = $columnOf($entry);
+            foreach (CompositionEngraisService::unites($product, (float) $entry->quantity) as $code => $kg) {
+                $parElement[$code]['quantites'] ??= array_fill(0, $colonnes, 0.0);
+                $parElement[$code]['quantites'][$colonne] += $kg;
+                $parElement[$code]['sources'][$product->name] = ($parElement[$code]['sources'][$product->name] ?? 0) + $kg;
+                $cle = $entry->date->format('Y-m').'|'.$code;
+                $parMois[$cle] ??= array_fill(0, $colonnes, 0.0);
+                $parMois[$cle][$colonne] += $kg;
+            }
+        }
+
+        $ligne = function (string $code, array $quantites) use ($blocs, $surface) {
+            $total = array_sum($quantites);
+
+            return [
+                'element' => $code,
+                'label' => CompositionEngraisService::ELEMENTS[$code],
+                'quantites' => $quantites,
+                'total' => $total,
+                'doses' => $blocs->map(fn ($bloc, $i) => $bloc['area_ha'] > 0 ? $quantites[$i] / $bloc['area_ha'] : null)->all(),
+                'dose_totale' => $surface > 0 ? $total / $surface : null,
+            ];
+        };
+        $ordre = array_flip(array_keys(CompositionEngraisService::ELEMENTS));
+
+        $elements = collect($parElement)
+            ->sortBy(fn ($e, $code) => $ordre[$code])
+            ->map(function ($e, $code) use ($ligne) {
+                $total = array_sum($e['quantites']);
+                arsort($e['sources']);
+
+                return $ligne($code, $e['quantites']) + ['sources' => collect($e['sources'])
+                    ->map(fn ($kg, $nom) => ['engrais' => $nom, 'kg' => $kg, 'part' => $total > 0 ? $kg / $total * 100 : 0])
+                    ->values()->all()];
+            })->values();
+
+        $mois = collect($parMois)->keys()->map(fn ($cle) => explode('|', $cle)[0])->unique();
+
+        return [
+            'elements' => $elements->all(),
+            'par_mois' => $mois->count() > 1
+                ? collect($parMois)
+                    ->sortBy(fn ($q, $cle) => explode('|', $cle)[0].sprintf('%02d', $ordre[explode('|', $cle)[1]]))
+                    ->map(fn ($quantites, $cle) => $ligne(explode('|', $cle)[1], $quantites) + ['mois' => explode('|', $cle)[0]])
+                    ->values()->all()
+                : [],
+            'manquants' => collect($manquants)->sortBy('engrais')->values()->all(),
         ];
     }
 

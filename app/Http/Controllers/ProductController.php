@@ -15,6 +15,7 @@ use App\Models\Sector;
 use App\Models\Supplier;
 use App\Models\Vehicle;
 use App\Models\VehicleMaintenanceLog;
+use App\Services\CompositionEngraisService;
 use App\Services\StockAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,29 @@ use Inertia\Inertia; // Import Inertia
 
 class ProductController extends Controller
 {
+    /** A fertiliser's content (% by weight of each element) and a liquid's density. */
+    private const REGLES_COMPOSITION = [
+        'composition' => 'nullable|array',
+        'composition.*' => 'nullable|numeric|min:0|max:100',
+        'densite' => 'nullable|numeric|min:0.5|max:3',
+    ];
+
+    /** The composition to store: only on an engrais, its elements adding up to 100 % at most. */
+    private function composition(Request $request, int $categoryId): ?array
+    {
+        $composition = CompositionEngraisService::normaliser($request->input('composition'));
+        if (! $composition || ! ProductCategory::whereKey($categoryId)->value('is_engrais')) {
+            return null;
+        }
+        if (array_sum($composition) > 100) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'composition' => 'Les teneurs dépassent 100 % ('.round(array_sum($composition), 2).' %) : vérifiez l\'étiquette.',
+            ]);
+        }
+
+        return $composition;
+    }
+
     private function categoriesFor(?int $farmId)
     {
         return ProductCategory::when($farmId, fn ($q) => $q->where('farm_id', $farmId))
@@ -125,9 +149,11 @@ class ProductController extends Controller
             'unit_cost' => 'nullable|numeric|min:0',
             'matiere_active' => 'nullable|string|max:255',
             'dar_jours' => 'nullable|integer|min:0|max:365',
+            ...self::REGLES_COMPOSITION,
             'is_active' => 'boolean',
             'image' => 'nullable|image|max:5120',
         ]);
+        $composition = $this->composition($request, (int) $validated['category_id']);
 
         $product = Product::create([
             'farm_id' => $farmId,
@@ -139,6 +165,8 @@ class ProductController extends Controller
             'unit_cost' => $validated['unit_cost'] ?? null,
             'matiere_active' => $validated['matiere_active'] ?? null,
             'dar_jours' => $validated['dar_jours'] ?? null,
+            'composition' => $composition,
+            'densite' => $validated['densite'] ?? null,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
@@ -204,8 +232,12 @@ class ProductController extends Controller
             // true/false/0/1/'0'/'1'), so accept them here and coerce via $request->boolean()
             // rather than trusting the raw validated value ((bool)"false" is true in PHP).
             'is_active' => ['sometimes', Rule::in([true, false, 0, 1, '0', '1', 'true', 'false'])],
+            ...self::REGLES_COMPOSITION,
             'image' => 'nullable|image|max:5120',
         ]);
+        if ($request->has('composition')) {
+            $validated['composition'] = $this->composition($request, (int) ($validated['category_id'] ?? $product->category_id));
+        }
 
         if (array_key_exists('is_active', $validated)) {
             $validated['is_active'] = $request->boolean('is_active');

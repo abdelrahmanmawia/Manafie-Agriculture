@@ -11,6 +11,7 @@ import ToggleSwitch from '@/Components/ToggleSwitch';
 import { formatNumber, formatMAD } from '@/utils/number';
 import { UNIT_TYPE_LABELS, meterLabel } from '@/utils/stockLabels';
 import PhytoFields from '@/Components/PhytoFields';
+import EngraisFields, { compositionForm } from '@/Components/EngraisFields';
 import ManageCategoriesModal from '@/Components/ManageCategoriesModal';
 import { peutSaisir, voitPrix } from '@/utils/acces';
 import SearchSelect from '@/Components/SearchSelect';
@@ -35,6 +36,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
         unit_cost: '',
         matiere_active: '',
         dar_jours: '',
+        composition: compositionForm(null),
+        densite: '',
         is_active: true,
     });
 
@@ -110,6 +113,8 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
             unit_cost: product.unit_cost || '',
             matiere_active: product.matiere_active || '',
             dar_jours: product.dar_jours ?? '',
+            composition: compositionForm(product.composition),
+            densite: product.densite ?? '',
             is_active: product.is_active,
         });
         setImagePreview(product.image_url || null);
@@ -629,6 +634,7 @@ export default function Index({ auth, products, categories, suppliers, unitTypes
                         </div>
 
                         <PhytoFields idPrefix="product" category={categories.find((c) => String(c.id) === String(data.category_id))} form={{ data, setData, errors }} />
+                        <EngraisFields idPrefix="product" category={categories.find((c) => String(c.id) === String(data.category_id))} form={{ data, setData, errors }} unitType={data.unit_type} />
 
                         {editingProduct && (
                             <div className="flex items-center justify-between bg-gray-50 rounded-xl p-4">

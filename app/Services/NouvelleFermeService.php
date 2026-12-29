@@ -86,6 +86,7 @@ class NouvelleFermeService
                     }
                     Product::create(['farm_id' => $ferme->id, 'category_id' => $p->category_id ? $categories[$p->category_id] : null,
                         'name' => $p->name, 'unit_type' => $p->unit_type, 'matiere_active' => $p->matiere_active, 'dar_jours' => $p->dar_jours,
+                        'composition' => $p->composition, 'densite' => $p->densite,
                         // The farm's own minimum and cost come with its own stock.
                         'min_stock_level' => 0, 'unit_cost' => 0, 'is_active' => true]);
                     $copie['produits']++;

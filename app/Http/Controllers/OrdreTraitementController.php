@@ -64,7 +64,7 @@ class OrdreTraitementController extends Controller
             ->where('is_active', true)
             ->whereHas('category', fn ($q) => $q->where('is_carburant', false))
             ->orderBy('name')
-            ->get(['id', 'name', 'category_id', 'unit_type', 'unit_cost', 'matiere_active', 'dar_jours'])
+            ->get(['id', 'name', 'category_id', 'unit_type', 'unit_cost', 'matiere_active', 'dar_jours', 'composition', 'densite'])
             ->map(function (Product $p) {
                 $inventory = StockInventory::where('product_id', $p->id)->first();
 
@@ -72,6 +72,8 @@ class OrdreTraitementController extends Controller
                     'id' => $p->id, 'name' => $p->name, 'unit_type' => $p->unit_type,
                     'categorie' => $p->category?->name, 'is_phyto' => (bool) $p->category?->is_phyto, 'is_engrais' => (bool) $p->category?->is_engrais,
                     'matiere_active' => $p->matiere_active, 'dar_jours' => $p->dar_jours,
+                    // A fertiliser's content: the form shows the units per ha the order plans.
+                    'composition' => $p->category?->is_engrais ? $p->composition : null, 'densite' => $p->densite,
                     'stock' => (float) ($inventory?->quantity_on_hand ?? 0),
                     'cump' => (float) ($inventory?->average_cost ?? $p->unit_cost ?? 0),
                 ];
