@@ -304,7 +304,9 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
                         }), { jours: 0, net: 0, a_preciser: 0 });
 
                         return (
-                            <div key={period.key} className={`bg-white rounded-2xl border-2 shadow-sm overflow-hidden ${open.length ? 'border-primary-100' : 'border-gray-100'}`}>
+                            // No overflow-hidden: it cut off the "Exporter" menu of the card's last division (it opens
+                            // downward, past the card's edge); the last line rounds its own corners instead.
+                            <div key={period.key} className={`bg-white rounded-2xl border-2 shadow-sm ${open.length ? 'border-primary-100' : 'border-gray-100'}`}>
                                 <div className="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-100">
                                     <div>
                                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -351,7 +353,7 @@ export default function Quinzaines({ auth, quinzaines, enterprises, coutsPeriode
 
                                 <div className="divide-y divide-gray-100">
                                     {period.quinzaines.map(q => (
-                                        <div key={q.id} className={`px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center gap-4 ${q.is_closed ? 'bg-gray-50' : ''}`}>
+                                        <div key={q.id} className={`px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center gap-4 last:rounded-b-[14px] ${q.is_closed ? 'bg-gray-50' : ''}`}>
                                             <div className="xl:w-64 shrink-0">
                                                 <div className="flex items-center gap-2">
                                                     <p className="font-black text-gray-800">{q.enterprise?.name}</p>
