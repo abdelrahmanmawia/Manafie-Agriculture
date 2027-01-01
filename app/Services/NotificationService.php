@@ -33,6 +33,7 @@ class NotificationService
         'technique_dar' => ['label' => 'Récolte interdite (DAR)', 'description' => 'Une zone traitée qui ne peut pas être récoltée avant une date.', 'domaine' => 'technique', 'niveau' => 'saisie', 'heure' => '07:00'],
         'irrigation_feuille' => ['label' => 'Feuille d\'irrigation du jour', 'description' => 'La feuille d\'irrigation du jour n\'est pas encore remplie.', 'domaine' => 'irrigation', 'niveau' => 'saisie', 'heure' => '18:00'],
         'achats_a_saisir' => ['label' => 'Factures à saisir', 'description' => 'Des factures manquent dans l\'année, ou un contrat de main-d\'œuvre se termine bientôt.', 'domaine' => 'achats', 'niveau' => 'saisie', 'heure' => '09:00'],
+        'securite_comptes' => ['label' => 'Sécurité des comptes', 'description' => 'Des échecs de connexion répétés sur un compte, ou un compte qui se connecte depuis un nouvel appareil.', 'domaine' => null, 'niveau' => null, 'heure' => null, 'role' => ['super_admin']],
         'resume_jour' => ['label' => 'Résumé de la journée', 'description' => 'Les présents du jour, les opérations et le coût des périodes ouvertes.', 'domaine' => 'pointage', 'niveau' => 'consultation', 'heure' => '12:00', 'role' => ['farm_manager', 'super_admin']],
     ];
 
@@ -42,6 +43,11 @@ class NotificationService
         $def = self::TYPES[$type];
         if (isset($def['role']) && ! in_array($user->role, $def['role'], true)) {
             return false;
+        }
+
+        // A kind of no domain (the accounts' security) goes by its role alone.
+        if ($def['domaine'] === null) {
+            return true;
         }
 
         return $def['niveau'] === 'saisie' ? $user->peutSaisir($def['domaine']) : $user->peutConsulter($def['domaine']);
@@ -70,11 +76,12 @@ class NotificationService
 
     /**
      * Puts the notification on each account's bell and queues it for their phones. With a key, an
-     * account that already got it is skipped. Returns how many accounts got it.
+     * account that already got it is skipped. Without a farm (the accounts' security) it shows
+     * whatever farm is active. Returns how many accounts got it.
      *
      * @param  iterable<User>  $users
      */
-    public static function envoyer(string $type, iterable $users, int $farmId, string $titre, string $texte, ?string $url = null, ?string $cle = null): int
+    public static function envoyer(string $type, iterable $users, ?int $farmId, string $titre, string $texte, ?string $url = null, ?string $cle = null): int
     {
         $users = collect($users);
         if ($cle) {

@@ -44,6 +44,8 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\DirectionLectureSeule::class,
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            // The activity log, written once the response is sent (JournalActiviteService).
+            \App\Http\Middleware\JournaliserActivite::class,
         ],
 
         'api' => [

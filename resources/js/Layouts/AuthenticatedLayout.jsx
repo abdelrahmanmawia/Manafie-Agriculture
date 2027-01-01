@@ -74,7 +74,7 @@ export default function Authenticated({ user, header, children }) {
         route().current('transport.*') ||
         (!canAccessAchats && route().current('achats.main-oeuvre.*'))
     );
-    const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && !isAchatsZone && (route().current('farms.settings') || route().current('users.*'));
+    const isAdminZone = !isStockZone && !isPointageZone && !isTechniqueZone && !isAchatsZone && (route().current('farms.settings') || route().current('users.*') || route().current('journal.*'));
     // In a domain this account only consults: say so once, above every page of it (an Achats page
     // reached from Stock or Pointage is read-only for them: the page itself hides its buttons).
     const zoneDomain = isAchatsZone ? 'achats' : isTechniqueZone ? 'technique' : isStockZone ? 'stock' : (isPointageZone ? 'pointage' : null);
@@ -170,7 +170,10 @@ export default function Authenticated({ user, header, children }) {
 
     const adminItems = [
         ...(user.role === 'super_admin'
-            ? [{ label: t('users') || 'Utilisateurs', href: 'users.index', match: 'users.*', icon: ICONS.shield }]
+            ? [
+                { label: t('users') || 'Utilisateurs', href: 'users.index', match: 'users.*', icon: ICONS.shield },
+                { label: "Journal d'activité", href: 'journal.index', match: 'journal.*', icon: ICONS.clock },
+            ]
             : []),
         ...(farmSettingsItem ? [farmSettingsItem] : []),
     ];

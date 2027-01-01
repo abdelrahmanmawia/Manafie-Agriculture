@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { t } from '@/Helpers/i18n';
 import RibHint from '@/Components/RibHint';
+import CinHint, { cinNormalise } from '@/Components/CinHint';
 
 const emptyForm = {
     matricule: '', full_name: '', cin: '', cnss_number: '', dob: '', hire_date: '', phone: '',
@@ -57,26 +58,32 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show, employee?.id]);
 
+    const [cinConfirme, setCinConfirme] = useState(null);
+
     const handleClose = () => {
         reset();
+        setCinConfirme(null);
         onClose();
     };
 
-    // confirmer: after the "looks like an existing worker" warning, create anyway.
-    const submit = (e, confirmer = false) => {
+    // After the "looks like an existing worker" warning (confirmer_doublon) or the "unusual CIN"
+    // one (confirmer_cin), save anyway. A CIN confirmed once stays confirmed while it isn't changed.
+    const submit = (e, flags = {}) => {
         e?.preventDefault();
+        if (flags.confirmer_cin) setCinConfirme(cinNormalise(data.cin));
+        const confirmations = { ...flags, ...((flags.confirmer_cin || cinConfirme === cinNormalise(data.cin)) && data.cin ? { confirmer_cin: 1 } : {}) };
         if (isEditing) {
             // PHP only auto-parses multipart/form-data bodies into $_POST/$_FILES for a genuine
             // POST request, never for PUT — a real PUT with a file attached arrives at Laravel
             // completely empty. Route it as POST with a spoofed _method field instead (Inertia's
             // documented workaround for file uploads on put()/patch()); Laravel's method-override
             // middleware still treats it as PUT for routing/authorization.
-            transform((formData) => ({ ...formData, _method: 'put' }));
+            transform((formData) => ({ ...formData, ...confirmations, _method: 'put' }));
             post(route('employees.update', employee.id), {
                 onSuccess: () => { reset(); onSaved?.(); onClose(); },
             });
         } else {
-            transform((formData) => (confirmer ? { ...formData, confirmer_doublon: 1 } : formData));
+            transform((formData) => ({ ...formData, ...confirmations }));
             post(route('employees.store'), {
                 onSuccess: () => { reset(); onSaved?.(); onClose(); },
             });
@@ -109,7 +116,8 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                         </div>
                         <div>
                             <label htmlFor="emp_cin" className="block text-xs font-black uppercase text-gray-400 mb-1">{t('cin')}</label>
-                            <input id="emp_cin" type="text" className="w-full rounded-lg border-gray-200" value={data.cin} onChange={e => setData('cin', e.target.value)} />
+                            <input id="emp_cin" type="text" autoCapitalize="characters" className="w-full rounded-lg border-gray-200 uppercase" value={data.cin} onChange={e => setData('cin', e.target.value)} />
+                            <CinHint value={data.cin} error={errors.cin} />
                         </div>
 
                         {/* Dates & CNSS */}
@@ -338,6 +346,19 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                         )}
                     </div>
 
+                    {errors.cin_a_confirmer && (
+                        <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p className="font-black mb-1">CIN inhabituel : {cinNormalise(data.cin)}</p>
+                                <p>{errors.cin_a_confirmer}</p>
+                            </div>
+                            <button type="button" disabled={processing} onClick={(e) => submit(e, { confirmer_cin: 1 })}
+                                className="px-4 py-2 rounded-md border-2 border-amber-400 text-amber-800 text-xs font-semibold uppercase tracking-widest hover:bg-amber-100 disabled:opacity-50">
+                                Le CIN est correct
+                            </button>
+                        </div>
+                    )}
+
                     {errors.doublon && (
                         <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                             <p className="font-black mb-1">Cet ouvrier existe peut-être déjà</p>
@@ -348,7 +369,7 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                     <div className="flex justify-end gap-4 pt-6 border-t mt-6">
                         <SecondaryButton type="button" onClick={handleClose}>{t('cancel')}</SecondaryButton>
                         {errors.doublon && !isEditing && (
-                            <button type="button" disabled={processing} onClick={(e) => submit(e, true)}
+                            <button type="button" disabled={processing} onClick={(e) => submit(e, { confirmer_doublon: 1 })}
                                 className="px-4 py-2 rounded-md border-2 border-amber-400 text-amber-800 text-xs font-semibold uppercase tracking-widest hover:bg-amber-50 disabled:opacity-50">
                                 Créer quand même
                             </button>

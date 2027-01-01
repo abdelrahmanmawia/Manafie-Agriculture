@@ -28,6 +28,10 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class PointageController extends Controller
 {
+    /** The worker's fields the Grid gets (PointageController::grid()). */
+    private const GRID_EMPLOYE = ['id', 'matricule', 'full_name', 'enterprise_id', 'equipe_id', 'is_active', 'base_rate', 'complement',
+        'salaire_mensuel', 'site_separe', 'quinzaine_id', 'quinzaine_closed', 'enterprise'];
+
     protected $payrollService;
 
     protected $transportService;
@@ -407,7 +411,7 @@ class PointageController extends Controller
         //    person is pointed against THEIR OWN division's quinzaine for the same dates, so
         //    payroll/closing stay per division (see the per-employee quinzaine_id below). "toutes"
         //    lists everyone of every division the same way, with whoever has days in the period.
-        $mode =$request->query('mode') === 'equipe' ? 'equipe' : 'division';
+        $mode = $request->query('mode') === 'equipe' ? 'equipe' : 'division';
         $equipeId = $request->query('equipe');
         $equipes = Equipe::with('chef:id,full_name')
             ->where('farm_id', $farmId)->where('is_active', true)
@@ -455,6 +459,9 @@ class PointageController extends Controller
             $q = $sameDates->get($e->enterprise_id);
             $e->setAttribute('quinzaine_id', $q?->id);
             $e->setAttribute('quinzaine_closed', $q ? (bool) $q->is_closed : true);
+            // Only what the Grid shows or prices with: not the worker's RIB, CNSS number, birth
+            // date, address or phone, which every Pointage reader would otherwise get in the page.
+            $e->setVisible(self::GRID_EMPLOYE);
         });
         $quinzaineIds = $sameDates->pluck('id')->all();
         $operations = Operation::where('farm_id', $quinzaine->enterprise->farm_id)->get();

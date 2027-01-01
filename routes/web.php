@@ -122,6 +122,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::put('/users/{user}/password', [UserController::class, 'resetPassword'])->name('users.password.reset');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    // Who logged in, what they opened, did and downloaded (super_admin only, JournalActiviteService).
+    Route::get('/journal', [\App\Http\Controllers\JournalActiviteController::class, 'index'])->name('journal.index');
+    Route::get('/journal/export', [\App\Http\Controllers\JournalActiviteController::class, 'export'])->name('journal.export');
 
     Route::middleware('farm.selected')->group(function () {
     // What the active farm still lacks before it can be run (super_admin, responsable).

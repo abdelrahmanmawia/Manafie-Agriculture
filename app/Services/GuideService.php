@@ -151,10 +151,10 @@ class GuideService
     {
         return [
             'id' => 'groupe', 'titre' => 'Direction du groupe', 'domaine' => 'admin', 'niveau' => 'consultation',
-            'resume' => "Vous suivez les fermes du groupe qui vous sont ouvertes, sans rien y modifier.",
+            'resume' => 'Vous suivez les fermes du groupe qui vous sont ouvertes, sans rien y modifier.',
             'peut' => [
                 "Comparer les fermes sur une période : présents du jour, charges et charges à l'hectare, récolte et ventes, stock, factures non payées.",
-                "Ouvrir une ferme et y lire toutes ses pages, et en exporter les fichiers Excel et PDF.",
+                'Ouvrir une ferme et y lire toutes ses pages, et en exporter les fichiers Excel et PDF.',
                 'Passer d\'une ferme à l\'autre avec « Changer de ferme ».',
             ],
             'nePeutPas' => [
@@ -183,14 +183,16 @@ class GuideService
                 'Donner à chaque compte son niveau sur chaque domaine : aucun, consultation (voir et exporter) ou saisie (tout).',
                 'Verrouiller un compte sur une division : il ne voit que ses quinzaines et ses ouvriers.',
                 'Rouvrir une période clôturée.',
+                "Voir dans le journal d'activité qui s'est connecté, ce qu'il a ouvert, modifié et téléchargé.",
             ],
             'nePeutPas' => [],
             'etapes' => array_values(array_filter([
                 $this->etape('Activez la ferme sur laquelle vous voulez travailler (« Changer de Ferme » dans le menu de votre nom pour en changer).', 'dashboard', "Aller à l'accueil"),
                 $this->etape("Une nouvelle ferme se crée depuis l'accueil (sans ferme active) en reprenant les réglages d'une autre : opérations, cultures, catégories et catalogue. Sa « Mise en route » dit ensuite ce qu'il lui manque, étape par étape.", 'dashboard', "Aller à l'accueil"),
                 $this->etape('Créez un compte par personne : nom, e-mail, ferme, division si besoin, puis son niveau sur Pointage, Stock, Technique, Irrigation et Achats. Le pointeur a la saisie sur Pointage, le magasinier sur Stock, le responsable seulement la consultation.', 'users.index', 'Utilisateurs'),
-                $this->etape("La direction du groupe a un compte « Direction » : toutes les fermes ou celles cochées, en consultation seulement. « Vue groupe » met les fermes côte à côte.", 'groupe.index', 'Vue groupe'),
+                $this->etape('La direction du groupe a un compte « Direction » : toutes les fermes ou celles cochées, en consultation seulement. « Vue groupe » met les fermes côte à côte.', 'groupe.index', 'Vue groupe'),
                 $this->etape('Donnez le mot de passe à la personne de vive voix et demandez-lui de le changer dans son profil.', 'profile.edit', 'Profil'),
+                $this->etape("Le journal d'activité montre chaque connexion (appareil, IP), chaque page ouverte, chaque modification et chaque téléchargement, compte par compte. Les alertes sont en rouge : accès interdit, échecs de connexion répétés, nouvel appareil, téléchargement de nuit ; les deux premières arrivent aussi en notification.", 'journal.index', "Journal d'activité"),
                 $farmId ? $this->etape('Structure de la ferme : blocs, secteurs, ce qui y est planté, cultures, opérations, divisions et début de campagne.', 'farms.settings', 'Paramètres Système', $farmId) : null,
             ])),
             'regles' => [
@@ -403,7 +405,7 @@ class GuideService
                 $this->etape('Chaque facture reçue : « Factures » → nouvelle facture (fournisseur, type, numéro, date, sa désignation — ce qu\'elle couvre, en une ligne —, période facturée, HT / TVA / TTC, le fichier scanné).', 'achats.factures.index', 'Factures'),
                 $this->etape("La case « À saisir » liste les factures attendues qui manquent (électricité, eau, téléphone, main-d'œuvre, intérim, transport) : cliquez « Saisir ».", 'achats.factures.index', 'Factures'),
                 $this->etape("Une facture d'achats ou de carburant : ajoutez ses produits (quantité, prix unitaire HT). Ils valorisent les réceptions du magasinier chez ce fournisseur, et le dernier prix devient le prix de référence du produit.", 'achats.factures.index', 'Factures'),
-                $this->etape("La case « Réceptions à valoriser » liste ce qui est arrivé au magasin sans facture saisie (compté au prix de référence en attendant) : « Saisir la facture » reprend ses produits et quantités.", 'achats.factures.index', 'Factures'),
+                $this->etape('La case « Réceptions à valoriser » liste ce qui est arrivé au magasin sans facture saisie (compté au prix de référence en attendant) : « Saisir la facture » reprend ses produits et quantités.', 'achats.factures.index', 'Factures'),
                 $this->etape('Changez le statut (non reçue / à payer / payée) directement dans la liste.', 'achats.factures.index', 'Factures'),
                 $this->etape("L'onglet « Main-d'œuvre & pointage » compare les factures d'intérim et de transport au calcul du pointage, et suit les contrats.", 'achats.main-oeuvre.index', "Main-d'œuvre & pointage"),
                 $this->etape('« Fournisseurs » : un fournisseur avec des factures ou des réceptions ne se supprime pas, il se désactive.', 'achats.fournisseurs.index', 'Fournisseurs'),

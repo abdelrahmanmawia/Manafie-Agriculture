@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Employee;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
 
 class BadgeController extends Controller
 {
@@ -37,7 +37,8 @@ class BadgeController extends Controller
     public function index(Request $request)
     {
         return Inertia::render('Pointage/Badges', [
-            'employees' => $this->scopedEmployees($request),
+            // What the list shows and searches: not the RIB, address or phone of every worker.
+            'employees' => $this->scopedEmployees($request)->each->setVisible(['id', 'matricule', 'full_name', 'cin', 'badge_uuid', 'enterprise_id', 'enterprise', 'is_active']),
             'enterprises' => $this->selectableEnterprises($request),
         ]);
     }
@@ -62,7 +63,7 @@ class BadgeController extends Controller
             : $this->scopedEmployees($request);
 
         foreach ($employees as $employee) {
-            if (!$employee->badge_uuid) {
+            if (! $employee->badge_uuid) {
                 $employee->badge_uuid = (string) Str::uuid();
                 $employee->save();
             }
@@ -71,7 +72,7 @@ class BadgeController extends Controller
         // Rendered as real PNGs (GD, no Imagick available on this box) rather than inline SVG —
         // this dompdf install doesn't render inline <svg> at all, confirmed even for a trivial
         // static one, so the QR would silently disappear from the PDF otherwise.
-        $writer = new PngWriter();
+        $writer = new PngWriter;
         $qrDataUris = [];
         foreach ($employees as $employee) {
             $qr = QrCode::create($employee->badge_uuid)->setSize(200)->setMargin(0);

@@ -84,7 +84,7 @@ class UxCleanupTest extends TestCase
 
         // A name a letter away, or a CIN a typo away: warned, not created.
         $this->add('KORCHI HADOUM', null)->assertSessionHasErrors('doublon');
-        $this->add('BENANI SARA', 'G35675')->assertSessionHasErrors('doublon');
+        $this->add('BENANI SARA', 'G535670')->assertSessionHasErrors('doublon');
         $this->assertSame(1, Employee::count());
 
         // Confirmed: created. A clearly different person: created without asking.

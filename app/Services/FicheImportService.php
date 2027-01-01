@@ -411,7 +411,7 @@ class FicheImportService
             'farm_id' => $enterprise->farm_id, 'enterprise_id' => $enterprise->id,
             'matricule' => str_pad((string) $this->nextMatricule++, 3, '0', STR_PAD_LEFT),
             'full_name' => trim("{$nom} {$prenom}"), 'last_name' => $nom, 'first_name' => $prenom,
-            'cin' => $cin !== '' ? $cin : null, 'rib' => $rib !== '' ? $rib : null,
+            'cin' => \App\Rules\CinMarocain::normaliser($cin) ?: null, 'rib' => $rib !== '' ? $rib : null,
             'complement' => $complement, 'base_rate' => self::BRUT, 'is_active' => true,
         ]);
         $this->remember($employee);
@@ -422,8 +422,9 @@ class FicheImportService
 
     private function applyLatestEmployeeData(): void
     {
+        // Through the model, so the worker's change history (EmployeeObserver) has it.
         foreach ($this->latest as $employeeId => [, $attributes]) {
-            Employee::whereKey($employeeId)->update($attributes + ['is_active' => true]);
+            Employee::find($employeeId)?->update($attributes + ['is_active' => true]);
         }
     }
 

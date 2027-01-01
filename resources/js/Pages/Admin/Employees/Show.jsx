@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { formatNumber } from '@/Helpers/formatNumber';
 import EmployeeFormModal from '@/Pages/Admin/Employees/EmployeeFormModal';
 import DeleteEmployeeModal from '@/Pages/Admin/Employees/DeleteEmployeeModal';
@@ -35,7 +35,7 @@ function StatCard({ label, value, accent }) {
 // Everything the trimmed Admin/Employees.jsx table doesn't have room for — full profile fields
 // plus payroll stats (days worked, net earned) pulled from PointageRecord, see
 // EmployeeController::show().
-export default function Show({ auth, employee, stats, recentQuinzaines, enterprises, transportLocations }) {
+export default function Show({ auth, employee, stats, recentQuinzaines, historique = [], enterprises, transportLocations }) {
     const [isEditing, setIsEditing] = useState(false);
     const [isGeneratingContract, setIsGeneratingContract] = useState(false);
     const [confirmingDeletion, setConfirmingDeletion] = useState(false);
@@ -236,6 +236,9 @@ export default function Show({ auth, employee, stats, recentQuinzaines, enterpri
                             </table>
                         )}
                     </div>
+
+                    {/* FILE HISTORY (EmployeeObserver) */}
+                    <HistoriqueFiche historique={historique} />
                 </div>
             </div>
 
@@ -257,5 +260,52 @@ export default function Show({ auth, employee, stats, recentQuinzaines, enterpri
                 onClose={() => setConfirmingDeletion(false)}
             />
         </AuthenticatedLayout>
+    );
+}
+
+// Who created or changed this file, and what: identity, RIB (its last 4 digits), pay, division.
+function HistoriqueFiche({ historique }) {
+    const [tout, setTout] = useState(false);
+    const lignes = tout ? historique : historique.slice(0, 8);
+    return (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100">
+                <h3 className="text-sm font-black text-gray-800 uppercase tracking-tighter">Historique des modifications</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Qui a créé ou modifié la fiche : identité, RIB, salaire, division.</p>
+            </div>
+            {historique.length === 0 ? (
+                <p className="px-6 py-8 text-sm text-gray-400 italic">Aucune modification enregistrée depuis la mise en place de l'historique.</p>
+            ) : (
+                <ul className="divide-y divide-gray-100">
+                    {lignes.map((h) => (
+                        <li key={h.id} className="px-6 py-3 text-sm">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <span className="font-bold text-gray-800">{h.action} <span className="font-normal text-gray-500">par {h.par}</span></span>
+                                <span className="text-xs text-gray-400 tabular-nums">{formatDate(h.date?.slice(0, 10))} {h.date?.slice(11)}</span>
+                            </div>
+                            {h.lignes.length > 0 && (
+                                <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+                                    {h.lignes.map((l) => (
+                                        <Fragment key={l.champ}>
+                                            <dt className="text-gray-500">{l.champ}</dt>
+                                            <dd className="text-gray-800 break-words">
+                                                {h.action === 'Modifiée'
+                                                    ? <><span className="text-gray-400 line-through">{l.avant ?? '—'}</span> → <span className="font-semibold">{l.apres ?? '—'}</span></>
+                                                    : <span>{l.apres ?? l.avant ?? '—'}</span>}
+                                            </dd>
+                                        </Fragment>
+                                    ))}
+                                </dl>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {historique.length > 8 && (
+                <button type="button" onClick={() => setTout(v => !v)} className="w-full px-6 py-3 text-xs font-bold text-primary-700 border-t border-gray-100 hover:bg-gray-50">
+                    {tout ? 'Voir moins' : `Voir les ${historique.length} modifications`}
+                </button>
+            )}
+        </div>
     );
 }

@@ -18,6 +18,11 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+        // The activity log's logins (JournalActiviteService::connexion()).
+        \Illuminate\Auth\Events\Login::class => [\App\Listeners\JournaliserConnexion::class],
+        \Illuminate\Auth\Events\Logout::class => [\App\Listeners\JournaliserConnexion::class],
+        \Illuminate\Auth\Events\Failed::class => [\App\Listeners\JournaliserConnexion::class],
+        \Illuminate\Auth\Events\Lockout::class => [\App\Listeners\JournaliserConnexion::class],
     ];
 
     /**
@@ -26,6 +31,7 @@ class EventServiceProvider extends ServiceProvider
      * @var array<class-string, array<int, class-string>>
      */
     protected $observers = [
+        \App\Models\Employee::class => [\App\Observers\EmployeeObserver::class],
         \App\Models\Farm::class => [\App\Observers\FarmObserver::class],
         \App\Models\PointageRecord::class => [\App\Observers\PointageRecordObserver::class],
     ];

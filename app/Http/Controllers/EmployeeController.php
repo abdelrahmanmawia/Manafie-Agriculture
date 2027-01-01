@@ -9,6 +9,7 @@ use App\Models\Equipe;
 use App\Models\PointageRecord;
 use App\Models\Quinzaine;
 use App\Models\TransportLocation;
+use App\Rules\CinMarocain;
 use App\Rules\RibMarocain;
 use App\Services\ChangementDivisionService;
 use App\Services\PayrollService;
@@ -106,13 +107,13 @@ class EmployeeController extends Controller
         abort_unless($request->user()->canAccessPointage(), 403);
         $farmId = $this->assertEnterpriseInScope($request, (int) $request->enterprise_id)->farm_id;
 
-        $request->merge(['rib' => RibMarocain::normaliser($request->input('rib')) ?: null]);
+        $request->merge(['rib' => RibMarocain::normaliser($request->input('rib')) ?: null, 'cin' => CinMarocain::normaliser($request->input('cin')) ?: null]);
         $validated = $request->validate([
             // matricule is not an input: it is generated below (sequential per farm) so nobody
             // can duplicate or change it by hand.
             // CIN is the real dedup identity (matches the DB's unique(farm_id, cin)) — validated
             // here too so a collision surfaces as a normal form error, not a raw DB exception.
-            'cin' => ['nullable', 'string', 'max:50', Rule::unique('employees')->where(
+            'cin' => ['nullable', 'string', 'max:50', new CinMarocain, Rule::unique('employees')->where(
                 fn ($query) => $query->where('farm_id', $farmId)
             )],
             'full_name' => 'required|string|max:255',
@@ -130,6 +131,10 @@ class EmployeeController extends Controller
             'salaire_mensuel' => 'nullable|numeric|min:0|required_with:site_separe',
             ...self::REGLES_SITE,
         ], self::MESSAGES_SITE);
+
+        if ($refus = $this->cinAConfirmer($request, $validated['cin'] ?? null)) {
+            return $refus;
+        }
 
         // Someone who looks like an existing worker (a name or CIN a typo away) is only created
         // once the user has seen them and confirmed it's another person (confirmer_doublon).
@@ -155,6 +160,20 @@ class EmployeeController extends Controller
         });
 
         return redirect()->back();
+    }
+
+    /**
+     * A CIN of an unusual length (CinMarocain::avertissement(): a number typed a digit short of its
+     * card) is saved only once the user has looked at it again and confirmed it (confirmer_cin).
+     */
+    private function cinAConfirmer(Request $request, ?string $cin): ?\Illuminate\Http\RedirectResponse
+    {
+        $avertissement = CinMarocain::avertissement($cin);
+        if (! $avertissement || $request->boolean('confirmer_cin')) {
+            return null;
+        }
+
+        return redirect()->back()->withErrors(['cin_a_confirmer' => $avertissement])->withInput();
     }
 
     /**
@@ -204,13 +223,13 @@ class EmployeeController extends Controller
     {
         $this->assertEmployeeInScope($request, $employee);
 
-        $request->merge(['rib' => RibMarocain::normaliser($request->input('rib')) ?: null]);
+        $request->merge(['rib' => RibMarocain::normaliser($request->input('rib')) ?: null, 'cin' => CinMarocain::normaliser($request->input('cin')) ?: null]);
         $validated = $request->validate([
             // Employee's farm_id is fixed (set once at creation) — CIN uniqueness is scoped to it,
             // not to whichever enterprise they're being reassigned to. The matricule is never
             // editable (auto-assigned at creation), so it isn't validated or read here.
             'full_name' => 'required|string|max:255',
-            'cin' => ['nullable', 'string', 'max:50', Rule::unique('employees')->where(
+            'cin' => ['nullable', 'string', 'max:50', new CinMarocain($employee->cin), Rule::unique('employees')->where(
                 fn ($query) => $query->where('farm_id', $employee->farm_id)
             )->ignore($employee->id)],
             'cnss_number' => 'nullable|string|max:50',
@@ -248,6 +267,10 @@ class EmployeeController extends Controller
         }
 
         $this->assertEnterpriseInScope($request, (int) $validated['enterprise_id']);
+        if (CinMarocain::normaliser($validated['cin'] ?? null) !== CinMarocain::normaliser($employee->cin)
+            && $refus = $this->cinAConfirmer($request, $validated['cin'] ?? null)) {
+            return $refus;
+        }
         $validated = $this->siteSepare($validated, $employee);
 
         if ($request->hasFile('photo')) {
@@ -363,6 +386,8 @@ class EmployeeController extends Controller
                 'current_period' => $currentPeriod,
             ],
             'recentQuinzaines' => $recentQuinzaines,
+            // Who changed the file and what (EmployeeObserver): identity, RIB, pay.
+            'historique' => app(\App\Services\EmployeeHistoriqueService::class)->pour($employee),
             // For the Modifier/Générer Contrat/Supprimer actions on this page — same shared
             // EmployeeFormModal the list page uses, so it needs the same lookups.
             'enterprises' => $this->selectableEnterprises($request),

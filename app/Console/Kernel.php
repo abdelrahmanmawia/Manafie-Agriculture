@@ -17,6 +17,8 @@ class Kernel extends ConsoleKernel
         // Daily database backup (config/backup.php). On the office PC a Windows scheduled task
         // runs `php artisan db:backup` itself, since nothing runs schedule:run there.
         $schedule->command('db:backup')->dailyAt('13:00');
+        // The activity log's old lines (JournalActiviteService::purger()).
+        $schedule->command('journal:purger')->dailyAt('03:30');
         // Notification reminders (NotificationService::TYPES), each at its hour on the app's clock
         // (config app.timezone). Not 'Africa/Casablanca': PHP's time zone data still puts Morocco
         // at UTC+1, while the farm's clocks (Windows' Morocco Standard Time) read UTC.
