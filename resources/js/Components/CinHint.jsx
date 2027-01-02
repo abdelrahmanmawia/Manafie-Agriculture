@@ -1,6 +1,13 @@
 // What's wrong with a CIN as it's typed — the same checks as App\Rules\CinMarocain on the server:
 // one or two letters then digits (refused otherwise), and 7 or 8 characters with at most 6 digits
 // (anything else is asked to be confirmed). Empty is fine.
+// Where a worker's card stands, as the office checked it (EmployeeController::STATUTS_CARTE).
+export const STATUTS_CARTE = {
+    conforme: { label: 'Conforme', classe: 'bg-green-50 text-green-700' },
+    a_refaire: { label: 'À refaire', classe: 'bg-amber-50 text-amber-700' },
+    absente: { label: 'Pas de carte', classe: 'bg-red-50 text-red-700' },
+};
+
 export function cinNormalise(valeur) {
     return (valeur || '').trim().toUpperCase().replace(/[\s.\-/]+/g, '');
 }

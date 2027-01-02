@@ -29,6 +29,7 @@ export default function FarmDashboard({
     pointageDuJour = { presents: 0, a_preciser_jour: 0, jours_periode: 0, net_periode: 0, a_preciser_periode: 0 },
     technique = { dar: [], en_retard: 0 },
     achats = null,
+    cartes = null,
     miseEnRoute = null,
     error = null,
 }) {
@@ -194,6 +195,8 @@ export default function FarmDashboard({
                                 text: `${d.zone} : récolte interdite jusqu'au ${d.jusquau.split('-').reverse().join('/')} (${d.numero})`,
                             })),
                             canSeeTraitements && technique.en_retard > 0 && { href: route('technique.traitements.index', { statut: 'prevu' }), text: `${technique.en_retard} ordre(s) de traitement prévu(s) en retard` },
+                            cartes?.a_refaire > 0 && { href: route('employees.index', { carte: 'a_refaire' }), text: `${cartes.a_refaire} carte(s) nationale(s) à refaire` },
+                            cartes?.absente > 0 && { href: route('employees.index', { carte: 'absente' }), text: `${cartes.absente} ouvrier(s) actif(s) sans carte nationale` },
                             achats?.a_saisir > 0 && { href: route('achats.factures.index'), text: `${achats.a_saisir} facture(s) manquante(s) cette année` },
                             achats?.impayees > 0 && { href: route('achats.factures.index', { statut: 'impayees' }), text: `${achats.impayees} facture(s) non payée(s) : ${formatInt(achats.impayees_ttc)} DH` },
                         ].filter(Boolean)}

@@ -15,7 +15,7 @@ class EmployeeHistoriqueService
 {
     public const LIBELLES = [
         'full_name' => 'Nom', 'cin' => 'CIN', 'cnss_number' => 'N° CNSS', 'dob' => 'Date de naissance',
-        'rib' => 'RIB', 'bank_name' => 'Banque', 'cin_photo_path' => 'Photo de la CIN',
+        'rib' => 'RIB', 'bank_name' => 'Banque', 'cin_photo_path' => 'Photo de la CIN', 'carte_statut' => 'Carte nationale',
         'enterprise_id' => 'Division', 'base_rate' => 'Brut / jour', 'complement' => 'Complément',
         'salaire_mensuel' => 'Salaire mensuel', 'is_active' => 'Statut',
     ];
@@ -55,6 +55,7 @@ class EmployeeHistoriqueService
         return match ($champ) {
             'rib' => '••••'.substr((string) $valeur, -4),
             'cin_photo_path' => 'oui',
+            'carte_statut' => \App\Http\Controllers\EmployeeController::STATUTS_CARTE[$valeur] ?? (string) $valeur,
             'is_active' => $valeur ? 'Actif' : 'Inactif',
             'enterprise_id' => $divisions[$valeur] ?? "#{$valeur}",
             'base_rate', 'complement', 'salaire_mensuel' => number_format((float) $valeur, 2, ',', ' ').' DH',

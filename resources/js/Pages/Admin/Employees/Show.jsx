@@ -6,6 +6,7 @@ import EmployeeFormModal from '@/Pages/Admin/Employees/EmployeeFormModal';
 import DeleteEmployeeModal from '@/Pages/Admin/Employees/DeleteEmployeeModal';
 import ContractModal from '@/Pages/Admin/Employees/ContractModal';
 import { peutSaisir } from '@/utils/acces';
+import { STATUTS_CARTE } from '@/Components/CinHint';
 
 function InfoRow({ label, value }) {
     return (
@@ -138,6 +139,12 @@ export default function Show({ auth, employee, stats, recentQuinzaines, historiq
                         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                             <h3 className="text-sm font-black text-gray-800 uppercase tracking-tighter mb-3">Identité</h3>
                             <InfoRow label="CIN" value={employee.cin} />
+                            <InfoRow label="Carte nationale" value={employee.carte_statut
+                                ? <span className="inline-flex flex-col items-end gap-0.5">
+                                    <span className={`rounded-full px-2 py-0.5 text-xs font-black ${STATUTS_CARTE[employee.carte_statut]?.classe}`}>{STATUTS_CARTE[employee.carte_statut]?.label}</span>
+                                    {employee.carte_note && <span className="text-xs font-normal text-gray-500">{employee.carte_note}</span>}
+                                </span>
+                                : <span className="text-gray-400 font-normal">Non vérifiée</span>} />
                             <InfoRow label="N° CNSS" value={employee.cnss_number} />
                             <InfoRow label="Date de Naissance" value={employee.dob} />
                             <InfoRow label="Téléphone" value={employee.phone} />

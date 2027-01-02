@@ -5,13 +5,13 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import PrimaryButton from '@/Components/PrimaryButton';
 import { t } from '@/Helpers/i18n';
 import RibHint from '@/Components/RibHint';
-import CinHint, { cinNormalise } from '@/Components/CinHint';
+import CinHint, { cinNormalise, STATUTS_CARTE } from '@/Components/CinHint';
 
 const emptyForm = {
     matricule: '', full_name: '', cin: '', cnss_number: '', dob: '', hire_date: '', phone: '',
     address: '', bank_name: '', rib: '', base_rate: '', complement: 0, salaire_mensuel: '', site_separe: '', salaire_brut_mensuel: '', enterprise_id: '',
     residence_location_id: '', is_active: true, photo: null, cin_photo: null,
-    remove_photo: false, remove_cin_photo: false,
+    remove_photo: false, remove_cin_photo: false, carte_statut: '', carte_note: '',
 };
 
 // Shared create/edit form — used by both Admin/Employees.jsx (the list) and
@@ -48,6 +48,8 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                 cin_photo: null,
                 remove_photo: false,
                 remove_cin_photo: false,
+                carte_statut: employee.carte_statut || '',
+                carte_note: employee.carte_note || '',
             });
         } else {
             reset();
@@ -298,6 +300,24 @@ export default function EmployeeFormModal({ show, onClose, employee, enterprises
                                 </div>
                             </div>
                         )}
+
+                        {/* Where the national ID card stands, as the office checked it (EmployeeController::STATUTS_CARTE). */}
+                        <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4 mt-2">
+                            <div>
+                                <label htmlFor="emp_carte_statut" className="block text-xs font-black uppercase text-gray-400 mb-1">État de la carte nationale</label>
+                                <select id="emp_carte_statut" value={data.carte_statut} onChange={e => setData('carte_statut', e.target.value)} className="w-full rounded-lg border-gray-200 text-sm">
+                                    <option value="">Non vérifiée</option>
+                                    {Object.entries(STATUTS_CARTE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+                                </select>
+                                {errors.carte_statut && <div className="text-red-500 text-xs mt-1">{errors.carte_statut}</div>}
+                            </div>
+                            <div className="md:col-span-2">
+                                <label htmlFor="emp_carte_note" className="block text-xs font-black uppercase text-gray-400 mb-1">Note sur la carte (optionnel)</label>
+                                <input id="emp_carte_note" type="text" maxLength={255} value={data.carte_note} onChange={e => setData('carte_note', e.target.value)}
+                                    placeholder={data.carte_statut === 'a_refaire' ? 'Ex. : photo illisible, numéro différent de la fiche…' : ''} className="w-full rounded-lg border-gray-200 text-sm" />
+                                {errors.carte_note && <div className="text-red-500 text-xs mt-1">{errors.carte_note}</div>}
+                            </div>
+                        </div>
 
                         {/* CIN card photo (Edit Only) — scan/photo of the national ID card itself, kept
                             on file for the employee's paperwork; separate from the badge photo above. */}

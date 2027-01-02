@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\SauvegardeChiffree;
 use Illuminate\Console\Command;
 use Symfony\Component\Process\Process;
 
@@ -9,6 +10,8 @@ use Symfony\Component\Process\Process;
  * Dumps the MySQL database to <backup.path>/<database>_<date>_<time>.sql.gz and keeps only the
  * newest <backup.keep>. The password goes to mysqldump through MYSQL_PWD, never on its command
  * line. A failed dump leaves no file behind and fails the command, so the log shows it.
+ * With config backup.public_key set (the server), the dump is encrypted to .sql.gz.enc and the
+ * plain file deleted: only the office PC's private key reads it (SauvegardeChiffree).
  */
 class BackupDatabase extends Command
 {
@@ -57,6 +60,20 @@ class BackupDatabase extends Command
             return self::FAILURE;
         }
         rename($partial, $file);
+
+        if ($publique = config('backup.public_key')) {
+            try {
+                SauvegardeChiffree::chiffrer($file, $file.SauvegardeChiffree::EXTENSION, $publique);
+            } catch (\Throwable $e) {
+                @unlink($file.SauvegardeChiffree::EXTENSION);
+                @unlink($file);
+                $this->error('Chiffrement échoué : '.$e->getMessage());
+
+                return self::FAILURE;
+            }
+            unlink($file);
+            $file .= SauvegardeChiffree::EXTENSION;
+        }
         $this->info('Sauvegarde : '.$file.' ('.round(filesize($file) / 1024).' Ko)');
 
         $this->prune($dir, $database, (int) ($this->option('keep') ?? config('backup.keep')));
@@ -67,7 +84,11 @@ class BackupDatabase extends Command
     /** Keeps the newest $keep backups of $database in $dir (names sort by date). */
     private function prune(string $dir, string $database, int $keep): void
     {
-        $backups = glob($dir.DIRECTORY_SEPARATOR.$database.'_*.sql.gz') ?: [];
+        // Plain and encrypted alike (the ones from before the key), newest first by their name's date.
+        $backups = array_merge(
+            glob($dir.DIRECTORY_SEPARATOR.$database.'_*.sql.gz') ?: [],
+            glob($dir.DIRECTORY_SEPARATOR.$database.'_*.sql.gz'.SauvegardeChiffree::EXTENSION) ?: [],
+        );
         rsort($backups);
         foreach (array_slice($backups, max(1, $keep)) as $old) {
             unlink($old);

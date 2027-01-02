@@ -248,6 +248,13 @@ class EnterpriseController extends Controller
             // past their date not done.
             // The bills not paid and those missing this year, for whoever follows Achats.
             'achats' => auth()->user()?->peutConsulter('achats') ? app(\App\Services\FactureService::class)->aSurveiller($farm->id) : null,
+            // Active workers whose national ID card is to redo or missing, as the office noted it.
+            'cartes' => auth()->user()?->peutConsulter('pointage')
+                ? \App\Models\Employee::where('farm_id', $farm->id)->where('is_active', true)
+                    ->when(auth()->user()->enterprise_id, fn ($q, $id) => $q->where('enterprise_id', $id))
+                    ->whereIn('carte_statut', ['a_refaire', 'absente'])
+                    ->selectRaw('carte_statut, count(*) n')->groupBy('carte_statut')->pluck('n', 'carte_statut')
+                : null,
             'technique' => [
                 'dar' => \App\Services\OrdreTraitementService::darListe($farm->id),
                 'en_retard' => \App\Models\OrdreTraitement::where('farm_id', $farm->id)->where('statut', 'prevu')

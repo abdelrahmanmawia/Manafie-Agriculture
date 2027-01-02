@@ -11,4 +11,8 @@ return [
 
     // How many backups to keep, newest first; older ones are deleted after each backup.
     'keep' => (int) env('BACKUP_KEEP', 30),
+
+    // Set on the server only: each backup is encrypted with it (.sql.gz.enc), and only the private
+    // key kept on the office PC reads it (php artisan db:cles-sauvegarde / db:dechiffrer).
+    'public_key' => env('BACKUP_PUBLIC_KEY'),
 ];

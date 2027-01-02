@@ -213,6 +213,7 @@ class GuideService
             $this->etape('Téléchargez les fichiers de la période : la fiche Excel de chaque division, « Paiement par équipe », « Fiche des jours »'.($verrou ? '.' : ' et « Excel transport ».'), 'pointage.quinzaines', 'Quinzaines'),
             $this->etape('Ouvrez la période suivante avec « + Ouvrir une Période » (plusieurs divisions à la fois).', 'pointage.quinzaines', 'Quinzaines'),
             $this->etape("Un nouvel ouvrier s'ajoute dans « Employés » (CIN, RIB de 24 chiffres, division) puis dans son équipe.", 'employees.index', 'Employés'),
+            $this->etape("Sur la fiche d'un ouvrier, notez l'état de sa carte nationale (conforme, à refaire, pas de carte) : « Employés » liste les cartes à refaire et les ouvriers sans carte, et l'Accueil les rappelle.", 'employees.index', 'Employés'),
             $this->etape('Les équipes (chef, membres, véhicule de transport) se gèrent dans « Équipes ».', 'equipes.index', 'Équipes'),
             $this->etape("Les cultures de la ferme (avocat, banane, légumes…) et ce qui est planté dans chaque secteur se saisissent dans Paramètres (onglets Cultures et Structure). Une récolte choisit sa culture, sa variété, et si elle est vendue ou non. Une opération faite pour une seule culture (Récolte banane, Jardin…) porte cette culture dans l'onglet Opérations.", 'harvests.index', 'Récoltes'),
         ];

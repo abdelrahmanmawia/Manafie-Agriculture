@@ -74,6 +74,30 @@ class EmployeeChangesTest extends TestCase
                 ->where('historique.1.action', 'Fiche créée'));
     }
 
+    public function test_the_card_status_is_saved_traced_and_recalled(): void
+    {
+        $employee = $this->ouvrier();
+        $donnees = ['full_name' => 'ALAOUI FATIMA', 'cin' => 'Z123456', 'base_rate' => 97.44, 'enterprise_id' => $this->division->id];
+
+        $this->actingAs($this->pointeur)->put(route('employees.update', $employee), $donnees + ['carte_statut' => 'perdue'])
+            ->assertSessionHasErrors('carte_statut');
+        $this->actingAs($this->pointeur)->put(route('employees.update', $employee), $donnees + ['carte_statut' => 'a_refaire', 'carte_note' => 'Photo illisible'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['a_refaire', 'Photo illisible'], [$employee->fresh()->carte_statut, $employee->fresh()->carte_note]);
+        $this->actingAs($this->pointeur)->get(route('employees.show', $employee))
+            ->assertInertia(fn (Assert $page) => $page->where('employee.carte_statut', 'a_refaire')
+                ->where('historique.0.lignes.0.champ', 'Carte nationale')
+                ->where('historique.0.lignes.0.apres', 'À refaire'));
+
+        // The Accueil recalls the active workers whose card is to redo or missing.
+        $this->ouvrier(['matricule' => '002', 'full_name' => 'B', 'cin' => 'Z123457', 'carte_statut' => 'absente']);
+        $this->ouvrier(['matricule' => '003', 'full_name' => 'C', 'cin' => 'Z123458', 'carte_statut' => 'absente', 'is_active' => false]);
+        $responsable = User::factory()->create(['role' => 'farm_manager', 'farm_id' => $this->division->farm_id]);
+        $this->actingAs($responsable)->get(route('dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->where('cartes.a_refaire', 1)->where('cartes.absente', 1));
+    }
+
     public function test_a_change_outside_the_traced_fields_leaves_no_line(): void
     {
         $employee = $this->ouvrier();

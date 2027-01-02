@@ -7,7 +7,7 @@ import EmployeeFormModal from '@/Pages/Admin/Employees/EmployeeFormModal';
 import DeleteEmployeeModal from '@/Pages/Admin/Employees/DeleteEmployeeModal';
 import ContractModal from '@/Pages/Admin/Employees/ContractModal';
 import { peutSaisir } from '@/utils/acces';
-import { cinEtat } from '@/Components/CinHint';
+import { cinEtat, STATUTS_CARTE } from '@/Components/CinHint';
 
 const FILTERS = [
     { key: 'cin', label: 'CIN', has: e => !!e.cin, yes: 'Avec', no: 'Sans' },
@@ -62,6 +62,12 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
     // the ones saved before it, to look at against the card.
     const [cinCheckOnly, setCinCheckOnly] = useState(false);
     const cinAVerifier = (e) => !!e.cin && !cinEtat(e.cin)?.ok;
+    // Where the card stands, as the office checked it: '' = all, else a status (a_refaire, absente).
+    const [carteFilter, setCarteFilter] = useState(() => {
+        // The Accueil's "À surveiller" opens the list on a status (?carte=a_refaire).
+        const carte = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('carte') : null;
+        return STATUTS_CARTE[carte] ? carte : '';
+    });
     const [sortBy, setSortBy] = useState('name');
     const [showFilters, setShowFilters] = useState(false);
 
@@ -72,7 +78,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
     const passes = (e, skipKey = null) => FILTERS.every(f => {
         if (f.key === skipKey || filters[f.key] === 'all') return true;
         return f.has(e) === (filters[f.key] === 'yes');
-    }) && (!incompleteOnly || isIncomplete(e)) && (!cinCheckOnly || cinAVerifier(e)) && inEquipe(e);
+    }) && (!incompleteOnly || isIncomplete(e)) && (!cinCheckOnly || cinAVerifier(e)) && (carteFilter === '' || e.carte_statut === carteFilter) && inEquipe(e);
 
     // Count per option against the *other* active filters, so a click never lands on a dead end.
     const countsFor = (def) => {
@@ -86,20 +92,22 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
         return list.sort((a, b) => sortBy === 'matricule'
             ? collator.compare(a.matricule, b.matricule)
             : collator.compare(a.full_name, b.full_name));
-    }, [employees, filters, incompleteOnly, cinCheckOnly, sortBy, equipeFilter]);
+    }, [employees, filters, incompleteOnly, cinCheckOnly, carteFilter, sortBy, equipeFilter]);
 
     // On a phone the cards come 30 at a time: 380 cards made a page tens of thousands of pixels
     // long. The count above and the filters still cover everyone; a filter change starts over.
     const PAR_PAGE_MOBILE = 30;
     const [mobileLimit, setMobileLimit] = useState(PAR_PAGE_MOBILE);
-    useEffect(() => setMobileLimit(PAR_PAGE_MOBILE), [filters, incompleteOnly, cinCheckOnly, sortBy, equipeFilter, employees]);
+    useEffect(() => setMobileLimit(PAR_PAGE_MOBILE), [filters, incompleteOnly, cinCheckOnly, carteFilter, sortBy, equipeFilter, employees]);
 
-    const activeFilterCount = FILTERS.filter(f => filters[f.key] !== emptyFilters[f.key]).length + (incompleteOnly ? 1 : 0) + (cinCheckOnly ? 1 : 0) + (equipeFilter !== '' ? 1 : 0);
-    const resetFilters = () => { setFilters(emptyFilters); setIncompleteOnly(false); setCinCheckOnly(false); setEquipeFilter(''); };
+    const activeFilterCount = FILTERS.filter(f => filters[f.key] !== emptyFilters[f.key]).length + (incompleteOnly ? 1 : 0) + (cinCheckOnly ? 1 : 0) + (carteFilter !== '' ? 1 : 0) + (equipeFilter !== '' ? 1 : 0);
+    const resetFilters = () => { setFilters(emptyFilters); setIncompleteOnly(false); setCinCheckOnly(false); setCarteFilter(''); setEquipeFilter(''); };
     const equipeCount = (id) => employees.filter(e => id === 'none' ? !e.equipe_id : e.equipe_id === id).length;
     const incompleteCount = employees.filter(isIncomplete).length;
     // Among the workers shown (active only, by default), like the list it opens.
-    const cinCheckCount = employees.filter(e => (filters.active === 'all' || (filters.active === 'yes') === !!e.is_active) && cinAVerifier(e)).length;
+    const montre = (e) => filters.active === 'all' || (filters.active === 'yes') === !!e.is_active;
+    const cinCheckCount = employees.filter(e => montre(e) && cinAVerifier(e)).length;
+    const carteCount = (statut) => employees.filter(e => montre(e) && e.carte_statut === statut).length;
 
     const handleToggleActive = (employee) => {
         router.post(route('employees.toggle-active', employee.id));
@@ -216,6 +224,13 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${cinCheckOnly ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-amber-300'}`}>
                                     CIN à vérifier <span className="opacity-70">({cinCheckCount})</span>
                                 </button>
+                                {['a_refaire', 'absente'].map(statut => (
+                                    <button key={statut} type="button" onClick={() => setCarteFilter(v => v === statut ? '' : statut)}
+                                        title="État de la carte nationale, tel que vérifié au bureau (fiche de l'ouvrier)"
+                                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${carteFilter === statut ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-amber-300'}`}>
+                                        {statut === 'a_refaire' ? 'Carte à refaire' : 'Pas de carte'} <span className="opacity-70">({carteCount(statut)})</span>
+                                    </button>
+                                ))}
                                 <button type="button" onClick={() => setIncompleteOnly(v => !v)}
                                     className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${incompleteOnly ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-amber-300'}`}>
                                     Dossier incomplet <span className="opacity-70">({incompleteCount})</span>
@@ -280,7 +295,7 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                             </div>
                                         </div>
                                         <div className="text-xs text-gray-500 space-y-0.5 mb-3">
-                                            <div>{t('cin')}: {emp.cin || <span className="text-amber-600 font-bold">manquant</span>}{cinAVerifier(emp) && <span className="ml-1 text-amber-700 font-bold">· à vérifier</span>}</div>
+                                            <div>{t('cin')}: {emp.cin || <span className="text-amber-600 font-bold">manquant</span>}{cinAVerifier(emp) && <span className="ml-1 text-amber-700 font-bold">· à vérifier</span>}{emp.carte_statut && emp.carte_statut !== 'conforme' && <span className="ml-1 text-amber-700 font-bold">· {STATUTS_CARTE[emp.carte_statut]?.label.toLowerCase()}</span>}</div>
                                             <div>RIB: {emp.rib ? <span className="font-mono">••••{emp.rib.slice(-6)}</span> : <span className="text-red-600 font-bold">manquant</span>}</div>
                                             {emp.phone && <div>{t('phone')}: {emp.phone}</div>}
                                             {emp.hire_date && <div>{t('hire_date')}: {emp.hire_date}</div>}
@@ -381,7 +396,8 @@ export default function Employees({ auth, employees, enterprises, selectedEnterp
                                                 <td className="px-4 py-3 font-bold text-primary-600 text-xs">{emp.enterprise?.name || 'N/A'}</td>
                                             )}
                                             <td className="px-4 py-3">{emp.cin || <span className="inline-block rounded-full bg-amber-50 text-amber-700 text-[10px] font-black uppercase px-2 py-0.5">Sans CIN</span>}
-                                                {cinAVerifier(emp) && <span title={cinEtat(emp.cin)?.message} className="ml-1.5 inline-block rounded-full bg-amber-50 text-amber-700 text-[10px] font-black uppercase px-2 py-0.5">À vérifier</span>}</td>
+                                                {cinAVerifier(emp) && <span title={cinEtat(emp.cin)?.message} className="ml-1.5 inline-block rounded-full bg-amber-50 text-amber-700 text-[10px] font-black uppercase px-2 py-0.5">À vérifier</span>}
+                                                {emp.carte_statut && emp.carte_statut !== 'conforme' && <span title={emp.carte_note || 'Carte nationale'} className={`ml-1.5 inline-block rounded-full text-[10px] font-black uppercase px-2 py-0.5 ${STATUTS_CARTE[emp.carte_statut]?.classe}`}>{STATUTS_CARTE[emp.carte_statut]?.label}</span>}</td>
                                             <td className="px-4 py-3">
                                                 {emp.rib
                                                     ? <span className="font-mono text-xs text-gray-600" title={emp.rib}>••••{emp.rib.slice(-6)}</span>

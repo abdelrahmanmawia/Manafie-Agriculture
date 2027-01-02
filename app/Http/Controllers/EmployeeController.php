@@ -24,6 +24,13 @@ use Inertia\Inertia;
 
 class EmployeeController extends Controller
 {
+    /** Where a worker's national ID card stands, as the office checked it; null = not checked yet. */
+    public const STATUTS_CARTE = [
+        'conforme' => 'Conforme',
+        'a_refaire' => 'À refaire',
+        'absente' => 'Pas de carte',
+    ];
+
     private const REGLES_SITE = [
         'site_separe' => 'nullable|string|max:100',
         'salaire_brut_mensuel' => 'nullable|numeric|gt:0|required_with:site_separe',
@@ -124,6 +131,8 @@ class EmployeeController extends Controller
             'address' => 'nullable|string|max:255',
             'bank_name' => 'nullable|string|max:100',
             'rib' => ['nullable', 'string', 'max:100', new RibMarocain],
+            'carte_statut' => ['nullable', Rule::in(array_keys(self::STATUTS_CARTE))],
+            'carte_note' => 'nullable|string|max:255',
             'base_rate' => 'required|numeric|min:0',
             'enterprise_id' => 'required|exists:enterprises,id',
             'residence_location_id' => ['nullable', Rule::exists('transport_locations', 'id')->where('farm_id', $farmId)],
@@ -239,6 +248,8 @@ class EmployeeController extends Controller
             'address' => 'nullable|string|max:255',
             'bank_name' => 'nullable|string|max:100',
             'rib' => ['nullable', 'string', 'max:100', new RibMarocain($employee->rib)],
+            'carte_statut' => ['nullable', Rule::in(array_keys(self::STATUTS_CARTE))],
+            'carte_note' => 'nullable|string|max:255',
             'base_rate' => 'required|numeric|min:0',
             'complement' => 'nullable|numeric|min:0',
             // A fixed monthly salary replaces the day pay (SalaireFixeService); empty = paid by the day.

@@ -14,7 +14,7 @@ use App\Models\EmployeeChange;
 class EmployeeObserver
 {
     public const SUIVIS = [
-        'full_name', 'cin', 'cnss_number', 'dob', 'rib', 'bank_name', 'cin_photo_path',
+        'full_name', 'cin', 'cnss_number', 'dob', 'rib', 'bank_name', 'cin_photo_path', 'carte_statut',
         'enterprise_id', 'base_rate', 'complement', 'salaire_mensuel', 'is_active',
     ];
 
