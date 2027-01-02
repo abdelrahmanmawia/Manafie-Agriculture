@@ -105,7 +105,8 @@ class FactureController extends Controller
             'nouveau_fournisseur' => 'nullable|string|max:255',
             'type' => ['required', Rule::in(array_keys(FactureService::TYPES))],
             'numero' => 'nullable|string|max:100',
-            'designation' => 'nullable|string|max:255',
+            // One article a line (the form's list); written as typed otherwise.
+            'designation' => 'nullable|string|max:2000',
             'date_facture' => 'nullable|date',
             'periode_debut' => 'nullable|required_with:periode_fin|date',
             'periode_fin' => 'nullable|required_with:periode_debut|date|after_or_equal:periode_debut',
@@ -196,7 +197,7 @@ class FactureController extends Controller
                 'supplier_id' => $supplierId,
                 'type' => $type,
                 'numero' => $numero,
-                'designation' => trim((string) ($validated['designation'] ?? '')) ?: null,
+                'designation' => collect(preg_split('/\R/u', (string) ($validated['designation'] ?? '')))->map(fn ($a) => trim($a))->filter()->implode("\n") ?: null,
                 'date_facture' => $validated['date_facture'] ?? null,
                 'periode_debut' => $validated['periode_debut'] ?? null,
                 'periode_fin' => $validated['periode_fin'] ?? null,

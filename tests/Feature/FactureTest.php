@@ -316,7 +316,8 @@ class FactureTest extends TestCase
         $this->assertSame(['5 véhicules (quads, Skoda, Peugeot)'], FactureService::decouper('5 véhicules (quads, Skoda, Peugeot)'));
         $this->assertSame(['Tube acier 35×3,8 (491 m)'], FactureService::decouper('Tube acier 35×3,8 (491 m)'));
         $this->assertSame(['Électricité — novembre 2025, 89 324 kWh'], FactureService::decouper('Électricité — novembre 2025, 89 324 kWh'));
-        $this->assertSame(['Un', 'Deux', 'trois'], FactureService::decouper("Un\nDeux, trois"));
+        // Lines (the form's list) are the articles, a comma in one is kept.
+        $this->assertSame(['Un', 'Deux, trois'], FactureService::decouper("Un\n\nDeux, trois "));
         $this->assertSame([], FactureService::decouper('  '));
 
         $this->facture(['date_facture' => '2026-02-13', 'montant_ttc' => 1010, 'numero' => '0041/2026', 'type' => 'achats', 'designation' => 'Ammonitrate, urée', 'statut' => 'payee']);
@@ -333,6 +334,18 @@ class FactureTest extends TestCase
         $this->assertSame('Calcinit', $ws->getCell('E7')->getValue());
         $this->assertSame('TOTAL', $ws->getCell('A8')->getValue());
         $this->assertEqualsWithDelta(1510, $ws->getCell('I8')->getCalculatedValue(), 0.01);
+
+        // The form's list: one article a line, empty fields dropped; a long repair bill fits.
+        $parts = collect(range(1, 30))->map(fn ($i) => "Pièce détachée numéro {$i} pour tracteur")->all();
+        $this->actingAs($this->acheteur)->post(route('achats.factures.store'), [
+            'supplier_id' => $this->regie->id, 'type' => 'entretien', 'numero' => 'R-1', 'date_facture' => '2026-05-02', 'montant_ttc' => 800,
+            'statut' => 'a_payer', 'designation' => "  Dynamo MT3 \n\n Batterie, quad\n".implode("\n", $parts),
+        ])->assertSessionHasNoErrors();
+        $f = Facture::where('numero', 'R-1')->sole();
+        $this->assertStringStartsWith("Dynamo MT3\nBatterie, quad\nPièce", $f->designation);
+        $this->assertCount(32, FactureService::decouper($f->designation));
+        $this->actingAs($this->acheteur)->get(route('achats.factures.index', ['annee' => 2026]))
+            ->assertInertia(fn (Assert $page) => $page->where('suivi.lignes.0.articles_designation.1', 'Batterie, quad'));
     }
 
     public function test_an_account_is_given_achats_from_the_users_page(): void

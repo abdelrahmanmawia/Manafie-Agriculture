@@ -25,7 +25,7 @@ export const selonContrat = (termes, nuit, jour) => {
 const vide = {
     supplier_id: '', nouveau_fournisseur: '', type: 'electricite', numero: '', designation: '', date_facture: '', periode_debut: '', periode_fin: '',
     jours_nuit: '', jours_jour: '', montant_ht: '', tva: '', montant_ttc: '', statut: 'a_payer', date_paiement: '', notes: '',
-    document: null, remove_document: false, lignes: [],
+    document: null, remove_document: false, lignes: [], articles: [''],
 };
 
 const ligneVide = { product_id: '', quantite: '', prix_unitaire: '' };
@@ -49,10 +49,10 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
         clearErrors();
         typeChoisi.current = !!(ligne || initial?.type);
         if (ligne) {
-            setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), supplier_id: String(ligne.supplier_id), nouveau_fournisseur: '', document: null, remove_document: false, lignes: versForm(ligne.lignes) });
+            setData({ ...vide, ...Object.fromEntries(Object.keys(vide).map(k => [k, ligne[k] ?? vide[k]])), supplier_id: String(ligne.supplier_id), nouveau_fournisseur: '', document: null, remove_document: false, lignes: versForm(ligne.lignes), articles: ligne.articles_designation?.length ? [...ligne.articles_designation] : [''] });
         } else {
             const type = initial?.type || 'electricite';
-            setData({ ...vide, date_facture: typesPointage[type] ? '' : new Date().toISOString().slice(0, 10), statut: type === 'main_oeuvre' ? 'non_recue' : 'a_payer', ...(initial || {}), lignes: versForm(initial?.lignes) });
+            setData({ ...vide, date_facture: typesPointage[type] ? '' : new Date().toISOString().slice(0, 10), statut: type === 'main_oeuvre' ? 'non_recue' : 'a_payer', ...(initial || {}), lignes: versForm(initial?.lignes), articles: initial?.designation ? [initial.designation] : [''] });
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show, ligne?.id, initial]);
@@ -77,6 +77,13 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
     const depasse = avecLignes && data.lignes.length > 0 && base !== null && totalLignes > base + 0.05;
     const setLigne = (i, cle, valeur) => setData(d => ({ ...d, lignes: d.lignes.map((l, j) => (j === i ? { ...l, [cle]: valeur } : l)) }));
 
+    // The designation's articles, one field each: Entrée or "+ Ajouter un article" opens the next.
+    const setArticle = (i, valeur) => setData(d => ({ ...d, articles: d.articles.map((a, j) => (j === i ? valeur : a)) }));
+    const ajouterArticle = (i) => {
+        setData(d => ({ ...d, articles: [...d.articles.slice(0, i), '', ...d.articles.slice(i)] }));
+        setTimeout(() => document.getElementById(`f_article_${i}`)?.focus(), 0);
+    };
+
     // HT + TVA gives the TTC when both are typed.
     const setMontant = (cle, valeur) => setData(d => {
         const n = { ...d, [cle]: valeur };
@@ -97,6 +104,8 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
         e.preventDefault();
         transform((d) => ({
             ...d, supplier_id: d.supplier_id === NOUVEAU ? '' : d.supplier_id, nouveau_fournisseur: d.supplier_id === NOUVEAU ? d.nouveau_fournisseur : '',
+            // The designation, one article a line; an empty field isn't one.
+            designation: d.articles.map(a => a.trim()).filter(Boolean).join('\n'), articles: undefined,
             // An empty last line isn't one.
             lignes: typesLignes.includes(d.type) ? d.lignes.filter(l => l.product_id || l.quantite || l.prix_unitaire) : [],
         }));
@@ -181,9 +190,22 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                         <Err>{errors.date_facture}</Err>
                     </div>
                     <div className="sm:col-span-2">
-                        <Label htmlFor="f_designation">Désignation <span className="font-normal text-gray-500">(optionnel — ce que couvre la facture)</span></Label>
-                        <input id="f_designation" type="text" maxLength={255} placeholder="ex. Engrais NPK 20-20-20 — 50 sacs" className={champ} value={data.designation} onChange={e => setData('designation', e.target.value)} />
-                        <p className="mt-1 text-xs text-gray-500">Plusieurs articles : séparez-les par une virgule (« Ammonitrate, urée ») — chacun aura sa ligne dans la liste et l'Excel.</p>
+                        <Label htmlFor="f_article_0">Désignation <span className="font-normal text-gray-500">(optionnel — ce que couvre la facture, un article par ligne)</span></Label>
+                        <div className="space-y-2">
+                            {data.articles.map((a, i) => (
+                                <div key={i} className="flex gap-2 items-center">
+                                    <input id={`f_article_${i}`} type="text" maxLength={255} placeholder={i === 0 ? 'ex. Ammonitrate — 50 sacs' : 'Article suivant'} className={champ} value={a}
+                                        onChange={e => setArticle(i, e.target.value)}
+                                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ajouterArticle(i + 1); } }} />
+                                    {data.articles.length > 1 && (
+                                        <button type="button" title="Retirer cet article" aria-label="Retirer cet article"
+                                            className="shrink-0 w-10 h-10 rounded-lg border border-gray-300 text-gray-500 hover:text-red-600 hover:border-red-300"
+                                            onClick={() => setData(d => ({ ...d, articles: d.articles.filter((_, j) => j !== i) }))}>✕</button>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                        <button type="button" className="mt-2 text-sm font-bold text-primary-700 hover:underline" onClick={() => ajouterArticle(data.articles.length)}>+ Ajouter un article</button>
                         <Err>{errors.designation}</Err>
                     </div>
                     {!effet && (

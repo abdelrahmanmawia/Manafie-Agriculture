@@ -249,7 +249,7 @@ class RechercheService
         return $factures->map(fn (Facture $f) => [
             'titre' => 'N° '.$f->numero.' · '.($f->supplier?->name ?? '—'),
             'detail' => collect([
-                $f->designation ? Str::limit($f->designation, 60) : null,
+                $f->designation ? Str::limit(implode(', ', FactureService::decouper($f->designation)), 60) : null,
                 $f->date_facture?->format('d/m/Y'),
                 number_format((float) $f->montant_ttc, 2, ',', ' ').' DH',
                 FactureService::TYPES[$f->type] ?? null,

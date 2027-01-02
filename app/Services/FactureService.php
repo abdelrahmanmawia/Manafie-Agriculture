@@ -211,6 +211,8 @@ class FactureService
             'numero' => $f->numero,
             'designation' => $f->designation,
             'articles' => self::articles($f),
+            // The designation's own articles, for the form's list (articles() may be the product lines).
+            'articles_designation' => self::decouper($f->designation),
             'date_facture' => $f->date_facture?->toDateString(),
             'date_ref' => $f->date_ref->toDateString(),
             'periode_debut' => $f->periode_debut?->toDateString(),
@@ -237,7 +239,7 @@ class FactureService
 
     /**
      * What the bill covers, one article a line: its product lines when it has some, else its
-     * designation cut at each ", " (or line break) — not inside brackets ("5 véhicules (quads,
+     * designation's lines (the form's list), or an older one cut at each ", " — not inside brackets ("5 véhicules (quads,
      * Skoda)" stays whole), not in a decimal ("2 662,12 L" has no space), and not in a titled one
      * ("Électricité — novembre 2025, 89 324 kWh"), which is one thing with its details.
      */
@@ -259,7 +261,8 @@ class FactureService
         if ($texte === '') {
             return [];
         }
-        if (str_contains($texte, ' — ')) {
+        // Written from the form's list (one article a line), or a titled one: its lines are its articles.
+        if (preg_match('/\R/u', $texte) || str_contains($texte, ' — ')) {
             return array_values(array_filter(array_map('trim', preg_split('/\R/u', $texte)), fn ($a) => $a !== ''));
         }
 
@@ -272,11 +275,11 @@ class FactureService
             $profondeur += match ($c) {
                 '(', '[' => 1, ')', ']' => $profondeur > 0 ? -1 : 0, default => 0
             };
-            $coupe = $profondeur === 0 && ($c === "\n" || ($c === ',' && preg_match('/\s/u', mb_substr($texte, $i + 1, 1))));
+            $coupe = $profondeur === 0 && $c === ',' && preg_match('/\s/u', mb_substr($texte, $i + 1, 1));
             if ($coupe) {
                 $articles[] = $courant;
                 $courant = '';
-            } elseif ($c !== "\r") {
+            } else {
                 $courant .= $c;
             }
         }
