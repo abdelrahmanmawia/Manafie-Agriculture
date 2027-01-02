@@ -210,6 +210,7 @@ class FactureService
             'pointage' => self::pointage($f->type),
             'numero' => $f->numero,
             'designation' => $f->designation,
+            'articles' => self::articles($f),
             'date_facture' => $f->date_facture?->toDateString(),
             'date_ref' => $f->date_ref->toDateString(),
             'periode_debut' => $f->periode_debut?->toDateString(),
@@ -232,6 +233,56 @@ class FactureService
                 'prix_unitaire' => $l->prix_unitaire,
             ])->all() : [],
         ];
+    }
+
+    /**
+     * What the bill covers, one article a line: its product lines when it has some, else its
+     * designation cut at each ", " (or line break) — not inside brackets ("5 véhicules (quads,
+     * Skoda)" stays whole), not in a decimal ("2 662,12 L" has no space), and not in a titled one
+     * ("Électricité — novembre 2025, 89 324 kWh"), which is one thing with its details.
+     */
+    public static function articles(Facture $f): array
+    {
+        if (in_array($f->type, self::TYPES_LIGNES, true) && $f->lignes->isNotEmpty()) {
+            return $f->lignes->map(fn ($l) => trim(($l->product?->name ?? 'Produit').' '.($l->quantite !== null
+                ? '('.rtrim(rtrim(number_format((float) $l->quantite, 3, ',', ' '), '0'), ',').($l->product?->unit_type ? ' '.$l->product->unit_type : '').')'
+                : '')))->all();
+        }
+
+        return self::decouper($f->designation);
+    }
+
+    /** A designation cut into its articles (see articles()). */
+    public static function decouper(?string $designation): array
+    {
+        $texte = trim((string) $designation);
+        if ($texte === '') {
+            return [];
+        }
+        if (str_contains($texte, ' — ')) {
+            return array_values(array_filter(array_map('trim', preg_split('/\R/u', $texte)), fn ($a) => $a !== ''));
+        }
+
+        $articles = [];
+        $courant = '';
+        $profondeur = 0;
+        $n = mb_strlen($texte);
+        for ($i = 0; $i < $n; $i++) {
+            $c = mb_substr($texte, $i, 1);
+            $profondeur += match ($c) {
+                '(', '[' => 1, ')', ']' => $profondeur > 0 ? -1 : 0, default => 0
+            };
+            $coupe = $profondeur === 0 && ($c === "\n" || ($c === ',' && preg_match('/\s/u', mb_substr($texte, $i + 1, 1))));
+            if ($coupe) {
+                $articles[] = $courant;
+                $courant = '';
+            } elseif ($c !== "\r") {
+                $courant .= $c;
+            }
+        }
+        $articles[] = $courant;
+
+        return array_values(array_filter(array_map('trim', $articles), fn ($a) => $a !== ''));
     }
 
     /** The twelve months' totals of these bills. */

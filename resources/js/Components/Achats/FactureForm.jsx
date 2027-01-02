@@ -183,6 +183,7 @@ export default function FactureForm({ show, onClose, ligne, initial, fournisseur
                     <div className="sm:col-span-2">
                         <Label htmlFor="f_designation">Désignation <span className="font-normal text-gray-500">(optionnel — ce que couvre la facture)</span></Label>
                         <input id="f_designation" type="text" maxLength={255} placeholder="ex. Engrais NPK 20-20-20 — 50 sacs" className={champ} value={data.designation} onChange={e => setData('designation', e.target.value)} />
+                        <p className="mt-1 text-xs text-gray-500">Plusieurs articles : séparez-les par une virgule (« Ammonitrate, urée ») — chacun aura sa ligne dans la liste et l'Excel.</p>
                         <Err>{errors.designation}</Err>
                     </div>
                     {!effet && (

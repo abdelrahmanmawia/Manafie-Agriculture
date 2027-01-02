@@ -142,6 +142,20 @@ function Mois({ mois }) {
     );
 }
 
+/** What the bill covers, one article a line (FactureService::articles()); past six, the rest counted. */
+function Articles({ l, className }) {
+    const articles = l.articles || [];
+    if (articles.length === 0) return null;
+    if (articles.length === 1) return <div className={`${className} line-clamp-2`} title={articles[0]}>{articles[0]}</div>;
+    const montres = articles.length > 6 ? articles.slice(0, 5) : articles;
+    return (
+        <ul className={`${className} mt-0.5 space-y-0.5`} title={articles.join('\n')}>
+            {montres.map((a, i) => <li key={i} className="flex gap-1.5"><span className="text-gray-400">•</span><span className="min-w-0">{a}</span></li>)}
+            {montres.length < articles.length && <li className="text-gray-400 pl-3">+ {articles.length - montres.length} autres</li>}
+        </ul>
+    );
+}
+
 export default function Factures({ auth, suivi, filtres, aSaisir, aValoriser = [], fournisseurs, derniersTypes, types, typesPointage, statuts, periodes, typesLignes = [], produits = [] }) {
     const canManage = peutSaisir(auth.user, 'achats');
     const [recherche, setRecherche] = useState(filtres.q || '');
@@ -271,7 +285,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, aValoriser = [
                                                 {l.type_label}{l.numero ? ` · n° ${l.numero}` : ''}
                                                 {l.pointage && <span className={`ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${POINTAGE[l.pointage][1]}`}>{POINTAGE[l.pointage][0]}</span>}
                                             </div>
-                                            {l.designation && <div className="text-xs text-gray-700 line-clamp-2">{l.designation}</div>}
+                                            <Articles l={l} className="text-xs text-gray-700" />
                                             <div className="text-xs text-gray-500">{l.periode || (l.date_facture ? dateFr(l.date_facture) : '')}</div>
                                         </div>
                                         <div className="text-right shrink-0">
@@ -315,7 +329,7 @@ export default function Factures({ auth, suivi, filtres, aSaisir, aValoriser = [
                                             <td className="px-4 py-3 whitespace-nowrap text-gray-600">{l.date_facture ? dateFr(l.date_facture) : '—'}</td>
                                             <td className="px-4 py-3 max-w-xs">
                                                 <Link href={route('achats.fournisseurs.show', l.supplier_id)} className="font-semibold text-gray-800 hover:underline">{l.fournisseur}</Link>
-                                                {l.designation && <div className="text-xs text-gray-500 line-clamp-2" title={l.designation}>{l.designation}</div>}
+                                                <Articles l={l} className="text-xs text-gray-500" />
                                             </td>
                                             <td className="px-4 py-3 text-gray-700">
                                                 {l.type_label}

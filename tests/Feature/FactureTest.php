@@ -308,6 +308,33 @@ class FactureTest extends TestCase
         $this->assertEqualsWithDelta(1000, $ws->getCell("B{$r}")->getCalculatedValue(), 0.01);
     }
 
+    public function test_each_article_of_a_bill_has_its_own_line(): void
+    {
+        // Cut at ", ": not in brackets, not in a decimal, not in a titled designation.
+        $this->assertSame(['Ammonitrate', 'urée'], FactureService::decouper('Ammonitrate, urée'));
+        $this->assertSame(['Valasun 20 kg (1 000)', 'Valamus 20 L (800)'], FactureService::decouper('Valasun 20 kg (1 000), Valamus 20 L (800)'));
+        $this->assertSame(['5 véhicules (quads, Skoda, Peugeot)'], FactureService::decouper('5 véhicules (quads, Skoda, Peugeot)'));
+        $this->assertSame(['Tube acier 35×3,8 (491 m)'], FactureService::decouper('Tube acier 35×3,8 (491 m)'));
+        $this->assertSame(['Électricité — novembre 2025, 89 324 kWh'], FactureService::decouper('Électricité — novembre 2025, 89 324 kWh'));
+        $this->assertSame(['Un', 'Deux', 'trois'], FactureService::decouper("Un\nDeux, trois"));
+        $this->assertSame([], FactureService::decouper('  '));
+
+        $this->facture(['date_facture' => '2026-02-13', 'montant_ttc' => 1010, 'numero' => '0041/2026', 'type' => 'achats', 'designation' => 'Ammonitrate, urée', 'statut' => 'payee']);
+        $this->facture(['date_facture' => '2026-04-30', 'montant_ttc' => 500, 'numero' => 'B2', 'type' => 'achats', 'designation' => 'Calcinit']);
+
+        $this->actingAs($this->acheteur)->get(route('achats.factures.index', ['annee' => 2026]))
+            ->assertInertia(fn (Assert $page) => $page->where('suivi.lignes.0.articles', ['Calcinit'])->where('suivi.lignes.1.articles', ['Ammonitrate', 'urée']));
+
+        // In the workbook: a row per article, the amounts on the first only, the bill found again on the next.
+        $wb = IOFactory::load($this->actingAs($this->acheteur)->get(route('achats.factures.export', ['annee' => 2026]))->assertOk()->baseResponse->getFile()->getPathname());
+        $ws = $wb->getSheetByName('FACTURES');
+        $this->assertSame(['Ammonitrate', '0041/2026', 1010], [$ws->getCell('E5')->getValue(), $ws->getCell('D5')->getValue(), (int) $ws->getCell('I5')->getValue()]);
+        $this->assertSame(['urée', '0041/2026', null, 'Payée'], [$ws->getCell('E6')->getValue(), $ws->getCell('D6')->getValue(), $ws->getCell('I6')->getValue(), $ws->getCell('J6')->getValue()]);
+        $this->assertSame('Calcinit', $ws->getCell('E7')->getValue());
+        $this->assertSame('TOTAL', $ws->getCell('A8')->getValue());
+        $this->assertEqualsWithDelta(1510, $ws->getCell('I8')->getCalculatedValue(), 0.01);
+    }
+
     public function test_an_account_is_given_achats_from_the_users_page(): void
     {
         $admin = User::factory()->create(['role' => 'super_admin']);
